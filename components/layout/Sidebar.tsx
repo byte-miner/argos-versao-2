@@ -12,7 +12,7 @@ const navItems = [
   { path: '/app/publicacoes', label: 'Publicações', icon: Icons.Publicacoes },
   { path: '/app/financeiro', label: 'Financeiro', icon: Icons.Financeiro },
   { path: '/app/documentos', label: 'Documentos', icon: Icons.Documentos },
-  { path: '/app/indicadores', label: 'Indicadores', icon: Icons.Indicadores, new: true },
+  { path: '/app/indicadores', label: 'Insights e indicadores', icon: Icons.Indicadores, new: true },
 ];
 
 interface SidebarProps {
