@@ -3,57 +3,96 @@ import { NavLink } from 'react-router-dom';
 import { Icons } from '../icons/Icons';
 import { cn } from '../../lib/utils';
 
-interface NavItemProps {
-  to: string;
-  icon: React.ElementType;
-  label: string;
+const navItems = [
+  { path: '/app', label: 'Área de trabalho', icon: Icons.Dashboard },
+  { path: '/app/agenda', label: 'Agenda', icon: Icons.Agenda },
+  { path: '/app/contatos', label: 'Contatos', icon: Icons.Contatos },
+  { path: '/app/atendimentos', label: 'Atendimentos', icon: Icons.Atendimentos },
+  { path: '/app/processos', label: 'Processos e casos', icon: Icons.Processos },
+  { path: '/app/publicacoes', label: 'Publicações', icon: Icons.Publicacoes, info: true },
+  { path: '/app/financeiro', label: 'Financeiro', icon: Icons.Financeiro, info: true },
+  { path: '/app/documentos', label: 'Documentos', icon: Icons.Documentos },
+  { path: '/app/indicadores', label: 'Indicadores', icon: Icons.Indicadores, info: true, new: true },
+];
+
+interface SidebarProps {
+  isCollapsed: boolean;
+  onToggle: () => void;
 }
 
-const NavItem: React.FC<NavItemProps> = ({ to, icon: Icon, label }) => {
+const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
   return (
-    <NavLink
-      to={to}
-      className={({ isActive }) =>
-        cn(
-          'flex items-center px-4 py-2.5 text-sm font-medium rounded-md transition-colors',
-          isActive
-            ? 'bg-blue-100 text-brand-blue'
-            : 'text-gray-600 hover:bg-gray-100'
-        )
-      }
-    >
-      <Icon className="w-5 h-5 mr-3" />
-      <span>{label}</span>
-    </NavLink>
-  );
-};
-
-const Sidebar: React.FC = () => {
-  const navItems = [
-    { to: '/app', icon: Icons.Home, label: 'Área de trabalho' },
-    { to: '/app/agenda', icon: Icons.Calendar, label: 'Agenda' },
-    { to: '/app/contatos', icon: Icons.Contact, label: 'Contatos' },
-    { to: '/app/atendimentos', icon: Icons.Atendimentos, label: 'Atendimentos' },
-    { to: '/app/processos', icon: Icons.Case, label: 'Processos e casos' },
-    { to: '/app/publicacoes', icon: Icons.Paperclip, label: 'Publicações' },
-    { to: '/app/financeiro', icon: Icons.DollarSign, label: 'Financeiro' },
-    { to: '/app/documentos', icon: Icons.Folder, label: 'Documentos' },
-    { to: '/app/indicadores', icon: Icons.BarChart, label: 'Indicadores' },
-    { to: '/app/suporte', icon: Icons.HelpCircle, label: 'Suporte' },
-  ];
-
-  return (
-    <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
-      <div className="h-16 flex items-center px-4 border-b border-gray-200">
-        <h1 className="text-xl font-bold text-brand-blue">JurídicoSaaS</h1>
+    <aside className={cn(
+      "bg-white flex flex-col transition-all duration-300",
+      isCollapsed ? "w-20" : "w-60"
+    )}>
+      <div className="h-16 flex items-center justify-center border-b border-r border-gray-200 shrink-0">
+        <h1 className="text-2xl font-bold text-brand-blue tracking-wider">
+          {isCollapsed ? 'A' : 'argos'}
+        </h1>
       </div>
-      <nav className="flex-1 p-4 space-y-2">
-        {navItems.map((item) => (
-          <NavItem key={item.to} {...item} />
-        ))}
+      <nav className="flex-1 py-4 border-r border-gray-200 flex flex-col">
+        <ul className="flex-grow">
+          {navItems.map((item) => (
+            <li key={item.path}>
+              <NavLink
+                to={item.path}
+                end={item.path === '/app'}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100',
+                    isCollapsed && 'justify-center',
+                    isActive ? 'text-brand-blue bg-blue-50 border-r-4 border-brand-blue -mr-px' : ''
+                  )
+                }
+                title={isCollapsed ? item.label : undefined}
+              >
+                <item.icon className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
+                {!isCollapsed && (
+                  <>
+                    <span className="flex-1">{item.label}</span>
+                    {item.info && <Icons.Info className="w-3.5 h-3.5 text-gray-400" />}
+                    {item.new && <span className="text-xs font-bold text-purple-600 bg-purple-100 px-1.5 py-0.5 rounded-full ml-2">IA</span>}
+                  </>
+                )}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        <div className={cn("mt-4", isCollapsed ? "px-2" : "px-4")}>
+          <button
+            onClick={onToggle}
+            className="w-full flex items-center p-2 text-gray-500 hover:bg-gray-100 rounded-md"
+            aria-label={isCollapsed ? "Expandir menu" : "Recolher menu"}
+          >
+            {isCollapsed ? (
+              <Icons.ChevronsRight className="w-5 h-5 mx-auto" />
+            ) : (
+              <>
+                <Icons.ChevronsLeft className="w-5 h-5" />
+                <span className="text-xs ml-3">Esconder menu</span>
+              </>
+            )}
+          </button>
+        </div>
       </nav>
-      <div className="p-4 border-t border-gray-200">
-         <NavItem to="/login" icon={Icons.Logout} label="Sair" />
+      <div className="border-r border-gray-200">
+        <div className="p-4 border-t border-gray-200">
+          <NavLink
+              to="/app/suporte"
+              className={({ isActive }) =>
+                  cn(
+                  'flex items-center px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-md',
+                  isCollapsed && 'justify-center',
+                  isActive ? 'text-brand-blue bg-blue-50' : ''
+                  )
+              }
+              title={isCollapsed ? "Suporte" : undefined}
+          >
+            <Icons.Suporte className={cn("w-5 h-5", !isCollapsed && "mr-3")} />
+            {!isCollapsed && <span>Suporte</span>}
+          </NavLink>
+        </div>
       </div>
     </aside>
   );
