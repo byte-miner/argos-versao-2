@@ -1,0 +1,47 @@
+
+export interface Case {
+  id: string;
+  title: string;
+  caseNumber: string;
+  client: string;
+  court: string;
+  action: string;
+  status: 'Ativo' | 'Arquivado' | 'Suspenso';
+  lastUpdate: string;
+  parties: {
+    author: string;
+    defendant: string;
+  };
+  value: number;
+  createdDate: string;
+  distributedDate: string;
+  responsible: string;
+}
+
+export interface Contact {
+  id: string;
+  name: string;
+  type: 'Pessoa Física' | 'Pessoa Jurídica';
+  email: string;
+  phone: string;
+  tags: string[];
+}
+
+export interface FinancialTransaction {
+  id: string;
+  date: string;
+  type: 'Receita' | 'Despesa';
+  description: string;
+  category: string;
+  value: number;
+  status: 'Pago' | 'Pendente' | 'Atrasado';
+}
+
+export interface Task {
+  id: string;
+  title: string;
+  dueDate: string;
+  relatedCase: string;
+  assignee: string;
+  status: 'Pendente' | 'Concluída' | 'Atrasada';
+}

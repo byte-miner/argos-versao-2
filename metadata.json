@@ -1,0 +1,5 @@
+{
+  "name": "Argos - Legal SaaS Frontend",
+  "description": "A comprehensive and navigable frontend for a legal SaaS application, with design and structure inspired by the Argos system. This React application features a dashboard, case management, contact lists, financial tracking, and more, all built with TypeScript and styled with Tailwind CSS.",
+  "requestFramePermissions": []
+}

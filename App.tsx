@@ -1,0 +1,38 @@
+import React from 'react';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Layout from './components/layout/Layout';
+import Dashboard from './pages/Dashboard';
+import Contacts from './pages/Contacts';
+import Cases from './pages/Cases';
+import CaseDetail from './pages/CaseDetail';
+import Financial from './pages/Financial';
+import PlaceholderPage from './pages/PlaceholderPage';
+import NewCaseForm from './pages/NewCaseForm';
+import Login from './pages/Login';
+
+function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<Login />} />
+        <Route path="/login" element={<Navigate to="/" replace />} />
+        <Route path="/app" element={<Layout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="agenda" element={<PlaceholderPage title="Agenda" />} />
+          <Route path="contatos" element={<Contacts />} />
+          <Route path="atendimentos" element={<PlaceholderPage title="Atendimentos" />} />
+          <Route path="processos" element={<Cases />} />
+          <Route path="processos/novo" element={<NewCaseForm />} />
+          <Route path="processos/:id" element={<CaseDetail />} />
+          <Route path="publicacoes" element={<PlaceholderPage title="Publicações" />} />
+          <Route path="financeiro" element={<Financial />} />
+          <Route path="documentos" element={<PlaceholderPage title="Documentos" />} />
+          <Route path="indicadores" element={<PlaceholderPage title="Indicadores" />} />
+          <Route path="suporte" element={<PlaceholderPage title="Suporte" />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}
+
+export default App;
