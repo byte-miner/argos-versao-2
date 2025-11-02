@@ -1,4 +1,3 @@
-
 export interface Case {
   id: string;
   title: string;
@@ -44,4 +43,33 @@ export interface Task {
   relatedCase: string;
   assignee: string;
   status: 'Pendente' | 'Concluída' | 'Atrasada';
+}
+
+export interface AgendaEvent {
+  id: string;
+  title: string;
+  start: string; // ISO String
+  end: string;   // ISO String
+  type: 'Reunião' | 'Audiência' | 'Prazo' | 'Pessoal';
+  relatedCase?: string;
+  description?: string;
+  assignee: string;
+}
+
+export interface Atendimento {
+  id: string;
+  title: string;
+  client: string;
+  responsible: string;
+  status: 'Em andamento' | 'Concluído' | 'Cancelado';
+  startDate: string;
+  value: number;
+}
+
+export interface DocumentTemplate {
+  id: string;
+  title: string;
+  category: 'Contrato' | 'Procuração' | 'Notificação' | 'Petição' | 'Declaração';
+  description: string;
+  lastUpdated: string;
 }

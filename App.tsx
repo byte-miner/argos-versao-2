@@ -9,6 +9,9 @@ import Financial from './pages/Financial';
 import PlaceholderPage from './pages/PlaceholderPage';
 import NewCaseForm from './pages/NewCaseForm';
 import Login from './pages/Login';
+import Agenda from './pages/Agenda';
+import Attendimentos from './pages/Attendimentos';
+import Documentos from './pages/Documentos';
 
 function App() {
   return (
@@ -18,15 +21,15 @@ function App() {
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/app" element={<Layout />}>
           <Route index element={<Dashboard />} />
-          <Route path="agenda" element={<PlaceholderPage title="Agenda" />} />
+          <Route path="agenda" element={<Agenda />} />
           <Route path="contatos" element={<Contacts />} />
-          <Route path="atendimentos" element={<PlaceholderPage title="Atendimentos" />} />
+          <Route path="atendimentos" element={<Attendimentos />} />
           <Route path="processos" element={<Cases />} />
           <Route path="processos/novo" element={<NewCaseForm />} />
           <Route path="processos/:id" element={<CaseDetail />} />
           <Route path="publicacoes" element={<PlaceholderPage title="Publicações" />} />
           <Route path="financeiro" element={<Financial />} />
-          <Route path="documentos" element={<PlaceholderPage title="Documentos" />} />
+          <Route path="documentos" element={<Documentos />} />
           <Route path="indicadores" element={<PlaceholderPage title="Indicadores" />} />
           <Route path="suporte" element={<PlaceholderPage title="Suporte" />} />
         </Route>
