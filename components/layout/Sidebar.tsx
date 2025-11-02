@@ -9,10 +9,10 @@ const navItems = [
   { path: '/app/contatos', label: 'Contatos', icon: Icons.Contatos },
   { path: '/app/atendimentos', label: 'Atendimentos', icon: Icons.Atendimentos },
   { path: '/app/processos', label: 'Processos e casos', icon: Icons.Processos },
-  { path: '/app/publicacoes', label: 'Publicações', icon: Icons.Publicacoes, info: true },
-  { path: '/app/financeiro', label: 'Financeiro', icon: Icons.Financeiro, info: true },
+  { path: '/app/publicacoes', label: 'Publicações', icon: Icons.Publicacoes },
+  { path: '/app/financeiro', label: 'Financeiro', icon: Icons.Financeiro },
   { path: '/app/documentos', label: 'Documentos', icon: Icons.Documentos },
-  { path: '/app/indicadores', label: 'Indicadores', icon: Icons.Indicadores, info: true, new: true },
+  { path: '/app/indicadores', label: 'Indicadores', icon: Icons.Indicadores, new: true },
 ];
 
 interface SidebarProps {
@@ -51,8 +51,8 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
                 {!isCollapsed && (
                   <>
                     <span className="flex-1">{item.label}</span>
-                    {item.info && <Icons.Info className="w-3.5 h-3.5 text-gray-400" />}
-                    {item.new && <span className="text-xs font-bold text-purple-600 bg-purple-100 px-1.5 py-0.5 rounded-full ml-2">IA</span>}
+                    {'info' in item && item.info && <Icons.Info className="w-3.5 h-3.5 text-gray-400" />}
+                    {'new' in item && item.new && <span className="text-xs font-bold text-purple-600 bg-purple-100 px-1.5 py-0.5 rounded-full ml-2">IA</span>}
                   </>
                 )}
               </NavLink>

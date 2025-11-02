@@ -12,6 +12,7 @@ import Login from './pages/Login';
 import Agenda from './pages/Agenda';
 import Attendimentos from './pages/Attendimentos';
 import Documentos from './pages/Documentos';
+import Indicadores from './pages/Indicadores';
 
 function App() {
   return (
@@ -30,7 +31,7 @@ function App() {
           <Route path="publicacoes" element={<PlaceholderPage title="Publicações" />} />
           <Route path="financeiro" element={<Financial />} />
           <Route path="documentos" element={<Documentos />} />
-          <Route path="indicadores" element={<PlaceholderPage title="Indicadores" />} />
+          <Route path="indicadores" element={<Indicadores />} />
           <Route path="suporte" element={<PlaceholderPage title="Suporte" />} />
         </Route>
       </Routes>
