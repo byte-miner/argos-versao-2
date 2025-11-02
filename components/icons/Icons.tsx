@@ -35,6 +35,10 @@ import {
     UserPlus,
     Eye,
     EyeOff,
+    Sun,
+    Moon,
+    Laptop,
+    FolderSearch,
 } from 'lucide-react';
 
 export const Icons = {
@@ -76,4 +80,8 @@ export const Icons = {
     FilePlus: (props: React.SVGProps<SVGSVGElement>) => <FilePlus2 {...props} />,
     Eye: (props: React.SVGProps<SVGSVGElement>) => <Eye {...props} />,
     EyeOff: (props: React.SVGProps<SVGSVGElement>) => <EyeOff {...props} />,
+    Sun: (props: React.SVGProps<SVGSVGElement>) => <Sun {...props} />,
+    Moon: (props: React.SVGProps<SVGSVGElement>) => <Moon {...props} />,
+    Laptop: (props: React.SVGProps<SVGSVGElement>) => <Laptop {...props} />,
+    FolderSearch: (props: React.SVGProps<SVGSVGElement>) => <FolderSearch {...props} />,
 };

@@ -17,8 +17,8 @@ const Login: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-light-gray flex items-center justify-center p-4">
-            <div className="w-full max-w-5xl mx-auto bg-white rounded-xl shadow-2xl flex flex-col md:flex-row overflow-hidden">
+        <div className="min-h-screen bg-light-gray dark:bg-gray-900 flex items-center justify-center p-4">
+            <div className="w-full max-w-5xl mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-2xl flex flex-col md:flex-row overflow-hidden">
                 {/* Left Panel */}
                 <div className="w-full md:w-1/2 bg-gradient-to-br from-indigo-500 to-indigo-600 p-8 md:p-12 text-white flex flex-col justify-center items-center text-center relative overflow-hidden">
                     <div className="absolute -top-16 -left-16 w-48 h-48 bg-indigo-400 rounded-full opacity-30"></div>
@@ -35,32 +35,32 @@ const Login: React.FC = () => {
                 {/* Right Panel */}
                 <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
                     <div className="w-full max-w-sm mx-auto">
-                        <h2 className="text-2xl md:text-3xl font-light text-gray-800 mb-2">Bem-vindo de volta</h2>
-                        <p className="text-gray-500 mb-8">Acesse sua conta para gerenciar seu escritório.</p>
+                        <h2 className="text-2xl md:text-3xl font-light text-gray-800 dark:text-gray-100 mb-2">Bem-vindo de volta</h2>
+                        <p className="text-gray-500 dark:text-gray-400 mb-8">Acesse sua conta para gerenciar seu escritório.</p>
                         
                         <form className="space-y-6" onSubmit={handleLogin}>
                             <div>
-                                <label htmlFor="email-address" className="text-sm font-medium text-gray-700">Email</label>
+                                <label htmlFor="email-address" className="text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
                                 <input
                                     id="email-address"
                                     name="email"
                                     type="email"
                                     autoComplete="email"
                                     required
-                                    className="mt-1 appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-brand-blue focus:border-brand-blue sm:text-sm"
+                                    className="mt-1 appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-gray-100 rounded-md focus:outline-none focus:ring-brand-blue focus:border-brand-blue sm:text-sm"
                                     defaultValue="fernando.kerber@example.com"
                                 />
                             </div>
 
                             <div className="relative">
-                                <label htmlFor="password" className="text-sm font-medium text-gray-700">Senha</label>
+                                <label htmlFor="password" className="text-sm font-medium text-gray-700 dark:text-gray-300">Senha</label>
                                 <input
                                     id="password"
                                     name="password"
                                     type={passwordVisible ? 'text' : 'password'}
                                     autoComplete="current-password"
                                     required
-                                    className="mt-1 appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-brand-blue focus:border-brand-blue sm:text-sm"
+                                    className="mt-1 appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-gray-100 rounded-md focus:outline-none focus:ring-brand-blue focus:border-brand-blue sm:text-sm"
                                     defaultValue="senha123"
                                 />
                                 <button
@@ -69,17 +69,17 @@ const Login: React.FC = () => {
                                     onClick={togglePasswordVisibility}
                                 >
                                     {passwordVisible ? (
-                                        <Icons.EyeOff className="h-5 w-5 text-gray-500" />
+                                        <Icons.EyeOff className="h-5 w-5 text-gray-500 dark:text-gray-400" />
                                     ) : (
-                                        <Icons.Eye className="h-5 w-5 text-gray-500" />
+                                        <Icons.Eye className="h-5 w-5 text-gray-500 dark:text-gray-400" />
                                     )}
                                 </button>
                             </div>
 
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center">
-                                    <input id="remember-me" name="remember-me" type="checkbox" className="h-4 w-4 text-brand-blue focus:ring-brand-blue border-gray-300 rounded" />
-                                    <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900">
+                                    <input id="remember-me" name="remember-me" type="checkbox" className="h-4 w-4 text-brand-blue focus:ring-brand-blue border-gray-300 dark:border-gray-600 rounded" />
+                                    <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900 dark:text-gray-300">
                                         Lembrar de mim
                                     </label>
                                 </div>

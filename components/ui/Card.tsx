@@ -5,7 +5,7 @@ import { cn } from '../../lib/utils';
 type CardProps = React.ComponentProps<'div'>;
 
 const Card = ({ className, children, ...props }: CardProps) => (
-    <div className={cn('bg-white rounded-lg border border-gray-200 shadow-sm', className)} {...props}>
+    <div className={cn('bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm', className)} {...props}>
         {children}
     </div>
 );
@@ -14,7 +14,7 @@ const Card = ({ className, children, ...props }: CardProps) => (
 type CardHeaderProps = React.ComponentProps<'div'>;
 
 const CardHeader = ({ className, children, ...props }: CardHeaderProps) => (
-    <div className={cn('p-4 border-b border-gray-200 flex justify-between items-center', className)} {...props}>
+    <div className={cn('p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center', className)} {...props}>
         {children}
     </div>
 );
@@ -23,7 +23,7 @@ const CardHeader = ({ className, children, ...props }: CardHeaderProps) => (
 type CardTitleProps = React.ComponentProps<'h3'>;
 
 const CardTitle = ({ className, children, ...props }: CardTitleProps) => (
-    <h3 className={cn('text-lg font-medium text-gray-800', className)} {...props}>
+    <h3 className={cn('text-lg font-medium text-gray-800 dark:text-gray-200', className)} {...props}>
         {children}
     </h3>
 );

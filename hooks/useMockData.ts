@@ -1,4 +1,4 @@
-import { Case, Contact, FinancialTransaction, Task, AgendaEvent, Atendimento, DocumentTemplate } from '../types';
+import { Case, Contact, FinancialTransaction, Task, AgendaEvent, Atendimento, DocumentTemplate, Notification } from '../types';
 
 const mockCases: Case[] = [
     { id: '1', title: 'Mandado de Segurança Cível', caseNumber: '5005797-18.2025.4.03.6000', client: 'Alcides Eugenio Da Silva', court: '1ª Vara Federal de Campo Grande', action: 'Procedimento Comum Cível', status: 'Ativo', lastUpdate: '2025-10-14', parties: { author: 'Alcides Eugenio Da Silva', defendant: 'Instituto Nacional Do Seguro Social' }, value: 15000, createdDate: '2025-02-11', distributedDate: '2025-01-10', responsible: 'fernando kerber' },
@@ -111,6 +111,14 @@ const mockDocumentTemplates: DocumentTemplate[] = [
     },
 ];
 
+const mockNotifications: Notification[] = [
+    { id: 'n1', type: 'processo', message: 'Nova movimentação no processo', relatedCase: 'Mandado de Segurança Cível', timestamp: '2025-11-04T10:00:00Z', read: false },
+    { id: 'n2', type: 'tarefa', message: "Sua tarefa 'Elaborar petição inicial' vence amanhã.", relatedCase: 'Revisão de Contrato Bancário', timestamp: '2025-11-04T09:00:00Z', read: false },
+    { id: 'n3', type: 'documento', message: "Cliente 'Maria Oliveira' enviou um novo documento.", relatedCase: 'Ação Trabalhista', timestamp: '2025-11-03T15:30:00Z', read: true },
+    { id: 'n4', type: 'agenda', message: "Audiência 'Caso Maria Oliveira' começa em 1 hora.", relatedCase: 'Mandado de Segurança Cível', timestamp: '2025-11-03T13:30:00Z', read: true },
+    { id: 'n5', type: 'tarefa', message: "Prazo final para 'Protocolar recurso' é hoje.", relatedCase: 'Processo Fictício 3', timestamp: '2025-11-02T18:00:00Z', read: true },
+];
+
 
 export function useMockData() {
     return {
@@ -121,5 +129,6 @@ export function useMockData() {
         events: mockEvents,
         attendimentos: mockAttendimentos,
         documentTemplates: mockDocumentTemplates,
+        notifications: mockNotifications,
     };
 }

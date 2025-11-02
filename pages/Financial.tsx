@@ -1,12 +1,151 @@
-
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Button from '../components/ui/Button';
 import { Icons } from '../components/icons/Icons';
 import { useMockData } from '../hooks/useMockData';
 import { FinancialTransaction } from '../types';
 import { formatCurrency, formatDate } from '../lib/utils';
 import { cn } from '../lib/utils';
-import { Card, CardContent } from '../components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend, BarChart, Bar, XAxis, YAxis } from 'recharts';
+
+
+// --- Fluxo de Caixa View ---
+const FluxoDeCaixaView: React.FC = () => {
+    const { financials } = useMockData();
+
+    const financialSummary = useMemo(() => {
+        const paid = financials.filter(t => t.status === 'Pago');
+        const pending = financials.filter(t => t.status === 'Pendente');
+
+        const currentBalance = paid.reduce((acc, t) => acc + t.value, 0);
+        const toReceive = pending.filter(t => t.type === 'Receita').reduce((acc, t) => acc + t.value, 0);
+        const toPay = pending.filter(t => t.type === 'Despesa').reduce((acc, t) => acc + t.value, 0);
+        
+        return {
+            currentBalance,
+            toReceive,
+            toPay,
+            projectedBalance: currentBalance + toReceive + toPay,
+        };
+    }, [financials]);
+
+    const revenueByCategory = useMemo(() => {
+        const revenue = financials.filter(t => t.type === 'Receita' && t.status === 'Pago');
+        const categoryMap = new Map<string, number>();
+        revenue.forEach(t => {
+            categoryMap.set(t.category, (categoryMap.get(t.category) || 0) + t.value);
+        });
+        return Array.from(categoryMap.entries()).map(([name, value]) => ({ name, value }));
+    }, [financials]);
+
+    const topClients = useMemo(() => {
+        const clientRevenue = new Map<string, number>();
+        financials.filter(t => t.type === 'Receita' && t.status === 'Pago').forEach(t => {
+            // Simple client name parsing from description for demo purposes
+            const clientName = t.description.split(' - ')[1] || 'Não identificado';
+            clientRevenue.set(clientName, (clientRevenue.get(clientName) || 0) + t.value);
+        });
+        return Array.from(clientRevenue.entries())
+            .map(([name, value]) => ({ name, value }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 5);
+    }, [financials]);
+
+    const upcomingTransactions = useMemo(() => {
+        return financials
+            .filter(t => t.status === 'Pendente' && new Date(t.date) >= new Date())
+            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    }, [financials]);
+
+    const COLORS = ['#6366f1', '#818cf8', '#a7a9fc', '#c7d2fe', '#e0e7ff'];
+
+    // Fix: Explicitly type kpiCards to allow for optional 'color' property, resolving TypeScript error.
+    type KpiCard = {
+        title: string;
+        value: number;
+        icon: (props: React.SVGProps<SVGSVGElement>) => React.ReactElement;
+        color?: string;
+    }
+
+    const kpiCards: KpiCard[] = [
+        { title: "Saldo Atual", value: financialSummary.currentBalance, icon: Icons.Financeiro },
+        { title: "A Receber (Pendente)", value: financialSummary.toReceive, icon: Icons.CheckCircle, color: 'text-green-600' },
+        { title: "A Pagar (Pendente)", value: financialSummary.toPay, icon: Icons.Clock, color: 'text-red-600' },
+        { title: "Saldo Previsto", value: financialSummary.projectedBalance, icon: Icons.Indicadores },
+    ];
+
+    return (
+        <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {kpiCards.map(kpi => (
+                    <Card key={kpi.title}>
+                        <CardContent className="p-4 flex items-center">
+                             <div className="p-3 bg-gray-100 rounded-lg mr-4">
+                                <kpi.icon className={cn("w-6 h-6 text-brand-blue", kpi.color)} />
+                            </div>
+                            <div>
+                                <p className="text-sm text-gray-500">{kpi.title}</p>
+                                <p className={cn("text-2xl font-semibold", kpi.value >= 0 ? 'text-gray-800' : 'text-red-600')}>{formatCurrency(kpi.value)}</p>
+                            </div>
+                        </CardContent>
+                    </Card>
+                ))}
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                    <CardHeader><CardTitle>Receitas por Categoria</CardTitle></CardHeader>
+                    <CardContent className="h-72">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                                <Pie data={revenueByCategory} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} labelLine={false} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
+                                    {revenueByCategory.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
+                                </Pie>
+                                <Tooltip formatter={(value) => formatCurrency(value as number)} />
+                                <Legend wrapperStyle={{fontSize: "12px"}}/>
+                            </PieChart>
+                        </ResponsiveContainer>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader><CardTitle>Maiores Clientes Pagadores</CardTitle></CardHeader>
+                    <CardContent className="h-72">
+                         <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={topClients} layout="vertical" margin={{ left: 100 }}>
+                                <XAxis type="number" hide />
+                                <YAxis type="category" dataKey="name" width={100} tick={{ fontSize: 12 }} />
+                                <Tooltip formatter={(value) => formatCurrency(value as number)} />
+                                <Bar dataKey="value" fill="#818cf8" radius={[0, 4, 4, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </CardContent>
+                </Card>
+            </div>
+             <Card>
+                <CardHeader><CardTitle>Próximos Lançamentos (Previsão)</CardTitle></CardHeader>
+                <CardContent>
+                    {upcomingTransactions.length > 0 ? (
+                        <ul className="divide-y">
+                        {upcomingTransactions.map(t => (
+                            <li key={t.id} className="py-2 flex justify-between items-center text-sm">
+                                <div>
+                                    <span className="font-medium">{formatDate(t.date)}</span> - {t.description}
+                                </div>
+                                <span className={cn("font-semibold", t.type === 'Receita' ? 'text-green-600' : 'text-red-600')}>
+                                    {formatCurrency(t.value)}
+                                </span>
+                            </li>
+                        ))}
+                        </ul>
+                    ) : (
+                        <p className="text-sm text-gray-500 text-center py-8">Nenhum lançamento futuro pendente.</p>
+                    )}
+                </CardContent>
+            </Card>
+        </div>
+    );
+};
+// --- FIM Fluxo de Caixa View ---
+
 
 const Financial: React.FC = () => {
     const [activeMainTab, setActiveMainTab] = useState('Lançamentos');
@@ -87,7 +226,7 @@ const Financial: React.FC = () => {
             case 'Faturas':
                 return <Card><CardContent><p>Listagem de faturas emitidas para clientes.</p></CardContent></Card>;
             case 'Fluxo de caixa':
-                 return <Card><CardContent><p>Visão agregada das finanças.</p></CardContent></Card>;
+                 return <FluxoDeCaixaView />;
             case 'Configurações':
                  return <Card><CardContent><p>Seção para configurar categorias financeiras.</p></CardContent></Card>;
             default:

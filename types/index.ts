@@ -73,3 +73,12 @@ export interface DocumentTemplate {
   description: string;
   lastUpdated: string;
 }
+
+export interface Notification {
+  id: string;
+  type: 'processo' | 'tarefa' | 'documento' | 'agenda';
+  message: string;
+  timestamp: string; // ISO String
+  read: boolean;
+  relatedCase?: string;
+}

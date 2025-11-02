@@ -13,29 +13,34 @@ import Agenda from './pages/Agenda';
 import Attendimentos from './pages/Attendimentos';
 import Documentos from './pages/Documentos';
 import Indicadores from './pages/Indicadores';
+import Notifications from './pages/Notifications';
+import { ThemeProvider } from './components/ThemeProvider';
 
 function App() {
   return (
-    <HashRouter>
-      <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/login" element={<Navigate to="/" replace />} />
-        <Route path="/app" element={<Layout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="agenda" element={<Agenda />} />
-          <Route path="contatos" element={<Contacts />} />
-          <Route path="atendimentos" element={<Attendimentos />} />
-          <Route path="processos" element={<Cases />} />
-          <Route path="processos/novo" element={<NewCaseForm />} />
-          <Route path="processos/:id" element={<CaseDetail />} />
-          <Route path="publicacoes" element={<PlaceholderPage title="Publicações" />} />
-          <Route path="financeiro" element={<Financial />} />
-          <Route path="documentos" element={<Documentos />} />
-          <Route path="indicadores" element={<Indicadores />} />
-          <Route path="suporte" element={<PlaceholderPage title="Suporte" />} />
-        </Route>
-      </Routes>
-    </HashRouter>
+    <ThemeProvider>
+      <HashRouter>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/login" element={<Navigate to="/" replace />} />
+          <Route path="/app" element={<Layout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="agenda" element={<Agenda />} />
+            <Route path="contatos" element={<Contacts />} />
+            <Route path="atendimentos" element={<Attendimentos />} />
+            <Route path="processos" element={<Cases />} />
+            <Route path="processos/novo" element={<NewCaseForm />} />
+            <Route path="processos/:id" element={<CaseDetail />} />
+            <Route path="publicacoes" element={<PlaceholderPage title="Publicações" />} />
+            <Route path="financeiro" element={<Financial />} />
+            <Route path="documentos" element={<Documentos />} />
+            <Route path="indicadores" element={<Indicadores />} />
+            <Route path="notificacoes" element={<Notifications />} />
+            <Route path="suporte" element={<PlaceholderPage title="Suporte" />} />
+          </Route>
+        </Routes>
+      </HashRouter>
+    </ThemeProvider>
   );
 }
 

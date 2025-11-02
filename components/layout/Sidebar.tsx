@@ -23,15 +23,15 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
   return (
     <aside className={cn(
-      "bg-white flex flex-col transition-all duration-300",
+      "bg-white dark:bg-gray-800 flex flex-col transition-all duration-300",
       isCollapsed ? "w-20" : "w-60"
     )}>
-      <div className="h-16 flex items-center justify-center border-b border-r border-gray-200 shrink-0">
+      <div className="h-16 flex items-center justify-center border-b border-r border-gray-200 dark:border-gray-700 shrink-0">
         <h1 className="text-2xl font-bold text-brand-blue tracking-wider">
           {isCollapsed ? 'A' : 'argos'}
         </h1>
       </div>
-      <nav className="flex-1 py-4 border-r border-gray-200 flex flex-col">
+      <nav className="flex-1 py-4 border-r border-gray-200 dark:border-gray-700 flex flex-col">
         <ul className="flex-grow">
           {navItems.map((item) => (
             <li key={item.path}>
@@ -40,9 +40,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
                 end={item.path === '/app'}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center px-4 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-100',
+                    'flex items-center px-4 py-2.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700',
                     isCollapsed && 'justify-center',
-                    isActive ? 'text-brand-blue bg-blue-50 border-r-4 border-brand-blue -mr-px' : ''
+                    isActive ? 'text-brand-blue bg-blue-50 dark:bg-gray-700/[0.5] border-r-4 border-brand-blue -mr-px' : ''
                   )
                 }
                 title={isCollapsed ? item.label : undefined}
@@ -62,7 +62,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
         <div className={cn("mt-4", isCollapsed ? "px-2" : "px-4")}>
           <button
             onClick={onToggle}
-            className="w-full flex items-center p-2 text-gray-500 hover:bg-gray-100 rounded-md"
+            className="w-full flex items-center p-2 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md"
             aria-label={isCollapsed ? "Expandir menu" : "Recolher menu"}
           >
             {isCollapsed ? (
@@ -76,15 +76,15 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
           </button>
         </div>
       </nav>
-      <div className="border-r border-gray-200">
-        <div className="p-4 border-t border-gray-200">
+      <div className="border-r border-gray-200 dark:border-gray-700">
+        <div className="p-4 border-t border-gray-200 dark:border-gray-700">
           <NavLink
               to="/app/suporte"
               className={({ isActive }) =>
                   cn(
-                  'flex items-center px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-md',
+                  'flex items-center px-4 py-2 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md',
                   isCollapsed && 'justify-center',
-                  isActive ? 'text-brand-blue bg-blue-50' : ''
+                  isActive ? 'text-brand-blue bg-blue-50 dark:bg-gray-700/[0.5]' : ''
                   )
               }
               title={isCollapsed ? "Suporte" : undefined}
