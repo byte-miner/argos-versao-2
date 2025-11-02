@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
@@ -5,7 +6,7 @@ import Topbar from './Topbar';
 import FloatingActionButton from '../FloatingActionButton';
 
 const Layout: React.FC = () => {
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => window.innerWidth < 1024);
 
   return (
     <div className="flex h-screen bg-white text-gray-800">
