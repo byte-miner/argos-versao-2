@@ -18,14 +18,14 @@ const Login: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-light-gray flex items-center justify-center p-4">
-            <div className="w-full max-w-5xl mx-auto bg-white rounded-xl shadow-2xl flex overflow-hidden">
+            <div className="w-full max-w-5xl mx-auto bg-white rounded-xl shadow-2xl flex flex-col md:flex-row overflow-hidden">
                 {/* Left Panel */}
-                <div className="w-1/2 bg-gradient-to-br from-indigo-500 to-indigo-600 p-12 text-white flex flex-col justify-center items-center text-center relative overflow-hidden">
+                <div className="w-full md:w-1/2 bg-gradient-to-br from-indigo-500 to-indigo-600 p-8 md:p-12 text-white flex flex-col justify-center items-center text-center relative overflow-hidden">
                     <div className="absolute -top-16 -left-16 w-48 h-48 bg-indigo-400 rounded-full opacity-30"></div>
                     <div className="absolute -bottom-24 -right-10 w-64 h-64 bg-indigo-400 rounded-full opacity-30"></div>
                     <div className="z-10">
-                        <h1 className="text-5xl font-bold tracking-wider mb-4">argos</h1>
-                        <p className="text-lg font-light mb-2">O essencial para o seu escritório funcionar melhor.</p>
+                        <h1 className="text-4xl md:text-5xl font-bold tracking-wider mb-4">argos</h1>
+                        <p className="text-base md:text-lg font-light mb-2">O essencial para o seu escritório funcionar melhor.</p>
                         <p className="text-indigo-200 text-sm">
                             Fluxos intuitivos pensados para a operação jurídica: conectando prazos, tarefas, audiências, clientes e finanças.
                         </p>
@@ -33,9 +33,9 @@ const Login: React.FC = () => {
                 </div>
 
                 {/* Right Panel */}
-                <div className="w-1/2 p-12 flex flex-col justify-center">
+                <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
                     <div className="w-full max-w-sm mx-auto">
-                        <h2 className="text-3xl font-light text-gray-800 mb-2">Bem-vindo de volta</h2>
+                        <h2 className="text-2xl md:text-3xl font-light text-gray-800 mb-2">Bem-vindo de volta</h2>
                         <p className="text-gray-500 mb-8">Acesse sua conta para gerenciar seu escritório.</p>
                         
                         <form className="space-y-6" onSubmit={handleLogin}>

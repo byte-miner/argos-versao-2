@@ -40,7 +40,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
                 end={item.path === '/app'}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100',
+                    'flex items-center px-4 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-100',
                     isCollapsed && 'justify-center',
                     isActive ? 'text-brand-blue bg-blue-50 border-r-4 border-brand-blue -mr-px' : ''
                   )
@@ -82,7 +82,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
               to="/app/suporte"
               className={({ isActive }) =>
                   cn(
-                  'flex items-center px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-md',
+                  'flex items-center px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-md',
                   isCollapsed && 'justify-center',
                   isActive ? 'text-brand-blue bg-blue-50' : ''
                   )
