@@ -9,7 +9,6 @@ const navItems = [
   { path: '/app/contatos', label: 'Contatos', icon: Icons.Contatos },
   { path: '/app/atendimentos', label: 'Atendimentos', icon: Icons.Atendimentos },
   { path: '/app/processos', label: 'Processos e casos', icon: Icons.Processos },
-  { path: '/app/publicacoes', label: 'Publicações', icon: Icons.Publicacoes },
   { path: '/app/financeiro', label: 'Financeiro', icon: Icons.Financeiro },
   { path: '/app/documentos', label: 'Documentos', icon: Icons.Documentos },
   { path: '/app/indicadores', label: 'Insights e indicadores', icon: Icons.Indicadores, new: true },

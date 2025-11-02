@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/layout/Layout';
@@ -16,7 +17,8 @@ import Indicadores from './pages/Indicadores';
 import Notifications from './pages/Notifications';
 import { ThemeProvider } from './components/ThemeProvider';
 
-function App() {
+// Fix: Changed the component declaration to use React.FC to potentially resolve subtle type inference issues.
+const App: React.FC = () => {
   return (
     <ThemeProvider>
       <HashRouter>
@@ -31,7 +33,6 @@ function App() {
             <Route path="processos" element={<Cases />} />
             <Route path="processos/novo" element={<NewCaseForm />} />
             <Route path="processos/:id" element={<CaseDetail />} />
-            <Route path="publicacoes" element={<PlaceholderPage title="Publicações" />} />
             <Route path="financeiro" element={<Financial />} />
             <Route path="documentos" element={<Documentos />} />
             <Route path="indicadores" element={<Indicadores />} />
