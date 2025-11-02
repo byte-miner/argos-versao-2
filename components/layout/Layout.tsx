@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
-import FloatingActionButton from '../FloatingActionButton';
 
 const Layout: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => window.innerWidth < 1024);
@@ -16,7 +15,6 @@ const Layout: React.FC = () => {
         <main className="flex-1 overflow-x-hidden overflow-y-auto bg-white p-6">
           <Outlet />
         </main>
-        <FloatingActionButton />
       </div>
     </div>
   );

@@ -29,7 +29,6 @@ const Dashboard: React.FC = () => {
             <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-light text-gray-800">Área de trabalho</h2>
                 <div className="flex items-center space-x-2">
-                    <Button variant="primary" className="px-4 py-2">ADICIONAR TAREFA</Button>
                     <Button variant="ghost" className="p-2"><Icons.Printer className="w-5 h-5"/></Button>
                     <Button variant="ghost" className="p-2"><Icons.Paperclip className="w-5 h-5"/></Button>
                 </div>

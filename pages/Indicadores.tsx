@@ -159,9 +159,9 @@ const Indicadores: React.FC = () => {
                                 <YAxis type="category" dataKey="name" width={100} fontSize={12} />
                                 <Tooltip />
                                 <Legend wrapperStyle={{fontSize: "12px"}}/>
-                                <Bar dataKey="Concluídas" stackId="a" fill="#2ECC71" />
-                                <Bar dataKey="Pendentes" stackId="a" fill="#F1C40F" />
-                                <Bar dataKey="Atrasadas" stackId="a" fill="#E74C3C" radius={[0, 4, 4, 0]} />
+                                <Bar dataKey="Concluídas" stackId="a" fill="#a7a9fc" />
+                                <Bar dataKey="Pendentes" stackId="a" fill="#d1d2fe" />
+                                <Bar dataKey="Atrasadas" stackId="a" fill="#6366f1" radius={[0, 4, 4, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </CardContent>
