@@ -54,8 +54,8 @@ const ContentWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) =
     return (
         <div>
             <Breadcrumb />
-            <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-xl border border-gray-200 dark:border-gray-700">
-                <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 border border-gray-300 dark:border-gray-700">
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-100 dark:border-gray-700/50">
                     {children}
                 </div>
             </div>

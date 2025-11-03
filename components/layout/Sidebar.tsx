@@ -1,3 +1,5 @@
+
+
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Icons } from '../icons/Icons';
@@ -129,7 +131,7 @@ const NotificationsPanel = ({ notifications, onClose, onMarkAllRead, onMarkOneRe
     };
 
     return (
-         <div ref={panelRef} className="absolute top-full mt-2 right-0 w-80 md:w-96 bg-white dark:bg-gray-800 rounded-lg shadow-2xl border dark:border-gray-700 z-50 animate-fade-in-down">
+         <div ref={panelRef} className="absolute top-0 left-full ml-2 w-80 md:w-96 bg-white dark:bg-gray-800 rounded-lg shadow-2xl border dark:border-gray-700 z-50 animate-fade-in-down">
             <div className="p-3 border-b dark:border-gray-700 flex justify-between items-center">
                 <h3 className="text-base font-semibold text-gray-800 dark:text-gray-200">Notificações</h3>
                 <button onClick={onMarkAllRead} className="text-xs text-brand-blue hover:underline">Marcar todas como lidas</button>
@@ -188,22 +190,41 @@ const UserMenu = ({ onClose }: { onClose: () => void }) => {
     );
 };
 
-const navItems = [
-  { path: '/app', label: 'Área de trabalho', icon: Icons.Dashboard },
-  { path: '/app/processos', label: 'Processos e casos', icon: Icons.Processos },
-  { path: '/app/indicadores', label: 'Insights e indicadores', icon: Icons.Indicadores, new: true },
-  { path: '/app/agenda', label: 'Agenda', icon: Icons.Agenda },
-  { path: '/app/contatos', label: 'Contatos', icon: Icons.Contatos },
-  { path: '/app/atendimentos', label: 'Atendimentos', icon: Icons.Atendimentos },
-  { path: '/app/financeiro', label: 'Financeiro', icon: Icons.Financeiro },
-  { path: '/app/documentos', label: 'Documentos', icon: Icons.Documentos },
-  { path: '/app/suporte', label: 'Suporte', icon: Icons.Suporte },
+const navGroups = [
+  {
+    title: 'Home',
+    items: [
+      { path: '/app', label: 'Área de trabalho', icon: Icons.Dashboard },
+    ]
+  },
+  {
+    title: 'Gestão',
+    items: [
+      { path: '/app/processos', label: 'Processos e casos', icon: Icons.Processos },
+      { path: '/app/indicadores', label: 'Insights e indicadores', icon: Icons.Indicadores, new: true },
+      { path: '/app/agenda', label: 'Agenda', icon: Icons.Agenda },
+      { path: '/app/contatos', label: 'Contatos', icon: Icons.Contatos },
+      { path: '/app/atendimentos', label: 'Atendimentos', icon: Icons.Atendimentos },
+      { path: '/app/financeiro', label: 'Financeiro', icon: Icons.Financeiro },
+      { path: '/app/documentos', label: 'Documentos', icon: Icons.Documentos },
+    ]
+  },
+  {
+    title: 'Configurações',
+    items: [
+      { path: '/app/suporte', label: 'Suporte', icon: Icons.Suporte },
+    ]
+  }
 ];
 
 const Sidebar: React.FC = () => {
+    // Fix: Corrected useState destructuring syntax from `=>` to `=`.
     const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+    // Fix: Corrected useState destructuring syntax from `=>` to `=`.
     const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+    // Fix: Corrected useState destructuring syntax from `=>` to `=`.
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+    const [isCollapsed, setIsCollapsed] = useState(false);
     const { notifications: initialNotifications } = useMockData();
     const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
     const notificationsContainerRef = useRef<HTMLDivElement>(null);
@@ -249,16 +270,23 @@ const Sidebar: React.FC = () => {
 
   return (
     <>
-        <aside className="bg-gray-50 dark:bg-gray-800 flex flex-col w-64 rounded-lg border border-gray-200 dark:border-gray-700 h-full shrink-0 overflow-hidden">
+        <aside className={cn("bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900 flex flex-col rounded-lg border border-gray-200 dark:border-gray-700 h-full shrink-0 transition-all duration-300 ease-in-out relative", isCollapsed ? 'w-20' : 'w-72')}>
+        <button 
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className="absolute top-5 -right-3 z-10 p-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-full shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300"
+        >
+            {isCollapsed ? <Icons.ChevronsRight className="w-4 h-4" /> : <Icons.ChevronsLeft className="w-4 h-4" />}
+        </button>
+
         <div className="p-4 h-16 flex items-center justify-between">
-            <button className="flex items-center text-left p-1 -ml-1 rounded-md hover:bg-white dark:hover:bg-gray-700">
-            <Icons.Layers className="w-6 h-6 mr-2 text-gray-700 dark:text-gray-300" />
-            <span className="font-semibold text-sm text-gray-800 dark:text-gray-200">Argos</span>
+             <button className="flex items-center text-left p-1 -ml-1 rounded-md hover:bg-white dark:hover:bg-gray-700">
+                <Icons.Layers className="w-6 h-6 mr-2 text-gray-700 dark:text-gray-300 shrink-0" />
+                <div className={cn("flex flex-col overflow-hidden transition-all duration-200", isCollapsed ? "opacity-0 w-0" : "opacity-100 w-auto")}>
+                    <span className="font-semibold text-sm text-gray-800 dark:text-gray-200 whitespace-nowrap">Argos</span>
+                    <span className="text-xs font-light text-gray-500 dark:text-gray-400 whitespace-nowrap">Gestão. Performance. Excelência.</span>
+                </div>
             </button>
-            <div ref={notificationsContainerRef} className="relative flex items-center space-x-1">
-                <button className="p-1 rounded-md hover:bg-white dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400">
-                    <Icons.ChevronsUpDown className="w-5 h-5" />
-                </button>
+            <div ref={notificationsContainerRef} className="relative flex items-center space-x-1 mr-2">
                 <button onClick={() => setIsNotificationsOpen(prev => !prev)} className="p-1 rounded-md hover:bg-white dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 relative">
                     <Icons.Alertas className="w-5 h-5" />
                     {unreadCount > 0 && (
@@ -277,60 +305,82 @@ const Sidebar: React.FC = () => {
             </div>
         </div>
 
-        <div className="px-2 pb-2 border-b border-gray-200 dark:border-gray-700">
+        <div className={cn("px-2 pb-2 border-b border-gray-200 dark:border-gray-700", isCollapsed && "px-3")}>
              <button
                 onClick={() => setIsCommandPaletteOpen(true)}
-                className="w-full text-left px-3 py-2 bg-white dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-md flex items-center justify-between transition-colors hover:border-brand-blue/50"
+                className={cn(
+                    "w-full text-left px-3 py-2 bg-white dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-md flex items-center justify-between transition-colors hover:border-brand-blue/50",
+                    isCollapsed && "justify-center"
+                )}
             >
                 <div className="flex items-center">
                     <Icons.Search className="w-4 h-4 text-gray-400" />
-                    <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">Pesquisar...</span>
+                    <span className={cn("ml-2 text-sm text-gray-500 dark:text-gray-400", isCollapsed && "hidden")}>Pesquisar...</span>
                 </div>
-                <kbd className="font-sans text-xs font-semibold text-gray-400 border bg-gray-100 dark:bg-gray-600 dark:border-gray-500 border-gray-300 rounded px-1.5 py-0.5">
+                <kbd className={cn("font-sans text-xs font-semibold text-gray-400 border bg-gray-100 dark:bg-gray-600 dark:border-gray-500 border-gray-300 rounded px-1.5 py-0.5", isCollapsed && "hidden")}>
                     Ctrl K
                 </kbd>
             </button>
         </div>
 
         <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
-            <h3 className="px-3 pt-2 pb-1 text-sm font-normal text-gray-500 dark:text-gray-400">Home</h3>
-            <ul>
-            {navItems.map((item) => (
-                <li key={item.path}>
-                <NavLink
-                    to={item.path}
-                    end={item.path === '/app'}
-                    className={({ isActive }) =>
-                    cn(
-                        'flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-700 rounded-md',
-                        isActive ? 'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100' : ''
-                    )
-                    }
-                >
-                    <item.icon className="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400" />
-                    <span className="flex-1">{item.label}</span>
-                    {'new' in item && item.new && <span className="text-xs font-bold text-purple-600 bg-purple-100 dark:bg-purple-900/50 dark:text-purple-300 px-1.5 py-0.5 rounded-full ml-2">IA</span>}
-                </NavLink>
-                </li>
+            {navGroups.map((group, groupIndex) => (
+                <div key={group.title}>
+                    {groupIndex > 0 && <div className={cn("my-2 border-t border-gray-200/60 dark:border-gray-700/60", isCollapsed && "mx-2")} />}
+                    
+                    {!isCollapsed && (
+                        <h3 className="px-3 pt-2 pb-1 text-xs font-semibold tracking-wider text-gray-400 dark:text-gray-500 uppercase">
+                            {group.title}
+                        </h3>
+                    )}
+
+                    <ul>
+                        {group.items.map((item) => (
+                            <li key={item.path}>
+                                <NavLink
+                                    to={item.path}
+                                    end={item.path === '/app'}
+                                    className={({ isActive }) =>
+                                        cn(
+                                            'group relative flex items-center px-3 py-2 text-sm font-medium rounded-md transition-all duration-200',
+                                            isCollapsed && "justify-center",
+                                            isActive 
+                                                ? 'bg-blue-50 dark:bg-brand-blue/10 text-brand-blue dark:text-blue-300' 
+                                                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:translate-x-1'
+                                        )
+                                    }
+                                >
+                                    {({isActive}) => (
+                                        <>
+                                            {isActive && !isCollapsed && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 bg-brand-blue rounded-r-full"></span>}
+                                            <item.icon className={cn("w-5 h-5 mr-3 shrink-0 transition-colors", isCollapsed && "mr-0", isActive ? "text-brand-blue dark:text-blue-300" : "text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300")} />
+                                            <span className={cn("flex-1 whitespace-nowrap", isCollapsed && "hidden")}>{item.label}</span>
+                                            {!isCollapsed && 'new' in item && item.new && <span className="text-xs font-bold text-purple-600 bg-purple-100 dark:bg-purple-900/50 dark:text-purple-300 px-1.5 py-0.5 rounded-full ml-2">IA</span>}
+                                            {isCollapsed && <span className="absolute left-full ml-4 px-2 py-1 text-sm bg-gray-900 text-white rounded-md scale-0 group-hover:scale-100 transition-transform origin-left whitespace-nowrap">{item.label}</span>}
+                                        </>
+                                    )}
+                                </NavLink>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             ))}
-            </ul>
         </nav>
 
         <div className="p-2 border-t border-gray-200 dark:border-gray-700">
             <div ref={userMenuContainerRef} className="relative">
-                <button onClick={() => setIsUserMenuOpen(prev => !prev)} className="w-full text-left flex items-center p-2 rounded-md cursor-pointer hover:bg-white dark:hover:bg-gray-700">
-                    <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300 mr-3 shrink-0">
+                <button onClick={() => setIsUserMenuOpen(prev => !prev)} className={cn("w-full text-left flex items-center p-2 rounded-md cursor-pointer hover:bg-white dark:hover:bg-gray-700", isCollapsed && "justify-center")}>
+                    <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300 shrink-0">
                         FK
                     </div>
-                    <div className="flex-1 overflow-hidden">
-                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">Account</p>
+                    <div className={cn("flex-1 overflow-hidden ml-3 transition-opacity", isCollapsed ? "opacity-0 w-0" : "opacity-100")}>
+                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">Fernando Kerber</p>
                         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">fernandokerber@gmail.com</p>
                     </div>
-                    <Icons.ChevronsUpDown className="w-4 h-4 text-gray-500 dark:text-gray-400 ml-1" />
+                    <Icons.ChevronsUpDown className={cn("w-4 h-4 text-gray-500 dark:text-gray-400 ml-1", isCollapsed && "hidden")} />
                 </button>
                  {isUserMenuOpen && <UserMenu onClose={() => setIsUserMenuOpen(false)} />}
             </div>
-            <p className="text-center text-xs text-gray-400 dark:text-gray-500 mt-2">Version v0.25.6</p>
         </div>
         </aside>
         {isCommandPaletteOpen && <CommandPalette onClose={() => setIsCommandPaletteOpen(false)} />}

@@ -20,13 +20,14 @@ const Login: React.FC = () => {
         <div className="min-h-screen bg-light-gray dark:bg-gray-900 flex items-center justify-center p-4">
             <div className="w-full max-w-5xl mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-2xl flex flex-col md:flex-row overflow-hidden">
                 {/* Left Panel */}
-                <div className="w-full md:w-1/2 bg-gradient-to-br from-indigo-500 to-indigo-600 p-8 md:p-12 text-white flex flex-col justify-center items-center text-center relative overflow-hidden">
-                    <div className="absolute -top-16 -left-16 w-48 h-48 bg-indigo-400 rounded-full opacity-30"></div>
-                    <div className="absolute -bottom-24 -right-10 w-64 h-64 bg-indigo-400 rounded-full opacity-30"></div>
+                <div className="w-full md:w-1/2 bg-gradient-to-br from-gray-700 to-gray-900 p-8 md:p-12 text-white flex flex-col justify-center items-center text-center relative overflow-hidden">
+                    <div className="absolute -top-16 -left-16 w-48 h-48 bg-gray-600 rounded-full opacity-20"></div>
+                    <div className="absolute -bottom-24 -right-10 w-64 h-64 bg-gray-600 rounded-full opacity-20"></div>
                     <div className="z-10">
-                        <h1 className="text-4xl md:text-5xl font-bold tracking-wider mb-4">argos</h1>
+                        <h1 className="text-4xl md:text-5xl font-bold tracking-wider mb-2">argos</h1>
+                        <p className="text-sm font-light text-gray-300 mb-4">Gestão. Performance. Excelência.</p>
                         <p className="text-base md:text-lg font-light mb-2">O essencial para o seu escritório funcionar melhor.</p>
-                        <p className="text-indigo-200 text-sm">
+                        <p className="text-gray-400 text-sm">
                             Fluxos intuitivos pensados para a operação jurídica: conectando prazos, tarefas, audiências, clientes e finanças.
                         </p>
                     </div>

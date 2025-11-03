@@ -103,7 +103,7 @@ const Dashboard: React.FC = () => {
                                 <Card>
                                     <CardHeader>
                                         <CardTitle>Processos e casos</CardTitle>
-                                        <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer"/>
+                                        <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer transition-transform hover:scale-110 hover:text-brand-blue"/>
                                     </CardHeader>
                                     <CardContent>
                                         <select className="w-full p-2 border rounded-md text-sm mb-4 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
@@ -118,7 +118,7 @@ const Dashboard: React.FC = () => {
                                 <Card>
                                     <CardHeader>
                                         <CardTitle>Estatísticas</CardTitle>
-                                        <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer"/>
+                                        <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer transition-transform hover:scale-110 hover:text-brand-blue"/>
                                     </CardHeader>
                                     <CardContent className="text-sm space-y-2 text-gray-800 dark:text-gray-300">
                                         <p><a href="#" className="text-brand-blue hover:underline">Atendimentos ativos: 1</a></p>
@@ -175,7 +175,7 @@ const Dashboard: React.FC = () => {
                              <Card>
                                 <CardHeader>
                                     <CardTitle>Lembretes</CardTitle>
-                                    <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer"/>
+                                    <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer transition-transform hover:scale-110 hover:text-brand-blue"/>
                                 </CardHeader>
                                 <CardContent className="text-sm space-y-4">
                                     <div>

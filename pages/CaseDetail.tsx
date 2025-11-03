@@ -154,7 +154,7 @@ const CaseDetail: React.FC = () => {
                                 <Card key={title}>
                                      <CardHeader className="py-3 px-4">
                                         <CardTitle className="text-base font-medium">{title}</CardTitle>
-                                        <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer"/>
+                                        <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer transition-transform hover:scale-110 hover:text-brand-blue"/>
                                     </CardHeader>
                                     <CardContent className="py-3 px-4 text-sm text-gray-500 dark:text-gray-400">
                                         {title === 'Honorários' || title === 'Despesas' ? (

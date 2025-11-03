@@ -5,7 +5,7 @@ import { cn } from '../../lib/utils';
 type CardProps = React.ComponentProps<'div'>;
 
 const Card = ({ className, children, ...props }: CardProps) => (
-    <div className={cn('bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm', className)} {...props}>
+    <div className={cn('bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700/50 shadow-md', className)} {...props}>
         {children}
     </div>
 );
