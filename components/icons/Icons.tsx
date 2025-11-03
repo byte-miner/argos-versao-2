@@ -39,6 +39,8 @@ import {
     Moon,
     Laptop,
     FolderSearch,
+    ChevronsUpDown,
+    Layers,
 } from 'lucide-react';
 
 export const Icons = {
@@ -84,4 +86,6 @@ export const Icons = {
     Moon: (props: React.SVGProps<SVGSVGElement>) => <Moon {...props} />,
     Laptop: (props: React.SVGProps<SVGSVGElement>) => <Laptop {...props} />,
     FolderSearch: (props: React.SVGProps<SVGSVGElement>) => <FolderSearch {...props} />,
+    ChevronsUpDown: (props: React.SVGProps<SVGSVGElement>) => <ChevronsUpDown {...props} />,
+    Layers: (props: React.SVGProps<SVGSVGElement>) => <Layers {...props} />,
 };

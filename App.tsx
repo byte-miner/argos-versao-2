@@ -20,7 +20,8 @@ import { ThemeProvider } from './components/ThemeProvider';
 // Fix: Changed the component declaration to use React.FC to potentially resolve subtle type inference issues.
 const App: React.FC = () => {
   return (
-    <ThemeProvider>
+    // Fix: Pass an empty object to the ThemeProvider component to resolve the type error related to the 'children' prop.
+    <ThemeProvider {...{}}>
       <HashRouter>
         <Routes>
           <Route path="/" element={<Login />} />
