@@ -18,9 +18,14 @@ const Layout: React.FC = () => {
   }
 
   return (
-    <div className="flex h-screen w-screen text-gray-800 dark:text-gray-200 gap-4">
+    // Add padding to top, left, bottom, but NOT right. This lets the flex container touch the right edge.
+    <div className="flex h-screen w-screen p-4 pr-0 text-gray-800 dark:text-gray-200 gap-4">
       <Sidebar />
-      <main className="flex-1 overflow-x-hidden overflow-y-auto">
+      {/* 
+        The main content area is scrollable. Add the right padding here. 
+        The content will be padded, but the scrollbar of the main element will be at the very edge.
+      */}
+      <main className="flex-1 overflow-x-hidden overflow-y-auto pr-4">
         <Outlet />
       </main>
     </div>
