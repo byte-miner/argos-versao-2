@@ -208,12 +208,6 @@ const navGroups = [
       { path: '/app/financeiro', label: 'Financeiro', icon: Icons.Financeiro },
       { path: '/app/documentos', label: 'Documentos', icon: Icons.Documentos },
     ]
-  },
-  {
-    title: 'Configurações',
-    items: [
-      { path: '/app/suporte', label: 'Suporte', icon: Icons.Suporte },
-    ]
   }
 ];
 
