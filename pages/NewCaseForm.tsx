@@ -1,4 +1,3 @@
-
 import React from 'react';
 import Button from '../components/ui/Button';
 import { Icons } from '../components/icons/Icons';
@@ -27,7 +26,7 @@ const SearchInput: React.FC<{ placeholder: string }> = ({ placeholder }) => (
 const NewCaseForm: React.FC = () => {
     const navigate = useNavigate();
     return (
-        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 max-w-4xl mx-auto">
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 max-w-4xl mx-auto">
             <h2 className="text-2xl font-light text-gray-800 mb-6">Adicionar caso</h2>
             
             <div className="space-y-6">
