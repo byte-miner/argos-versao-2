@@ -1,0 +1,75 @@
+
+version: '3.8'
+
+services:
+  # Serviço do Backend (Laravel API)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: argos_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/var/www/html
+    environment:
+      - APP_NAME=Argos
+      - APP_ENV=local
+      - APP_KEY=base64:your_local_app_key_here # Rode 'php artisan key:generate' localmente e cole aqui
+      - APP_DEBUG=true
+      - APP_URL=http://localhost:8000
+      - FRONTEND_URL=http://localhost:5173
+      - LOG_CHANNEL=stack
+      - DB_CONNECTION=mysql
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=argos
+      - DB_USERNAME=argosuser
+      - DB_PASSWORD=argospass
+      - SANCTUM_STATEFUL_DOMAINS=localhost:5173
+    depends_on:
+      - db
+    networks:
+      - argos-network
+
+  # Serviço do Frontend (React + Vite)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Este argumento é usado no Dockerfile para definir a URL da API durante o build.
+        # Para produção, você substituiria isso pela sua URL de API pública.
+        VITE_API_BASE_URL: http://backend:8000 
+    container_name: argos_frontend
+    ports:
+      - "5173:80" # A porta 5173 é para o desenvolvimento local, o container Nginx serve na 80
+    depends_on:
+      - backend
+    networks:
+      - argos-network
+
+  # Serviço do Banco de Dados (MariaDB)
+  db:
+    image: mariadb:10.6
+    container_name: argos_db
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_DATABASE=argos
+      - MYSQL_USER=argosuser
+      - MYSQL_PASSWORD=argospass
+      - MYSQL_ROOT_PASSWORD=rootpass
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - argos-network
+
+networks:
+  argos-network:
+    driver: bridge
+
+volumes:
+  db_data:
+    driver: local
