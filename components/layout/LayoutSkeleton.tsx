@@ -14,6 +14,9 @@ const SidebarSkeleton: React.FC = () => (
                 <Skeleton className="h-6 w-6 rounded-md" />
             </div>
         </div>
+        <div className="p-2 border-b border-gray-200 dark:border-gray-700">
+            <Skeleton className="h-9 w-full rounded-md" />
+        </div>
         <nav className="flex-1 p-2 space-y-1">
             <Skeleton className="h-4 w-1/4 mb-2 ml-3" />
             {Array.from({ length: 9 }).map((_, i) => (
@@ -40,19 +43,6 @@ const SidebarSkeleton: React.FC = () => (
     </aside>
 );
 
-const TopbarSkeleton = () => (
-    <header className="h-16 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-6 shrink-0">
-        <Skeleton className="h-9 w-full max-w-sm rounded-md" />
-        <div className="flex items-center space-x-4">
-            <Skeleton className="h-8 w-8 rounded-full" />
-            <Skeleton className="h-8 w-8 rounded-full" />
-            <Skeleton className="h-8 w-8 rounded-full" />
-            <div className="h-8 w-px bg-gray-200 dark:bg-gray-700"></div>
-            <Skeleton className="h-6 w-24 rounded-md" />
-        </div>
-    </header>
-);
-
 const ContentSkeleton = () => (
     <main className="flex-1 p-6">
         <div className="flex justify-between items-center mb-6">
@@ -74,10 +64,7 @@ const LayoutSkeleton: React.FC = () => {
       <div className="p-4">
         <SidebarSkeleton />
       </div>
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <TopbarSkeleton />
-        <ContentSkeleton />
-      </div>
+      <ContentSkeleton />
     </div>
   );
 };
