@@ -109,59 +109,61 @@ const CaseDetail: React.FC = () => {
     }
 
     return (
-        <div className="space-y-4">
-            {/* Header */}
-            <div className="flex justify-between items-start">
-                <div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Processo {caseData.caseNumber}</p>
-                    <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">{caseData.title}</h2>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">Cliente: <span className="font-semibold">{caseData.client}</span> • Responsável: <span className="font-semibold">{caseData.responsible}</span></p>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <Button variant="ghost" className="p-2 dark:text-gray-300 hover:dark:bg-gray-700"><Icons.ArrowLeft onClick={() => navigate(-1)} className="w-5 h-5"/></Button>
-                    <Button variant="ghost" className="p-2 dark:text-gray-300 hover:dark:bg-gray-700"><Icons.Star className="w-5 h-5"/></Button>
-                    <Button variant="ghost" className="p-2 dark:text-gray-300 hover:dark:bg-gray-700"><Icons.MoreVertical className="w-5 h-5"/></Button>
-                    <Button variant="primary" className="px-4 py-2"><Icons.Plus className="w-4 h-4"/></Button>
-                </div>
-            </div>
-
-            {/* Main content grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Left side (Tabs and Content) */}
-                <div className="lg:col-span-2 space-y-4">
-                    <div className="border-b border-gray-200 dark:border-gray-700">
-                        <nav className="-mb-px flex space-x-6" aria-label="Tabs">
-                            {['Resumo', 'Atividades', 'Histórico'].map((tab) => (
-                                <button key={tab} onClick={() => setActiveTab(tab)}
-                                    className={cn(
-                                        'whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm',
-                                        activeTab === tab ? 'border-brand-blue text-brand-blue' : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-400 hover:border-gray-300 dark:hover:border-gray-500'
-                                    )}>
-                                    {tab}
-                                </button>
-                            ))}
-                        </nav>
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="space-y-4">
+                {/* Header */}
+                <div className="flex justify-between items-start">
+                    <div>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">Processo {caseData.caseNumber}</p>
+                        <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">{caseData.title}</h2>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">Cliente: <span className="font-semibold">{caseData.client}</span> • Responsável: <span className="font-semibold">{caseData.responsible}</span></p>
                     </div>
-                    {renderTabContent()}
+                    <div className="flex items-center space-x-2">
+                        <Button variant="ghost" className="p-2 dark:text-gray-300 hover:dark:bg-gray-700"><Icons.ArrowLeft onClick={() => navigate(-1)} className="w-5 h-5"/></Button>
+                        <Button variant="ghost" className="p-2 dark:text-gray-300 hover:dark:bg-gray-700"><Icons.Star className="w-5 h-5"/></Button>
+                        <Button variant="ghost" className="p-2 dark:text-gray-300 hover:dark:bg-gray-700"><Icons.MoreVertical className="w-5 h-5"/></Button>
+                        <Button variant="primary" className="px-4 py-2"><Icons.Plus className="w-4 h-4"/></Button>
+                    </div>
                 </div>
 
-                {/* Right side (Info Cards) */}
-                <div className="space-y-6">
-                    {['Próximas atividades', 'Documentos', 'Atendimentos', 'Honorários', 'Despesas', 'Timesheet'].map((title) => (
-                        <Card key={title}>
-                             <CardHeader className="py-3 px-4">
-                                <CardTitle className="text-base font-medium">{title}</CardTitle>
-                                <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer"/>
-                            </CardHeader>
-                            <CardContent className="py-3 px-4 text-sm text-gray-500 dark:text-gray-400">
-                                {title === 'Honorários' || title === 'Despesas' ? (
-                                    <div className="flex justify-between"><span>Total lançado</span><span>{formatCurrency(0)}</span></div>
-                                ) : (
-                                    `Nenhum ${title.toLowerCase()} encontrado.`
-                                )}
-                            </CardContent>
-                        </Card>
-                    ))}
+                {/* Main content grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Left side (Tabs and Content) */}
+                    <div className="lg:col-span-2 space-y-4">
+                        <div className="border-b border-gray-200 dark:border-gray-700">
+                            <nav className="-mb-px flex space-x-6" aria-label="Tabs">
+                                {['Resumo', 'Atividades', 'Histórico'].map((tab) => (
+                                    <button key={tab} onClick={() => setActiveTab(tab)}
+                                        className={cn(
+                                            'whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm',
+                                            activeTab === tab ? 'border-brand-blue text-brand-blue' : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-400 hover:border-gray-300 dark:hover:border-gray-500'
+                                        )}>
+                                        {tab}
+                                    </button>
+                                ))}
+                            </nav>
+                        </div>
+                        {renderTabContent()}
+                    </div>
+
+                    {/* Right side (Info Cards) */}
+                    <div className="space-y-6">
+                        {['Próximas atividades', 'Documentos', 'Atendimentos', 'Honorários', 'Despesas', 'Timesheet'].map((title) => (
+                            <Card key={title}>
+                                 <CardHeader className="py-3 px-4">
+                                    <CardTitle className="text-base font-medium">{title}</CardTitle>
+                                    <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer"/>
+                                </CardHeader>
+                                <CardContent className="py-3 px-4 text-sm text-gray-500 dark:text-gray-400">
+                                    {title === 'Honorários' || title === 'Despesas' ? (
+                                        <div className="flex justify-between"><span>Total lançado</span><span>{formatCurrency(0)}</span></div>
+                                    ) : (
+                                        `Nenhum ${title.toLowerCase()} encontrado.`
+                                    )}
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>
                 </div>
             </div>
         </div>

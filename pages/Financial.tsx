@@ -259,35 +259,37 @@ const Financial: React.FC = () => {
     
 
     return (
-        <div className="space-y-6">
-            <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Financeiro</h2>
-                <Button variant="primary" className="px-4 py-2">ADICIONAR LANÇAMENTO</Button>
-            </div>
-
-            <Card className="p-4 bg-blue-50 dark:bg-indigo-900/30 border-blue-200 dark:border-indigo-800">
-                <div className="flex items-center justify-between">
-                    <p className="text-sm text-blue-800 dark:text-blue-200">Oba, você já usou o módulo financeiro! Continue assim, desfrute dos benefícios e aproveite os dias gratuitos que ainda restam. Ou, se desejar, contrate um plano para ter acesso definitivo.</p>
-                    <Button variant="secondary" className="bg-white dark:bg-gray-800 border-blue-300 dark:border-blue-600 text-blue-800 dark:text-blue-200 font-semibold px-4">CONHECER PLANOS</Button>
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="space-y-6">
+                <div className="flex justify-between items-center">
+                    <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Financeiro</h2>
+                    <Button variant="primary" className="px-4 py-2">ADICIONAR LANÇAMENTO</Button>
                 </div>
-            </Card>
 
-             <div className="border-b border-gray-200 dark:border-gray-700">
-                <nav className="-mb-px flex space-x-6" aria-label="Tabs">
-                    {['Lançamentos', 'Faturas', 'Fluxo de caixa', 'Configurações'].map((tab) => (
-                        <button key={tab} onClick={() => setActiveMainTab(tab)}
-                            className={cn(
-                                'whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm',
-                                activeMainTab === tab ? 'border-brand-blue text-brand-blue' : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-400 hover:border-gray-300 dark:hover:border-gray-500'
-                            )}>
-                            {tab}
-                        </button>
-                    ))}
-                </nav>
+                <Card className="p-4 bg-blue-50 dark:bg-indigo-900/30 border-blue-200 dark:border-indigo-800">
+                    <div className="flex items-center justify-between">
+                        <p className="text-sm text-blue-800 dark:text-blue-200">Oba, você já usou o módulo financeiro! Continue assim, desfrute dos benefícios e aproveite os dias gratuitos que ainda restam. Ou, se desejar, contrate um plano para ter acesso definitivo.</p>
+                        <Button variant="secondary" className="bg-white dark:bg-gray-800 border-blue-300 dark:border-blue-600 text-blue-800 dark:text-blue-200 font-semibold px-4">CONHECER PLANOS</Button>
+                    </div>
+                </Card>
+
+                 <div className="border-b border-gray-200 dark:border-gray-700">
+                    <nav className="-mb-px flex space-x-6" aria-label="Tabs">
+                        {['Lançamentos', 'Faturas', 'Fluxo de caixa', 'Configurações'].map((tab) => (
+                            <button key={tab} onClick={() => setActiveMainTab(tab)}
+                                className={cn(
+                                    'whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm',
+                                    activeMainTab === tab ? 'border-brand-blue text-brand-blue' : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-400 hover:border-gray-300 dark:hover:border-gray-500'
+                                )}>
+                                {tab}
+                            </button>
+                        ))}
+                    </nav>
+                </div>
+
+                {renderContent()}
+
             </div>
-
-            {renderContent()}
-
         </div>
     );
 };
