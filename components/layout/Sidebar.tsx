@@ -17,7 +17,7 @@ const navItems = [
 
 const Sidebar: React.FC = () => {
   return (
-    <aside className="bg-light-gray dark:bg-gray-800 flex flex-col w-64 rounded-xl shadow-md h-full shrink-0 overflow-hidden">
+    <aside className="bg-gray-50 dark:bg-gray-800 flex flex-col w-64 rounded-lg border border-gray-200 dark:border-gray-700 h-full shrink-0 overflow-hidden">
       <div className="p-4 h-16 flex items-center justify-between">
         <button className="flex items-center text-left p-1 -ml-1 rounded-md hover:bg-white dark:hover:bg-gray-700">
           <Icons.Layers className="w-6 h-6 mr-2 text-gray-700 dark:text-gray-300" />
