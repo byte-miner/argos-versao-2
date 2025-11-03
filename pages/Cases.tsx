@@ -7,6 +7,7 @@ import { Case } from '../types';
 import { formatDate } from '../lib/utils';
 import { Skeleton } from '../components/ui/Skeleton';
 import EmptyState from '../components/EmptyState';
+import ContentWrapper from '../components/layout/ContentWrapper';
 
 const CasesTableRowSkeleton = () => (
     <tr className="bg-white dark:bg-gray-800 border-b dark:border-gray-700">
@@ -91,50 +92,52 @@ const Cases: React.FC = () => {
     };
 
     return (
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-            <div className="flex justify-between items-center mb-4">
-                <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Processos e casos</h2>
-                <div className="flex items-center space-x-2">
-                    <Button variant="primary" className="px-4 py-2" onClick={() => navigate('/app/processos/novo')}>
-                        <Icons.Plus className="w-4 h-4 mr-2" />
-                        NOVO
-                    </Button>
+        <ContentWrapper>
+            <div className="p-6">
+                <div className="flex justify-between items-center mb-4">
+                    <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Processos e casos</h2>
+                    <div className="flex items-center space-x-2">
+                        <Button variant="primary" className="px-4 py-2" onClick={() => navigate('/app/processos/novo')}>
+                            <Icons.Plus className="w-4 h-4 mr-2" />
+                            NOVO
+                        </Button>
+                    </div>
                 </div>
-            </div>
 
-            <div className="flex items-center space-x-2 py-4 border-y dark:border-gray-700 mb-4">
-                <div className="relative flex-grow">
-                    <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input type="text" placeholder="Digite algo para pesquisar" className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none" />
+                <div className="flex items-center space-x-2 py-4 border-y dark:border-gray-700 mb-4">
+                    <div className="relative flex-grow">
+                        <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <input type="text" placeholder="Digite algo para pesquisar" className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none" />
+                    </div>
+                    <Button variant="secondary" className="px-4 py-2 font-normal">ATIVOS</Button>
                 </div>
-                <Button variant="secondary" className="px-4 py-2 font-normal">ATIVOS</Button>
-            </div>
 
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{cases.length} de {initialCases.length} processos e casos</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{cases.length} de {initialCases.length} processos e casos</p>
 
-            <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                    <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-light-gray dark:bg-gray-700">
-                        <tr>
-                            <th scope="col" className="p-2 w-10"><input type="checkbox" /></th>
-                            <th scope="col" className="p-2 w-10"></th>
-                            <th scope="col" className="p-2">PROCESSO</th>
-                            <th scope="col" className="p-2">CLIENTE / PASTA</th>
-                            <th scope="col" className="p-2">AÇÃO / FORO</th>
-                            <th scope="col" className="p-2">ÚLT. MOV.</th>
-                        </tr>
-                    </thead>
-                    {renderContent()}
-                </table>
-            </div>
-            {!loading && cases.length > 0 && (
-                <div className="flex justify-center items-center mt-6">
-                    <Button variant="secondary" className="text-brand-blue font-semibold">
-                        CARREGAR MAIS
-                    </Button>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left">
+                        <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-light-gray dark:bg-gray-700">
+                            <tr>
+                                <th scope="col" className="p-2 w-10"><input type="checkbox" /></th>
+                                <th scope="col" className="p-2 w-10"></th>
+                                <th scope="col" className="p-2">PROCESSO</th>
+                                <th scope="col" className="p-2">CLIENTE / PASTA</th>
+                                <th scope="col" className="p-2">AÇÃO / FORO</th>
+                                <th scope="col" className="p-2">ÚLT. MOV.</th>
+                            </tr>
+                        </thead>
+                        {renderContent()}
+                    </table>
                 </div>
-            )}
-        </div>
+                {!loading && cases.length > 0 && (
+                    <div className="flex justify-center items-center mt-6">
+                        <Button variant="secondary" className="text-brand-blue font-semibold">
+                            CARREGAR MAIS
+                        </Button>
+                    </div>
+                )}
+            </div>
+        </ContentWrapper>
     );
 };
 

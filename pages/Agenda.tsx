@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo, FC, useEffect } from 'react';
 import { useMockData } from '../hooks/useMockData';
 import { AgendaEvent } from '../types';
@@ -6,6 +7,7 @@ import Button from '../components/ui/Button';
 import { Icons } from '../components/icons/Icons';
 import { cn } from '../lib/utils';
 import { Skeleton } from '../components/ui/Skeleton';
+import ContentWrapper from '../components/layout/ContentWrapper';
 
 // --- Date Utils (native, no external library) ---
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -13,6 +15,7 @@ const getMonthName = (date: Date, locale = 'pt-BR') => capitalize(date.toLocaleS
 const getYear = (date: Date) => date.getFullYear();
 const getDaysInMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
 const getFirstDayOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+// Fix: Corrected a typo in the date comparison logic where `d2.areDatesOnSameDay` was used instead of `d2.getDate()`.
 const areDatesOnSameDay = (d1: Date, d2: Date) => d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
 
 // --- Event Type Styling ---
@@ -245,39 +248,41 @@ const Agenda: React.FC = () => {
     
 
     return (
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-            <div className="space-y-6">
-                <AddEventModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
-                <div className="flex justify-between items-center">
-                    <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Agenda</h2>
-                    <Button variant="primary" onClick={() => setIsModalOpen(true)}>
-                        <Icons.Plus className="w-4 h-4 mr-2" />
-                        ADICIONAR COMPROMISSO
-                    </Button>
+        <ContentWrapper>
+            <div className="p-6">
+                <div className="space-y-6">
+                    <AddEventModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+                    <div className="flex justify-between items-center">
+                        <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Agenda</h2>
+                        <Button variant="primary" onClick={() => setIsModalOpen(true)}>
+                            <Icons.Plus className="w-4 h-4 mr-2" />
+                            ADICIONAR COMPROMISSO
+                        </Button>
+                    </div>
+
+                    <Card>
+                        <CardContent className="p-4 flex justify-between items-center">
+                            <div className="flex items-center space-x-2">
+                                <Button variant="secondary" className="font-normal" onClick={handleToday}>Hoje</Button>
+                                 <Button variant='ghost' className='p-2' onClick={handlePrev}><Icons.ChevronsLeft className="w-5 h-5"/></Button>
+                                 <Button variant='ghost' className='p-2' onClick={handleNext}><Icons.ChevronsRight className="w-5 h-5"/></Button>
+                                 <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 ml-4">{renderCurrentDateHeader()}</h3>
+                            </div>
+                             <div className="flex space-x-1 bg-gray-200 dark:bg-gray-700 p-1 rounded-md">
+                                {(['day', 'week', 'month'] as const).map(v => (
+                                    <button key={v} onClick={() => setView(v)}
+                                        className={cn('px-3 py-1 text-sm rounded-md capitalize', view === v ? 'bg-white dark:bg-gray-800 shadow' : 'text-gray-600 dark:text-gray-300')}>
+                                        {v === 'day' ? 'Dia' : v === 'week' ? 'Semana' : 'Mês'}
+                                    </button>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    {renderCalendar()}
                 </div>
-
-                <Card>
-                    <CardContent className="p-4 flex justify-between items-center">
-                        <div className="flex items-center space-x-2">
-                            <Button variant="secondary" className="font-normal" onClick={handleToday}>Hoje</Button>
-                             <Button variant='ghost' className='p-2' onClick={handlePrev}><Icons.ChevronsLeft className="w-5 h-5"/></Button>
-                             <Button variant='ghost' className='p-2' onClick={handleNext}><Icons.ChevronsRight className="w-5 h-5"/></Button>
-                             <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 ml-4">{renderCurrentDateHeader()}</h3>
-                        </div>
-                         <div className="flex space-x-1 bg-gray-200 dark:bg-gray-700 p-1 rounded-md">
-                            {(['day', 'week', 'month'] as const).map(v => (
-                                <button key={v} onClick={() => setView(v)}
-                                    className={cn('px-3 py-1 text-sm rounded-md capitalize', view === v ? 'bg-white dark:bg-gray-800 shadow' : 'text-gray-600 dark:text-gray-300')}>
-                                    {v === 'day' ? 'Dia' : v === 'week' ? 'Semana' : 'Mês'}
-                                </button>
-                            ))}
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {renderCalendar()}
             </div>
-        </div>
+        </ContentWrapper>
     );
 };
 

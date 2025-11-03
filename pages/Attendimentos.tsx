@@ -7,6 +7,7 @@ import { Atendimento } from '../types';
 import { formatDate, formatCurrency } from '../lib/utils';
 import { cn } from '../lib/utils';
 import { Skeleton } from '../components/ui/Skeleton';
+import ContentWrapper from '../components/layout/ContentWrapper';
 
 type Status = 'Todos' | 'Em andamento' | 'Concluído' | 'Cancelado';
 
@@ -100,67 +101,69 @@ const Attendimentos: React.FC = () => {
     }
 
     return (
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-            <div className="flex justify-between items-center mb-4">
-                <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Atendimentos</h2>
-                <div className="flex items-center space-x-2">
-                    <Button variant="primary" className="px-4 py-2">
-                        <Icons.Plus className="w-4 h-4 mr-2" />
-                        ADICIONAR
-                    </Button>
+        <ContentWrapper>
+            <div className="p-6">
+                <div className="flex justify-between items-center mb-4">
+                    <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Atendimentos</h2>
+                    <div className="flex items-center space-x-2">
+                        <Button variant="primary" className="px-4 py-2">
+                            <Icons.Plus className="w-4 h-4 mr-2" />
+                            ADICIONAR
+                        </Button>
+                    </div>
                 </div>
-            </div>
 
-            <div className="flex items-center space-x-2 py-4 border-y dark:border-gray-700 mb-4">
-                <div className="relative flex-grow">
-                    <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input 
-                        type="text" 
-                        placeholder="Pesquisar por título ou cliente" 
-                        className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
+                <div className="flex items-center space-x-2 py-4 border-y dark:border-gray-700 mb-4">
+                    <div className="relative flex-grow">
+                        <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <input 
+                            type="text" 
+                            placeholder="Pesquisar por título ou cliente" 
+                            className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                     <div className="flex space-x-1 bg-gray-200 dark:bg-gray-900 p-1 rounded-md">
+                        {(['Todos', 'Em andamento', 'Concluído'] as Status[]).map(status => (
+                            <button 
+                                key={status} 
+                                onClick={() => setActiveFilter(status)}
+                                className={cn('px-3 py-1 text-sm rounded-md', activeFilter === status ? 'bg-white dark:bg-gray-700 shadow' : 'text-gray-600 dark:text-gray-300')}>
+                                {status === 'Todos' ? status.toUpperCase() : status}
+                            </button>
+                        ))}
+                    </div>
                 </div>
-                 <div className="flex space-x-1 bg-gray-200 dark:bg-gray-900 p-1 rounded-md">
-                    {(['Todos', 'Em andamento', 'Concluído'] as Status[]).map(status => (
-                        <button 
-                            key={status} 
-                            onClick={() => setActiveFilter(status)}
-                            className={cn('px-3 py-1 text-sm rounded-md', activeFilter === status ? 'bg-white dark:bg-gray-700 shadow' : 'text-gray-600 dark:text-gray-300')}>
-                            {status === 'Todos' ? status.toUpperCase() : status}
-                        </button>
-                    ))}
-                </div>
-            </div>
 
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{loading ? '...' : filteredAttendimentos.length} de {attendimentos.length} atendimento(s) encontrado(s)</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{loading ? '...' : filteredAttendimentos.length} de {attendimentos.length} atendimento(s) encontrado(s)</p>
 
-            <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                    <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-light-gray dark:bg-gray-700">
-                        <tr>
-                            <th scope="col" className="p-2 w-10"></th>
-                            <th scope="col" className="p-2">TÍTULO</th>
-                            <th scope="col" className="p-2">CLIENTE</th>
-                            <th scope="col" className="p-2">RESPONSÁVEL</th>
-                            <th scope="col" className="p-2">INÍCIO</th>
-                            <th scope="col" className="p-2">STATUS</th>
-                            <th scope="col" className="p-2 text-right">VALOR</th>
-                        </tr>
-                    </thead>
-                    {renderContent()}
-                </table>
-            </div>
-            
-            {!loading && filteredAttendimentos.length > 0 && (
-                <div className="flex justify-center items-center mt-6">
-                    <Button variant="secondary" className="text-brand-blue font-semibold dark:bg-gray-700 dark:text-brand-blue dark:hover:bg-gray-600">
-                        CARREGAR MAIS
-                    </Button>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left">
+                        <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-light-gray dark:bg-gray-700">
+                            <tr>
+                                <th scope="col" className="p-2 w-10"></th>
+                                <th scope="col" className="p-2">TÍTULO</th>
+                                <th scope="col" className="p-2">CLIENTE</th>
+                                <th scope="col" className="p-2">RESPONSÁVEL</th>
+                                <th scope="col" className="p-2">INÍCIO</th>
+                                <th scope="col" className="p-2">STATUS</th>
+                                <th scope="col" className="p-2 text-right">VALOR</th>
+                            </tr>
+                        </thead>
+                        {renderContent()}
+                    </table>
                 </div>
-            )}
-        </div>
+                
+                {!loading && filteredAttendimentos.length > 0 && (
+                    <div className="flex justify-center items-center mt-6">
+                        <Button variant="secondary" className="text-brand-blue font-semibold dark:bg-gray-700 dark:text-brand-blue dark:hover:bg-gray-600">
+                            CARREGAR MAIS
+                        </Button>
+                    </div>
+                )}
+            </div>
+        </ContentWrapper>
     );
 };
 
