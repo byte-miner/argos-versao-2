@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
+class AuthController extends Controller
+{
+    public function csrf(): JsonResponse
+    {
+        return response()->json(['status' => 'ok']);
+    }
+
+    public function login(Request $request): JsonResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        $user = User::where('email', $credentials['email'])->first();
+
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+            return response()->json(['message' => 'Credenciais inválidas.'], 401);
+        }
+
+        $plainToken = Str::random(60);
+
+        $user->forceFill([
+            'api_token' => hash('sha256', $plainToken),
+        ])->save();
+
+        return response()->json([
+            'access_token' => $plainToken,
+            'token_type' => 'Bearer',
+            'user' => $this->transformUser($user),
+        ]);
+    }
+
+    public function profile(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        return response()->json($this->transformUser($user));
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if ($user) {
+            $user->forceFill([
+                'api_token' => null,
+            ])->save();
+        }
+
+        return response()->json(['message' => 'Logout efetuado com sucesso.']);
+    }
+
+    private function transformUser(User $user): array
+    {
+        $user->loadMissing('tenant');
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'tenant' => [
+                'id' => $user->tenant->id,
+                'name' => $user->tenant->name,
+                'slug' => $user->tenant->slug,
+            ],
+        ];
+    }
+}
