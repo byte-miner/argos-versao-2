@@ -1,5 +1,5 @@
 
-import React, { createContext, useState, useContext, useEffect, ReactNode, PropsWithChildren } from 'react';
+import { createContext, useState, useContext, useEffect, PropsWithChildren } from 'react';
 import api from '../lib/api';
 import { User } from '../types';
 

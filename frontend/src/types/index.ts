@@ -28,9 +28,22 @@ export interface Contact {
   id: string;
   name: string;
   type: 'Pessoa Física' | 'Pessoa Jurídica';
+  cpf?: string | null;
   email: string;
   phone: string;
+  address?: string | null;
+  civilStatus?: string | null;
+  profession?: string | null;
+  responsible?: string | null;
   tags: string[];
+  notes?: ContactNote[];
+}
+
+export interface ContactNote {
+  id: string;
+  content: string;
+  createdAt: string | null;
+  author?: string;
 }
 
 export interface FinancialTransaction {
