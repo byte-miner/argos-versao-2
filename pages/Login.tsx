@@ -2,14 +2,31 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import { Icons } from '../components/icons/Icons';
+import { useAuth } from '../hooks/useAuth';
 
 const Login: React.FC = () => {
     const [passwordVisible, setPasswordVisible] = useState(false);
+    const [email, setEmail] = useState('fernando.kerber@example.com');
+    const [password, setPassword] = useState('senha123');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+    
     const navigate = useNavigate();
+    const { login } = useAuth();
 
-    const handleLogin = (e: React.FormEvent) => {
+    const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        navigate('/app');
+        setLoading(true);
+        setError('');
+        try {
+            await login(email, password);
+            navigate('/app');
+        } catch (err) {
+            setError('Falha ao autenticar. Verifique suas credenciais.');
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const togglePasswordVisibility = () => {
@@ -49,7 +66,8 @@ const Login: React.FC = () => {
                                     autoComplete="email"
                                     required
                                     className="mt-1 appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-gray-100 rounded-md focus:outline-none focus:ring-brand-blue focus:border-brand-blue sm:text-sm"
-                                    defaultValue="fernando.kerber@example.com"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
                                 />
                             </div>
 
@@ -62,7 +80,8 @@ const Login: React.FC = () => {
                                     autoComplete="current-password"
                                     required
                                     className="mt-1 appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-gray-100 rounded-md focus:outline-none focus:ring-brand-blue focus:border-brand-blue sm:text-sm"
-                                    defaultValue="senha123"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
                                 />
                                 <button
                                     type="button"
@@ -76,6 +95,8 @@ const Login: React.FC = () => {
                                     )}
                                 </button>
                             </div>
+
+                            {error && <p className="text-sm text-red-500">{error}</p>}
 
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center">
@@ -92,8 +113,8 @@ const Login: React.FC = () => {
                             </div>
 
                             <div>
-                                <Button type="submit" variant="primary" className="w-full py-3 text-base">
-                                    ENTRAR
+                                <Button type="submit" variant="primary" className="w-full py-3 text-base" disabled={loading}>
+                                    {loading ? 'Entrando...' : 'ENTRAR'}
                                 </Button>
                             </div>
                         </form>

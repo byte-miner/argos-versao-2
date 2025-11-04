@@ -7,18 +7,28 @@ import { Notification } from '../../types';
 import { useTheme } from '../ThemeProvider';
 import { useAuth } from '../../hooks/useAuth';
 import api from '../../lib/api';
+import NewTaskModal from '../modals/NewTaskModal';
+import NewContactModal from '../modals/NewContactModal';
 
-const CommandPalette = ({ onClose }: { onClose: () => void }) => {
+const CommandPalette = ({
+    onClose,
+    onCreateTask,
+    onCreateContact,
+}: {
+    onClose: () => void;
+    onCreateTask: () => void;
+    onCreateContact: () => void;
+}) => {
     const navigate = useNavigate();
     const modalRef = useRef<HTMLDivElement>(null);
     const [searchTerm, setSearchTerm] = useState('');
 
     const menuItems = [
         { label: 'Adicionar Processo', icon: Icons.Case, action: () => navigate('/app/processos/novo') },
-        { label: 'Adicionar Tarefa', icon: Icons.Task, action: () => navigate('/app/agenda') },
-        { label: 'Adicionar Evento', icon: Icons.Event, action: () => navigate('/app/agenda') },
-        { label: 'Adicionar Contato', icon: Icons.Contact, action: () => navigate('/app/contatos') },
+        { label: 'Adicionar Tarefa', icon: Icons.Task, action: () => onCreateTask() },
+        { label: 'Adicionar Contato', icon: Icons.Contact, action: () => onCreateContact() },
         { label: 'Adicionar Atendimento', icon: Icons.Atendimentos, action: () => navigate('/app/atendimentos') },
+        { label: 'Adicionar Evento', icon: Icons.Event, action: () => navigate('/app/agenda') },
     ];
     
     const filteredItems = menuItems.filter(item => 
@@ -70,6 +80,7 @@ const CommandPalette = ({ onClose }: { onClose: () => void }) => {
                         {filteredItems.length > 0 ? filteredItems.map((item, index) => (
                             <li key={index}>
                                 <button
+                                    type="button"
                                     onClick={() => handleItemClick(item.action)}
                                     className="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md"
                                 >
@@ -220,6 +231,8 @@ const Sidebar: React.FC = () => {
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
+    const [isNewContactModalOpen, setIsNewContactModalOpen] = useState(false);
     const notificationsContainerRef = useRef<HTMLDivElement>(null);
     const userMenuContainerRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
@@ -257,6 +270,16 @@ const Sidebar: React.FC = () => {
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
+
+    const openNewTaskModal = () => {
+        setIsNewTaskModalOpen(true);
+        setIsCommandPaletteOpen(false);
+    };
+
+    const openNewContactModal = () => {
+        setIsNewContactModalOpen(true);
+        setIsCommandPaletteOpen(false);
+    };
 
     const handleMarkAllRead = () => {
         setNotifications(prev => prev.map(n => ({ ...n, read: true })));
@@ -393,7 +416,15 @@ const Sidebar: React.FC = () => {
             </div>
         </div>
         </aside>
-        {isCommandPaletteOpen && <CommandPalette onClose={() => setIsCommandPaletteOpen(false)} />}
+        {isCommandPaletteOpen && (
+            <CommandPalette
+                onClose={() => setIsCommandPaletteOpen(false)}
+                onCreateTask={openNewTaskModal}
+                onCreateContact={openNewContactModal}
+            />
+        )}
+        <NewTaskModal open={isNewTaskModalOpen} onClose={() => setIsNewTaskModalOpen(false)} />
+        <NewContactModal open={isNewContactModalOpen} onClose={() => setIsNewContactModalOpen(false)} />
     </>
   );
 };

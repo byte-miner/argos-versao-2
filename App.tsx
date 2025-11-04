@@ -16,33 +16,43 @@ import Documentos from './pages/Documentos';
 import Indicadores from './pages/Indicadores';
 import Notifications from './pages/Notifications';
 import { ThemeProvider } from './components/ThemeProvider';
+import { AuthProvider } from './hooks/useAuth';
+import ProtectedRoute from './components/ProtectedRoute';
 
 // Fix: Changed the component declaration to use React.FC to potentially resolve subtle type inference issues.
 const App: React.FC = () => {
   return (
-    // Fix: Pass an empty object to the ThemeProvider component to resolve the type error related to the 'children' prop.
-    <ThemeProvider {...{}}>
-      <HashRouter>
-        <Routes>
-          <Route path="/" element={<Login />} />
-          <Route path="/login" element={<Navigate to="/" replace />} />
-          <Route path="/app" element={<Layout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="agenda" element={<Agenda />} />
-            <Route path="contatos" element={<Contacts />} />
-            <Route path="atendimentos" element={<Attendimentos />} />
-            <Route path="processos" element={<Cases />} />
-            <Route path="processos/novo" element={<NewCaseForm />} />
-            <Route path="processos/:id" element={<CaseDetail />} />
-            <Route path="financeiro" element={<Financial />} />
-            <Route path="documentos" element={<Documentos />} />
-            <Route path="indicadores" element={<Indicadores />} />
-            <Route path="notificacoes" element={<Notifications />} />
-            <Route path="suporte" element={<PlaceholderPage title="Suporte" />} />
-          </Route>
-        </Routes>
-      </HashRouter>
-    </ThemeProvider>
+    <AuthProvider>
+      <ThemeProvider>
+        <HashRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route
+              path="/app"
+              element={
+                <ProtectedRoute>
+                  <Layout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<Dashboard />} />
+              <Route path="agenda" element={<Agenda />} />
+              <Route path="contatos" element={<Contacts />} />
+              <Route path="atendimentos" element={<Attendimentos />} />
+              <Route path="processos" element={<Cases />} />
+              <Route path="processos/novo" element={<NewCaseForm />} />
+              <Route path="processos/:id" element={<CaseDetail />} />
+              <Route path="financeiro" element={<Financial />} />
+              <Route path="documentos" element={<Documentos />} />
+              <Route path="indicadores" element={<Indicadores />} />
+              <Route path="notificacoes" element={<Notifications />} />
+              <Route path="suporte" element={<PlaceholderPage title="Suporte" />} />
+            </Route>
+          </Routes>
+        </HashRouter>
+      </ThemeProvider>
+    </AuthProvider>
   );
 }
 
