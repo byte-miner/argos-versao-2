@@ -5,19 +5,27 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Contact;
 use App\Models\LegalCase;
+use App\Models\User;
+use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CaseController extends Controller
 {
+    public function __construct(private NotificationService $notifications)
+    {
+    }
+
     public function index(Request $request): JsonResponse
     {
         $tenantId = $request->user()->tenant_id;
 
-        $cases = LegalCase::with('contact')
+        $cases = LegalCase::with(['contact', 'responsibleUser'])
             ->where('tenant_id', $tenantId)
             ->orderByDesc('last_update')
             ->get()
@@ -30,7 +38,11 @@ class CaseController extends Controller
     {
         $payload = $this->validatePayload($request);
 
-        $case = LegalCase::create([
+        $hasResponsibleColumn = Schema::hasColumn('cases', 'responsible_user_id');
+        $hasDescriptionColumn = Schema::hasColumn('cases', 'description');
+        $hasInternalNotesColumn = Schema::hasColumn('cases', 'internal_notes');
+
+        $attributes = [
             'id' => (string) Str::uuid(),
             'tenant_id' => $request->user()->tenant_id,
             'contact_id' => $payload['contact_id'],
@@ -46,14 +58,35 @@ class CaseController extends Controller
             'created_date' => $payload['created_date'],
             'distributed_date' => $payload['distributed_date'],
             'responsible' => $payload['responsible'],
-        ]);
+        ];
 
-        return response()->json($this->transform($case->fresh('contact')), 201);
+        if ($hasResponsibleColumn && array_key_exists('responsible_user_id', $payload)) {
+            $attributes['responsible_user_id'] = $payload['responsible_user_id'];
+        }
+
+        if ($hasDescriptionColumn) {
+            $attributes['description'] = $payload['description'];
+        }
+
+        if ($hasInternalNotesColumn) {
+            $attributes['internal_notes'] = $payload['internal_notes'];
+        }
+
+        $case = LegalCase::create($attributes);
+
+        $case->refresh()->load(['contact', 'responsibleUser']);
+
+        $tenantUsers = $this->tenantUsers($request->user()->tenant_id);
+        $this->notifyCaseAssignment($request->user(), $case);
+        $this->notifyCaseMentions($request->user(), $case, $payload, $tenantUsers);
+
+        return response()->json($this->transform($case), 201);
     }
 
     public function show(Request $request, string $id): JsonResponse
     {
-        $case = $this->findForTenant($request->user()->tenant_id, $id)->load('contact');
+        $case = $this->findForTenant($request->user()->tenant_id, $id)
+            ->load(['contact', 'responsibleUser']);
 
         return response()->json($this->transform($case));
     }
@@ -63,8 +96,12 @@ class CaseController extends Controller
         $case = $this->findForTenant($request->user()->tenant_id, $id);
 
         $payload = $this->validatePayload($request, $case->id);
+        $hasResponsibleColumn = Schema::hasColumn('cases', 'responsible_user_id');
+        $hasDescriptionColumn = Schema::hasColumn('cases', 'description');
+        $hasInternalNotesColumn = Schema::hasColumn('cases', 'internal_notes');
+        $previousResponsibleId = $case->responsible_user_id;
 
-        $case->update([
+        $updateAttributes = [
             'contact_id' => $payload['contact_id'],
             'title' => $payload['title'],
             'case_number' => $payload['case_number'],
@@ -78,9 +115,33 @@ class CaseController extends Controller
             'created_date' => $payload['created_date'],
             'distributed_date' => $payload['distributed_date'],
             'responsible' => $payload['responsible'],
-        ]);
+        ];
 
-        return response()->json($this->transform($case->fresh('contact')));
+        if ($hasResponsibleColumn && array_key_exists('responsible_user_id', $payload)) {
+            $updateAttributes['responsible_user_id'] = $payload['responsible_user_id'];
+        }
+
+        if ($hasDescriptionColumn) {
+            $updateAttributes['description'] = $payload['description'];
+        }
+
+        if ($hasInternalNotesColumn) {
+            $updateAttributes['internal_notes'] = $payload['internal_notes'];
+        }
+
+        $case->update($updateAttributes);
+
+        $case->refresh()->load(['contact', 'responsibleUser']);
+
+        $tenantUsers = $this->tenantUsers($request->user()->tenant_id);
+
+        if ($previousResponsibleId !== $case->responsible_user_id) {
+            $this->notifyCaseAssignment($request->user(), $case);
+        }
+
+        $this->notifyCaseMentions($request->user(), $case, $payload, $tenantUsers);
+
+        return response()->json($this->transform($case));
     }
 
     public function destroy(Request $request, string $id): JsonResponse
@@ -95,7 +156,17 @@ class CaseController extends Controller
     {
         $tenantId = $request->user()->tenant_id;
 
-        $data = $request->validate([
+        $hasResponsibleColumn = Schema::hasColumn('cases', 'responsible_user_id');
+        $hasDescriptionColumn = Schema::hasColumn('cases', 'description');
+        $hasInternalNotesColumn = Schema::hasColumn('cases', 'internal_notes');
+
+        if ($hasResponsibleColumn) {
+            $request->merge([
+                'responsible_user_id' => $request->input('responsible_user_id') ?? $request->input('responsibleId'),
+            ]);
+        }
+
+        $rules = [
             'title' => ['required', 'string', 'max:255'],
             'case_number' => ['required', 'string', 'max:255'],
             'client' => ['nullable', 'string', 'max:255'],
@@ -114,8 +185,21 @@ class CaseController extends Controller
             'value' => ['nullable', 'numeric'],
             'created_date' => ['nullable', 'date'],
             'distributed_date' => ['nullable', 'date'],
-            'responsible' => ['required', 'string', 'max:255'],
-        ]);
+        ];
+
+        if ($hasResponsibleColumn) {
+            $rules['responsible_user_id'] = ['required', 'integer', 'exists:users,id'];
+        }
+
+        if ($hasDescriptionColumn) {
+            $rules['description'] = ['nullable', 'string'];
+        }
+
+        if ($hasInternalNotesColumn) {
+            $rules['internal_notes'] = ['nullable', 'string'];
+        }
+
+        $data = $request->validate($rules);
 
         $exists = LegalCase::where('tenant_id', $tenantId)
             ->where('case_number', $data['case_number'])
@@ -160,7 +244,22 @@ class CaseController extends Controller
             ]);
         }
 
-        return [
+        $responsibleName = $request->user()->name;
+        $responsibleUserId = null;
+
+        if ($hasResponsibleColumn) {
+            $responsible = User::where('tenant_id', $tenantId)
+                ->where('id', $data['responsible_user_id'])
+                ->firstOrFail();
+
+            $responsibleName = $responsible->name;
+            $responsibleUserId = $responsible->id;
+        }
+
+        $description = $hasDescriptionColumn ? ($data['description'] ?? null) : null;
+        $internalNotes = $hasInternalNotesColumn ? ($data['internal_notes'] ?? null) : null;
+
+        $payload = [
             'contact_id' => $contactId,
             'title' => $data['title'],
             'case_number' => $data['case_number'],
@@ -173,8 +272,22 @@ class CaseController extends Controller
             'value' => $data['value'] ?? 0,
             'created_date' => $data['created_date'] ?? now()->toDateString(),
             'distributed_date' => $data['distributed_date'] ?? now()->toDateString(),
-            'responsible' => $data['responsible'],
+            'responsible' => $responsibleName,
         ];
+
+        if ($hasResponsibleColumn) {
+            $payload['responsible_user_id'] = $responsibleUserId;
+        }
+
+        if ($hasDescriptionColumn) {
+            $payload['description'] = $description;
+        }
+
+        if ($hasInternalNotesColumn) {
+            $payload['internal_notes'] = $internalNotes;
+        }
+
+        return $payload;
     }
 
     private function findForTenant(string $tenantId, string $caseId): LegalCase
@@ -186,9 +299,13 @@ class CaseController extends Controller
 
     private function transform(LegalCase $case): array
     {
-        $contact = $case->relationLoaded('contact') ? $case->contact : $case->contact()->first();
+        $case->loadMissing(['contact', 'responsibleUser']);
 
-        return [
+        $hasResponsibleColumn = Schema::hasColumn('cases', 'responsible_user_id');
+        $hasDescriptionColumn = Schema::hasColumn('cases', 'description');
+        $hasInternalNotesColumn = Schema::hasColumn('cases', 'internal_notes');
+
+        $payload = [
             'id' => $case->id,
             'contactId' => $case->contact_id,
             'title' => $case->title,
@@ -206,12 +323,66 @@ class CaseController extends Controller
             'createdDate' => optional($case->created_date)->toDateString(),
             'distributedDate' => optional($case->distributed_date)->toDateString(),
             'responsible' => $case->responsible,
-            'contact' => $contact ? [
-                'id' => $contact->id,
-                'name' => $contact->name,
-                'email' => $contact->email,
-                'phone' => $contact->phone,
+            'contact' => $case->contact ? [
+                'id' => $case->contact->id,
+                'name' => $case->contact->name,
+                'email' => $case->contact->email,
+                'phone' => $case->contact->phone,
             ] : null,
         ];
+
+        if ($hasResponsibleColumn) {
+            $payload['responsibleUserId'] = $case->responsible_user_id;
+        }
+
+        if ($hasDescriptionColumn) {
+            $payload['description'] = $case->description;
+        }
+
+        if ($hasInternalNotesColumn) {
+            $payload['internalNotes'] = $case->internal_notes;
+        }
+
+        return $payload;
+    }
+
+    private function tenantUsers(string $tenantId): Collection
+    {
+        return User::where('tenant_id', $tenantId)->get();
+    }
+
+    private function notifyCaseAssignment(User $actor, LegalCase $case): void
+    {
+        if (! Schema::hasColumn('cases', 'responsible_user_id')) {
+            return;
+        }
+
+        $responsible = $case->responsibleUser;
+
+        if (! $responsible || $responsible->id === $actor->id) {
+            return;
+        }
+
+        $message = sprintf('%s atribuiu o processo %s a você.', $actor->name, $case->title);
+
+        $this->notifications->notifyUser($actor, $responsible, 'processo', $message, $case->title);
+    }
+
+    private function notifyCaseMentions(User $actor, LegalCase $case, array $payload, Collection $tenantUsers): void
+    {
+        $content = trim(($payload['description'] ?? '')."\n".($payload['internal_notes'] ?? ''));
+
+        if ($content === '') {
+            return;
+        }
+
+        $this->notifications->notifyMentions(
+            $actor,
+            $content,
+            $tenantUsers,
+            fn (User $mentioned) => sprintf('%s mencionou você no processo %s.', $actor->name, $case->title),
+            'processo',
+            $case->title
+        );
     }
 }

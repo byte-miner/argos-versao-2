@@ -3,9 +3,11 @@ import Button from '../ui/Button';
 import { Icons } from '../icons/Icons';
 import { Skeleton } from '../ui/Skeleton';
 import { useAuth } from '../../hooks/useAuth';
+import useUsers from '../../hooks/useUsers';
 import api from '../../lib/api';
 import { Case } from '../../types';
 import { cn } from '../../lib/utils';
+import MentionHelper from '../MentionHelper';
 
 type LinkableType = 'case' | 'contact' | 'atendimento';
 
@@ -19,23 +21,49 @@ type LinkableOption = {
 type Priority = 'Baixa' | 'Média' | 'Alta';
 type Status = 'Pendente' | 'Concluída' | 'Atrasada';
 
+type TaskDefaults = {
+    title?: string;
+    dueDate?: string;
+    status?: Status;
+    assigneeId?: number | null;
+    notes?: string;
+};
+
 interface NewTaskModalProps {
     open: boolean;
     onClose: () => void;
     onCreated?: () => void;
+    defaultLink?: {
+        id: string;
+        type: LinkableType;
+        label: string;
+        description?: string;
+    } | null;
+    defaults?: TaskDefaults;
+    fixedContactId?: string;
+    fixedAtendimentoId?: string;
 }
 
 const PRIORITY_OPTIONS: Priority[] = ['Baixa', 'Média', 'Alta'];
 const STATUS_OPTIONS: Status[] = ['Pendente', 'Atrasada', 'Concluída'];
 
-export const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCreated }) => {
+export const NewTaskModal: React.FC<NewTaskModalProps> = ({
+    open,
+    onClose,
+    onCreated,
+    defaultLink,
+    defaults,
+    fixedContactId,
+    fixedAtendimentoId,
+}) => {
     const { user } = useAuth();
+    const { users, loading: usersLoading, error: usersError } = useUsers();
 
     const [title, setTitle] = useState('');
     const [dueDate, setDueDate] = useState('');
     const [priority, setPriority] = useState<Priority>('Baixa');
     const [status, setStatus] = useState<Status>('Pendente');
-    const [assignee, setAssignee] = useState(user?.name ?? '');
+    const [assigneeId, setAssigneeId] = useState<number | null>(user?.id ?? null);
     const [notes, setNotes] = useState('');
 
     const [linkQuery, setLinkQuery] = useState('');
@@ -52,10 +80,25 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCre
             return;
         }
 
-        setAssignee(user?.name ?? '');
+        const defaultAssigneeId = defaults?.assigneeId ?? user?.id ?? null;
+        setAssigneeId(defaultAssigneeId);
+        setTitle(defaults?.title ?? '');
+        setDueDate(defaults?.dueDate ?? '');
+        setPriority('Baixa');
+        setStatus(defaults?.status ?? 'Pendente');
+        setNotes(defaults?.notes ?? '');
+        setSaveError(null);
+
+        if (defaultLink) {
+            setSelectedLink(defaultLink);
+            setLinkQuery(defaultLink.label);
+        } else {
+            setSelectedLink(null);
+            setLinkQuery('');
+        }
+
         setLinkLoading(true);
         setLinkError(null);
-        setSelectedLink(null);
 
         const fetchOptions = async () => {
             try {
@@ -65,7 +108,7 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCre
                     api.get<Array<{ id: string; title: string; client: string }>>('/attendimentos'),
                 ]);
 
-                const cases: LinkableOption[] = casesResponse.data.map(item => ({
+                let options: LinkableOption[] = casesResponse.data.map(item => ({
                     id: item.id,
                     type: 'case',
                     label: item.title,
@@ -86,7 +129,13 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCre
                     description: item.client,
                 }));
 
-                setLinkOptions([...cases, ...contacts, ...attendimentos]);
+                options = [...options, ...contacts, ...attendimentos];
+
+                if (defaultLink && !options.some(option => option.id === defaultLink.id && option.type === defaultLink.type)) {
+                    options = [defaultLink, ...options];
+                }
+
+                setLinkOptions(options);
             } catch (error) {
                 console.error('Failed to load linkable entities', error);
                 setLinkError('Não foi possível carregar processos, contatos e atendimentos.');
@@ -96,7 +145,7 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCre
         };
 
         fetchOptions();
-    }, [open, user?.name]);
+    }, [open, user?.name, defaultLink, defaults]);
 
     useEffect(() => {
         if (!open) {
@@ -105,13 +154,42 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCre
             setDueDate('');
             setPriority('Baixa');
             setStatus('Pendente');
-            setAssignee(user?.name ?? '');
+            setAssigneeId(user?.id ?? null);
             setNotes('');
             setLinkQuery('');
             setSelectedLink(null);
             setSaveError(null);
         }
     }, [open, user?.name]);
+
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+
+        if (assigneeId === null && !usersLoading && users.length > 0) {
+            setAssigneeId(users[0].id);
+        }
+    }, [assigneeId, open, users, usersLoading]);
+
+    const mentionQuery = useMemo(() => {
+        const match = notes.match(/@([\w._-]*)$/);
+        if (!match) {
+            return null;
+        }
+
+        return match[1].toLowerCase();
+    }, [notes]);
+
+    const insertMention = (value: string, alias: string) => {
+        const regex = /@([\w._-]*)$/;
+        if (regex.test(value)) {
+            return value.replace(regex, `${alias} `);
+        }
+
+        const needsSpace = value !== '' && !value.endsWith(' ');
+        return `${needsSpace ? value + ' ' : value}${alias} `;
+    };
 
     const filteredOptions = useMemo(() => {
         if (!linkQuery) return linkOptions;
@@ -133,14 +211,23 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCre
             return;
         }
 
+        if (!assigneeId) {
+            setSaveError('Selecione um responsável pela tarefa.');
+            return;
+        }
+
         setSaveError(null);
         setSaving(true);
 
         try {
+            const trimmedNotes = notes.trim();
             const payload: Record<string, unknown> = {
                 title: title.trim(),
-                assignee: assignee.trim() || (user?.name ?? 'Responsável'),
                 status,
+                case_id: null,
+                contact_id: null,
+                atendimento_id: null,
+                assignee_id: assigneeId,
             };
 
             if (dueDate) {
@@ -150,10 +237,32 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCre
             if (selectedLink?.type === 'case') {
                 payload.case_id = selectedLink.id;
                 payload.related_case = selectedLink.label;
+            } else if (selectedLink?.type === 'contact') {
+                payload.contact_id = selectedLink.id;
+                payload.related_case = selectedLink.label;
+            } else if (selectedLink?.type === 'atendimento') {
+                payload.atendimento_id = selectedLink.id;
+                payload.related_case = selectedLink.label;
             } else if (selectedLink) {
-                payload.related_case = `${selectedLink.type === 'contact' ? 'Contato' : 'Atendimento'}: ${selectedLink.label}`;
+                payload.related_case = selectedLink.label;
             } else if (notes) {
                 payload.related_case = notes.trim();
+            }
+
+            if (fixedContactId) {
+                payload.contact_id = payload.contact_id ?? fixedContactId;
+            }
+
+            if (fixedAtendimentoId) {
+                payload.atendimento_id = payload.atendimento_id ?? fixedAtendimentoId;
+            }
+
+            if (!payload.related_case || typeof payload.related_case !== 'string' || payload.related_case.trim() === '') {
+                payload.related_case = trimmedNotes || 'Sem vínculo';
+            }
+
+            if (trimmedNotes) {
+                payload.notes = trimmedNotes;
             }
 
             await api.post('/tasks', payload);
@@ -222,13 +331,27 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCre
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Responsável <span className="text-red-500">*</span></label>
-                                <input
-                                    type="text"
-                                    value={assignee}
-                                    onChange={(e) => setAssignee(e.target.value)}
-                                    placeholder="Digite o responsável"
+                                <select
+                                    value={assigneeId !== null ? String(assigneeId) : ''}
+                                    onChange={(event) => {
+                                        const value = event.target.value;
+                                        setAssigneeId(value ? Number(value) : null);
+                                    }}
+                                    disabled={usersLoading}
                                     className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                />
+                                >
+                                    <option value="" disabled>
+                                        {usersLoading ? 'Carregando responsáveis...' : 'Selecione um responsável'}
+                                    </option>
+                                    {users.map(option => (
+                                        <option key={option.id} value={option.id}>
+                                            {option.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                {usersError && (
+                                    <p className="mt-1 text-xs text-red-500">{usersError}</p>
+                                )}
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Prioridade</label>
@@ -261,6 +384,29 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCre
                                     className="w-full rounded-md border border-gray-300 bg-white pl-9 pr-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                                 />
                             </div>
+                            {selectedLink && (
+                                <div className="mt-2 flex items-center justify-between rounded border border-brand-blue/30 bg-brand-blue/5 px-3 py-2 text-xs text-brand-blue dark:border-brand-blue/40 dark:bg-brand-blue/10">
+                                    <div className="flex items-center gap-2">
+                                        <span className="inline-flex items-center rounded-full bg-brand-blue/10 px-2 py-0.5 font-medium capitalize">
+                                            {selectedLink.type}
+                                        </span>
+                                        <span className="font-medium">{selectedLink.label}</span>
+                                        {selectedLink.description && (
+                                            <span className="text-gray-400 dark:text-gray-300">• {selectedLink.description}</span>
+                                        )}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSelectedLink(null);
+                                            setLinkQuery('');
+                                        }}
+                                        className="text-xs font-medium text-brand-blue hover:underline"
+                                    >
+                                        remover
+                                    </button>
+                                </div>
+                            )}
                             <div className="mt-2 max-h-40 overflow-y-auto rounded-md border border-gray-200 dark:border-gray-700">
                                 {linkLoading ? (
                                     <div className="p-3 space-y-2">
@@ -314,6 +460,11 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCre
                                 onChange={(e) => setNotes(e.target.value)}
                                 placeholder="Registre observações adicionais (opcional)"
                                 className="w-full min-h-[72px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                            />
+                            <MentionHelper
+                                users={users}
+                                query={mentionQuery}
+                                onInsert={(alias) => setNotes(prev => insertMention(prev, alias))}
                             />
                         </div>
 

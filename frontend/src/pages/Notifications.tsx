@@ -27,6 +27,8 @@ const NotificationIcon = ({ type }: { type: NotificationType['type'] }) => {
         tarefa: <Icons.Task className="w-5 h-5 text-yellow-500" />,
         documento: <Icons.FilePlus className="w-5 h-5 text-green-500" />,
         agenda: <Icons.Agenda className="w-5 h-5 text-red-500" />,
+        contato: <Icons.Contact className="w-5 h-5 text-purple-500" />,
+        atendimento: <Icons.Atendimentos className="w-5 h-5 text-indigo-500" />,
     };
     return <div className="p-3 bg-gray-100 dark:bg-gray-700 rounded-full">{iconMap[type]}</div>;
 };

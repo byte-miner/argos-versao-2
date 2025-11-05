@@ -70,6 +70,8 @@ class AuthController extends Controller
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'role' => $user->role,
+            'mentionAlias' => $user->mention_alias,
             'tenant' => [
                 'id' => $user->tenant->id,
                 'name' => $user->tenant->name,

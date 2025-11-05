@@ -3,19 +3,52 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Atendimento;
+use App\Models\Contact;
 use App\Models\LegalCase;
 use App\Models\Task;
+use App\Models\User;
+use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class TaskController extends Controller
 {
+    public function __construct(private NotificationService $notifications)
+    {
+    }
+
     public function index(Request $request): JsonResponse
     {
-        $tasks = Task::where('tenant_id', $request->user()->tenant_id)
+        $query = Task::with(['legalCase', 'contact', 'atendimento', 'assigneeUser'])
+            ->where('tenant_id', $request->user()->tenant_id);
+
+        $query->where('assignee_id', $request->user()->id);
+
+        if ($request->filled('case_id')) {
+            $query->where('case_id', $request->query('case_id'));
+        }
+
+        if ($request->filled('contact_id')) {
+            $query->where('contact_id', $request->query('contact_id'));
+        }
+
+        if ($request->filled('atendimento_id')) {
+            $query->where('atendimento_id', $request->query('atendimento_id'));
+        }
+
+        if ($request->filled('status')) {
+            $statuses = $request->query('status');
+            $statuses = is_array($statuses) ? $statuses : explode(',', (string) $statuses);
+            $query->whereIn('status', array_filter($statuses));
+        }
+
+        $tasks = $query
             ->orderBy('due_date')
+            ->orderBy('created_at')
             ->get()
             ->map(fn (Task $task) => $this->transform($task));
 
@@ -30,44 +63,70 @@ class TaskController extends Controller
             'id' => (string) Str::uuid(),
             'tenant_id' => $request->user()->tenant_id,
             'case_id' => $payload['case_id'],
+            'contact_id' => $payload['contact_id'],
+            'atendimento_id' => $payload['atendimento_id'],
             'title' => $payload['title'],
             'due_date' => $payload['due_date'],
             'related_case' => $payload['related_case'],
+            'assignee_id' => $payload['assignee_id'],
             'assignee' => $payload['assignee'],
             'status' => $payload['status'],
+            'notes' => $payload['notes'],
         ]);
 
-        return response()->json($this->transform($task->refresh()), 201);
+        $task->refresh()->load(['legalCase', 'contact', 'atendimento', 'assigneeUser']);
+
+        $tenantUsers = $this->tenantUsers($request->user()->tenant_id);
+
+        $this->notifyTaskAssignment($request->user(), $task);
+        $this->notifyTaskMentions($request->user(), $payload['notes'] ?? null, $task, $tenantUsers);
+
+        return response()->json($this->transform($task), 201);
     }
 
     public function show(Request $request, string $id): JsonResponse
     {
-        $task = $this->findForTenant($request->user()->tenant_id, $id);
+        $task = $this->findForUser($request->user(), $id)
+            ->load(['legalCase', 'contact', 'atendimento', 'assigneeUser']);
 
-        return response()->json($this->transform($task->refresh()));
+        return response()->json($this->transform($task));
     }
 
     public function update(Request $request, string $id): JsonResponse
     {
-        $task = $this->findForTenant($request->user()->tenant_id, $id);
+        $task = $this->findForUser($request->user(), $id);
 
         $payload = $this->validatePayload($request);
+        $previousAssigneeId = $task->assignee_id;
 
         $task->update([
             'case_id' => $payload['case_id'],
+            'contact_id' => $payload['contact_id'],
+            'atendimento_id' => $payload['atendimento_id'],
             'title' => $payload['title'],
             'due_date' => $payload['due_date'],
             'related_case' => $payload['related_case'],
+            'assignee_id' => $payload['assignee_id'],
             'assignee' => $payload['assignee'],
             'status' => $payload['status'],
+            'notes' => $payload['notes'],
         ]);
+
+        $task->load(['legalCase', 'contact', 'atendimento', 'assigneeUser']);
+        $tenantUsers = $this->tenantUsers($request->user()->tenant_id);
+
+        if ($previousAssigneeId !== $task->assignee_id) {
+            $this->notifyTaskAssignment($request->user(), $task, $previousAssigneeId);
+        }
+
+        $this->notifyTaskMentions($request->user(), $payload['notes'] ?? null, $task, $tenantUsers);
 
         return response()->json($this->transform($task));
     }
 
     public function destroy(Request $request, string $id): JsonResponse
     {
-        $task = $this->findForTenant($request->user()->tenant_id, $id);
+        $task = $this->findForUser($request->user(), $id);
         $task->delete();
 
         return response()->json(['message' => 'Task removed']);
@@ -75,17 +134,31 @@ class TaskController extends Controller
 
     private function validatePayload(Request $request): array
     {
+        $request->merge([
+            'assignee_id' => $request->input('assignee_id') ?? $request->input('assigneeId'),
+        ]);
+
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'due_date' => ['nullable', 'date'],
-            'assignee' => ['required', 'string', 'max:255'],
             'status' => ['required', 'string', 'max:50'],
             'related_case' => ['nullable', 'string', 'max:255'],
             'case_id' => ['nullable', 'uuid'],
+            'contact_id' => ['nullable', 'uuid'],
+            'atendimento_id' => ['nullable', 'uuid'],
+            'assignee_id' => ['required', 'integer'],
+            'notes' => ['nullable', 'string'],
         ]);
 
         $relatedCase = $data['related_case'] ?? null;
         $caseId = $data['case_id'] ?? null;
+        $contactId = $data['contact_id'] ?? null;
+        $atendimentoId = $data['atendimento_id'] ?? null;
+        $assigneeId = (int) $data['assignee_id'];
+
+        $assignee = User::where('tenant_id', $request->user()->tenant_id)
+            ->where('id', $assigneeId)
+            ->firstOrFail();
 
         if ($caseId) {
             $case = LegalCase::where('tenant_id', $request->user()->tenant_id)
@@ -94,19 +167,41 @@ class TaskController extends Controller
             $relatedCase = $relatedCase ?? $case->title;
         }
 
+        if ($contactId) {
+            $contact = Contact::where('tenant_id', $request->user()->tenant_id)
+                ->where('id', $contactId)
+                ->firstOrFail();
+            $relatedCase = $relatedCase ?? $contact->name;
+        }
+
+        if ($atendimentoId) {
+            $atendimento = Atendimento::where('tenant_id', $request->user()->tenant_id)
+                ->where('id', $atendimentoId)
+                ->firstOrFail();
+            $relatedCase = $relatedCase ?? $atendimento->title;
+        }
+
+        $relatedCase ??= 'Sem vínculo';
+
         return [
             'case_id' => $caseId,
+            'contact_id' => $contactId,
+            'atendimento_id' => $atendimentoId,
             'title' => $data['title'],
             'due_date' => $data['due_date'] ? Carbon::parse($data['due_date']) : null,
             'related_case' => $relatedCase,
-            'assignee' => $data['assignee'],
+            'assignee_id' => $assignee->id,
+            'assignee' => $assignee->name,
             'status' => $data['status'],
+            'notes' => $data['notes'] ?? null,
         ];
     }
 
-    private function findForTenant(string $tenantId, string $taskId): Task
+    private function findForUser(User $user, string $taskId): Task
     {
-        return Task::where('tenant_id', $tenantId)
+        return Task::with(['legalCase', 'contact', 'atendimento', 'assigneeUser'])
+            ->where('tenant_id', $user->tenant_id)
+            ->where('assignee_id', $user->id)
             ->where('id', $taskId)
             ->firstOrFail();
     }
@@ -115,11 +210,67 @@ class TaskController extends Controller
     {
         return [
             'id' => $task->id,
+            'caseId' => $task->case_id,
+            'contactId' => $task->contact_id,
+            'atendimentoId' => $task->atendimento_id,
             'title' => $task->title,
             'dueDate' => optional($task->due_date)->toDateString(),
             'relatedCase' => $task->related_case,
-            'assignee' => $task->assignee,
+            'assigneeId' => $task->assignee_id,
+            'assignee' => $task->assigneeUser?->name ?? $task->assignee,
             'status' => $task->status,
+            'notes' => $task->notes,
+            'case' => $task->legalCase ? [
+                'id' => $task->legalCase->id,
+                'title' => $task->legalCase->title,
+                'caseNumber' => $task->legalCase->case_number,
+                'client' => $task->legalCase->client,
+                'status' => $task->legalCase->status,
+            ] : null,
+            'contact' => $task->contact ? [
+                'id' => $task->contact->id,
+                'name' => $task->contact->name,
+                'email' => $task->contact->email,
+                'phone' => $task->contact->phone,
+                'type' => $task->contact->type,
+            ] : null,
+            'atendimento' => $task->atendimento ? [
+                'id' => $task->atendimento->id,
+                'title' => $task->atendimento->title,
+                'client' => $task->atendimento->client,
+                'status' => $task->atendimento->status,
+                'responsible' => $task->atendimento->responsible,
+            ] : null,
         ];
+    }
+
+    private function tenantUsers(string $tenantId): Collection
+    {
+        return User::where('tenant_id', $tenantId)->get();
+    }
+
+    private function notifyTaskAssignment(User $actor, Task $task, ?int $previousAssigneeId = null): void
+    {
+        $assignee = $task->assigneeUser;
+
+        if (! $assignee || $assignee->id === $actor->id || ($previousAssigneeId !== null && $previousAssigneeId === $assignee->id)) {
+            return;
+        }
+
+        $message = sprintf('%s atribuiu uma tarefa a você: %s', $actor->name, $task->title);
+
+        $this->notifications->notifyUser($actor, $assignee, 'tarefa', $message, $task->related_case);
+    }
+
+    private function notifyTaskMentions(User $actor, ?string $content, Task $task, Collection $tenantUsers): void
+    {
+        $this->notifications->notifyMentions(
+            $actor,
+            $content,
+            $tenantUsers,
+            fn (User $mentioned) => sprintf('%s mencionou você na tarefa %s', $actor->name, $task->title),
+            'tarefa',
+            $task->related_case
+        );
     }
 }

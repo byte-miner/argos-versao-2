@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icons } from '../icons/Icons';
 import { Notification } from '../../types';
@@ -9,15 +9,18 @@ import { useAuth } from '../../hooks/useAuth';
 import { Skeleton } from '../ui/Skeleton';
 import NewTaskModal from '../modals/NewTaskModal';
 import NewContactModal from '../modals/NewContactModal';
+import NewAttendanceModal from '../modals/NewAttendanceModal';
 
 const CommandPalette = ({
     onClose,
     onCreateTask,
     onCreateContact,
+    onCreateAttendance,
 }: {
     onClose: () => void;
     onCreateTask: () => void;
     onCreateContact: () => void;
+    onCreateAttendance: () => void;
 }) => {
     const navigate = useNavigate();
     const modalRef = useRef<HTMLDivElement>(null);
@@ -27,7 +30,7 @@ const CommandPalette = ({
         { label: 'Adicionar Processo', icon: Icons.Case, action: () => navigate('/app/processos/novo') },
         { label: 'Adicionar Tarefa', icon: Icons.Task, action: () => onCreateTask() },
         { label: 'Adicionar Contato', icon: Icons.Contact, action: () => onCreateContact() },
-        { label: 'Adicionar Atendimento', icon: Icons.Atendimentos, action: () => navigate('/app/atendimentos') },
+        { label: 'Adicionar Atendimento', icon: Icons.Atendimentos, action: () => onCreateAttendance() },
         { label: 'Adicionar Evento', icon: Icons.Event, action: () => navigate('/app/agenda') },
     ];
 
@@ -121,6 +124,8 @@ const NotificationIcon = ({ type }: { type: Notification['type'] }) => {
         tarefa: <Icons.Task className="w-5 h-5 text-yellow-500" />,
         documento: <Icons.FilePlus className="w-5 h-5 text-green-500" />,
         agenda: <Icons.Agenda className="w-5 h-5 text-red-500" />,
+        contato: <Icons.Contact className="w-5 h-5 text-purple-500" />,
+        atendimento: <Icons.Atendimentos className="w-5 h-5 text-indigo-500" />,
     };
     return <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-full">{iconMap[type]}</div>;
 };
@@ -258,6 +263,7 @@ const Topbar: React.FC = () => {
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
     const [isNewContactModalOpen, setIsNewContactModalOpen] = useState(false);
+    const [isNewAttendanceModalOpen, setIsNewAttendanceModalOpen] = useState(false);
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [loadingNotifications, setLoadingNotifications] = useState(true);
     const [notificationsError, setNotificationsError] = useState<string | null>(null);
@@ -266,35 +272,36 @@ const Topbar: React.FC = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
 
-    useEffect(() => {
-        let active = true;
-        const loadNotifications = async () => {
+    const loadNotifications = useCallback(async (silent = false) => {
+        if (!silent) {
             setLoadingNotifications(true);
-            try {
-                const response = await api.get<Notification[]>('/notifications');
-                if (!active) {
-                    return;
-                }
-                setNotifications(response.data);
-                setNotificationsError(null);
-            } catch (err) {
-                if (!active) {
-                    return;
-                }
-                console.error('Failed to fetch notifications', err);
-                setNotificationsError('Não foi possível carregar as notificações.');
-            } finally {
-                if (active) {
-                    setLoadingNotifications(false);
-                }
-            }
-        };
+        }
 
-        loadNotifications();
-        return () => {
-            active = false;
-        };
+        try {
+            const response = await api.get<Notification[]>('/notifications');
+            setNotifications(response.data);
+            setNotificationsError(null);
+        } catch (err) {
+            console.error('Failed to fetch notifications', err);
+            setNotificationsError('Não foi possível carregar as notificações.');
+        } finally {
+            if (!silent) {
+                setLoadingNotifications(false);
+            }
+        }
     }, []);
+
+    useEffect(() => {
+        loadNotifications();
+    }, [loadNotifications]);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            loadNotifications(true);
+        }, 10000);
+
+        return () => clearInterval(interval);
+    }, [loadNotifications]);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -327,6 +334,11 @@ const Topbar: React.FC = () => {
 
     const openNewContactModal = () => {
         setIsNewContactModalOpen(true);
+        setIsCommandPaletteOpen(false);
+    };
+
+    const openNewAttendanceModal = () => {
+        setIsNewAttendanceModalOpen(true);
         setIsCommandPaletteOpen(false);
     };
 
@@ -426,11 +438,12 @@ const Topbar: React.FC = () => {
                 </div>
             </header>
             {isCommandPaletteOpen && (
-                <CommandPalette
-                    onClose={() => setIsCommandPaletteOpen(false)}
-                    onCreateTask={openNewTaskModal}
-                    onCreateContact={openNewContactModal}
-                />
+                    <CommandPalette
+                        onClose={() => setIsCommandPaletteOpen(false)}
+                        onCreateTask={openNewTaskModal}
+                        onCreateContact={openNewContactModal}
+                        onCreateAttendance={openNewAttendanceModal}
+                    />
             )}
             <NewTaskModal
                 open={isNewTaskModalOpen}
@@ -439,6 +452,14 @@ const Topbar: React.FC = () => {
             <NewContactModal
                 open={isNewContactModalOpen}
                 onClose={() => setIsNewContactModalOpen(false)}
+            />
+            <NewAttendanceModal
+                open={isNewAttendanceModalOpen}
+                onClose={() => setIsNewAttendanceModalOpen(false)}
+                onCreated={() => {
+                    setIsNewAttendanceModalOpen(false);
+                    navigate('/app/atendimentos');
+                }}
             />
         </>
     );

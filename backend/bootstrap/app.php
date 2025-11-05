@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\CorsHeaders;
+use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,7 +14,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->use([CorsHeaders::class]);
+        $middleware->alias([
+            'role' => EnsureUserHasRole::class,
+        ]);
+        $middleware->appendToGroup('web', CorsHeaders::class);
+        $middleware->appendToGroup('api', CorsHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

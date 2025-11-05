@@ -3,6 +3,7 @@ import Button from '../ui/Button';
 import { Icons } from '../icons/Icons';
 import { Skeleton } from '../ui/Skeleton';
 import { useAuth } from '../../hooks/useAuth';
+import useUsers from '../../hooks/useUsers';
 import api from '../../lib/api';
 import { Case } from '../../types';
 import { cn } from '../../lib/utils';
@@ -35,7 +36,9 @@ const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCreated })
     const [dueDate, setDueDate] = useState('');
     const [priority, setPriority] = useState<Priority>('Baixa');
     const [status, setStatus] = useState<Status>('Pendente');
-    const [assignee, setAssignee] = useState(user?.name ?? '');
+    const { users, loading: usersLoading, error: usersError } = useUsers();
+
+    const [assigneeId, setAssigneeId] = useState<number | null>(user?.id ?? null);
     const [notes, setNotes] = useState('');
 
     const [linkQuery, setLinkQuery] = useState('');
@@ -52,7 +55,7 @@ const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCreated })
             return;
         }
 
-        setAssignee(user?.name ?? '');
+        setAssigneeId(user?.id ?? null);
         setLinkLoading(true);
         setLinkError(null);
         setSelectedLink(null);
@@ -104,13 +107,23 @@ const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCreated })
             setDueDate('');
             setPriority('Baixa');
             setStatus('Pendente');
-            setAssignee(user?.name ?? '');
+            setAssigneeId(user?.id ?? null);
             setNotes('');
             setLinkQuery('');
             setSelectedLink(null);
             setSaveError(null);
         }
     }, [open, user?.name]);
+
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+
+        if (!usersLoading && users.length > 0 && assigneeId === null) {
+            setAssigneeId(users[0].id);
+        }
+    }, [assigneeId, open, users, usersLoading]);
 
     const filteredOptions = useMemo(() => {
         if (!linkQuery) return linkOptions;
@@ -132,14 +145,19 @@ const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCreated })
             return;
         }
 
+        if (!assigneeId) {
+            setSaveError('Selecione um responsável pela tarefa.');
+            return;
+        }
+
         setSaveError(null);
         setSaving(true);
 
         try {
             const payload: Record<string, unknown> = {
                 title: title.trim(),
-                assignee: assignee.trim() || (user?.name ?? 'Responsável'),
                 status,
+                assignee_id: assigneeId,
             };
 
             if (dueDate) {
@@ -223,13 +241,27 @@ const NewTaskModal: React.FC<NewTaskModalProps> = ({ open, onClose, onCreated })
                                 <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
                                     Responsável <span className="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
-                                    value={assignee}
-                                    onChange={(e) => setAssignee(e.target.value)}
-                                    placeholder="Digite o responsável"
+                                <select
+                                    value={assigneeId !== null ? String(assigneeId) : ''}
+                                    onChange={(event) => {
+                                        const value = event.target.value;
+                                        setAssigneeId(value ? Number(value) : null);
+                                    }}
+                                    disabled={usersLoading}
                                     className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                />
+                                >
+                                    <option value="" disabled>
+                                        {usersLoading ? 'Carregando responsáveis...' : 'Selecione um responsável'}
+                                    </option>
+                                    {users.map(option => (
+                                        <option key={option.id} value={option.id}>
+                                            {option.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                {usersError && (
+                                    <p className="mt-1 text-xs text-red-500">{usersError}</p>
+                                )}
                             </div>
                             <div>
                                 <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Prioridade</label>

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\ContactNote;
+use App\Models\Atendimento;
+use App\Models\Task;
 
 class Contact extends Model
 {
@@ -28,6 +30,7 @@ class Contact extends Model
         'civil_status',
         'profession',
         'responsible',
+        'responsible_user_id',
         'tags',
     ];
 
@@ -47,5 +50,20 @@ class Contact extends Model
     public function notes(): HasMany
     {
         return $this->hasMany(ContactNote::class);
+    }
+
+    public function attendimentos(): HasMany
+    {
+        return $this->hasMany(Atendimento::class);
+    }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class, 'contact_id');
+    }
+
+    public function responsibleUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'responsible_user_id');
     }
 }

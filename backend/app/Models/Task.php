@@ -18,11 +18,15 @@ class Task extends Model
         'id',
         'tenant_id',
         'case_id',
+        'contact_id',
+        'atendimento_id',
         'title',
         'due_date',
         'related_case',
+        'assignee_id',
         'assignee',
         'status',
+        'notes',
     ];
 
     protected $casts = [
@@ -37,5 +41,20 @@ class Task extends Model
     public function legalCase(): BelongsTo
     {
         return $this->belongsTo(LegalCase::class, 'case_id');
+    }
+
+    public function contact(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class);
+    }
+
+    public function atendimento(): BelongsTo
+    {
+        return $this->belongsTo(Atendimento::class);
+    }
+
+    public function assigneeUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
     }
 }

@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -68,6 +69,56 @@ const Dashboard: React.FC = () => {
         }
     };
 
+    const buildContextBadges = (task: Task) => {
+        const badges: Array<{
+            id: string;
+            label: string;
+            to?: string;
+            icon?: React.ReactNode;
+            tone: string;
+        }> = [];
+
+        if (task.case) {
+            badges.push({
+                id: `case-${task.case.id}`,
+                label: task.case.title,
+                to: `/app/processos/${task.case.id}`,
+                icon: <Icons.Case className="w-3.5 h-3.5" />,
+                tone: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200',
+            });
+        }
+
+        if (task.atendimento) {
+            badges.push({
+                id: `atendimento-${task.atendimento.id}`,
+                label: task.atendimento.title,
+                to: `/app/atendimentos`,
+                icon: <Icons.Atendimentos className="w-3.5 h-3.5" />,
+                tone: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-200',
+            });
+        }
+
+        if (task.contact) {
+            badges.push({
+                id: `contact-${task.contact.id}`,
+                label: task.contact.name,
+                to: `/app/contatos`,
+                icon: <Icons.Contact className="w-3.5 h-3.5" />,
+                tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200',
+            });
+        }
+
+        if (badges.length === 0 && task.relatedCase) {
+            badges.push({
+                id: `related-${task.id}`,
+                label: task.relatedCase,
+                tone: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300',
+            });
+        }
+
+        return badges;
+    };
+
     if (loading) {
         return <ContentWrapper><DashboardSkeleton /></ContentWrapper>;
     }
@@ -98,9 +149,37 @@ const Dashboard: React.FC = () => {
                                                     <Icons.Star className={cn("w-4 h-4 mt-1 flex-shrink-0", task.status === 'Atrasada' ? 'text-red-500' : 'text-yellow-400')} />
                                                     <div>
                                                         <p className="text-sm text-gray-800 dark:text-gray-200">
-                                                            <a href="#" className="text-brand-blue hover:underline">{task.title}</a> - {task.dueDate}
+                                                            <Link to={`/app/tarefas/${task.id}`} className="text-brand-blue hover:underline">
+                                                                {task.title}
+                                                            </Link>
+                                                            {' '}– {task.dueDate ?? 'Sem data'}
                                                         </p>
-                                                        <p className="text-xs text-gray-500 dark:text-gray-400">{task.relatedCase} • <span className={getStatusClasses(task.status)}>{task.status}</span> • {task.assignee}</p>
+                                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                            <span className={getStatusClasses(task.status)}>{task.status}</span>
+                                                            {' • '}
+                                                            {task.assignee}
+                                                        </p>
+                                                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                                                            {buildContextBadges(task).map(badge => {
+                                                                const content = (
+                                                                    <span className={cn(
+                                                                        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium',
+                                                                        badge.tone
+                                                                    )}>
+                                                                        {badge.icon}
+                                                                        {badge.label}
+                                                                    </span>
+                                                                );
+
+                                                                return badge.to ? (
+                                                                    <Link key={badge.id} to={badge.to} className="hover:opacity-90 transition-opacity">
+                                                                        {content}
+                                                                    </Link>
+                                                                ) : (
+                                                                    <span key={badge.id}>{content}</span>
+                                                                );
+                                                            })}
+                                                        </div>
                                                     </div>
                                                 </li>
                                             ))}

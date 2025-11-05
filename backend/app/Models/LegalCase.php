@@ -35,6 +35,9 @@ class LegalCase extends Model
         'created_date',
         'distributed_date',
         'responsible',
+        'responsible_user_id',
+        'description',
+        'internal_notes',
     ];
 
     protected $casts = [
@@ -63,5 +66,10 @@ class LegalCase extends Model
     public function agendaEvents()
     {
         return $this->hasMany(AgendaEvent::class, 'case_id');
+    }
+
+    public function responsibleUser()
+    {
+        return $this->belongsTo(User::class, 'responsible_user_id');
     }
 }

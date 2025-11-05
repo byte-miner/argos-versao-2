@@ -14,7 +14,7 @@ services:
       - ./backend:/var/www/html
     environment:
       - APP_NAME=Argos
-      - APP_ENV=local
+      - APP_ENV=docker
       - APP_KEY=base64:your_local_app_key_here # Rode 'php artisan key:generate' localmente e cole aqui
       - APP_DEBUG=true
       - APP_URL=http://localhost:8000
@@ -27,6 +27,7 @@ services:
       - DB_USERNAME=argosuser
       - DB_PASSWORD=argospass
       - SANCTUM_STATEFUL_DOMAINS=localhost:5173
+      - APP_ENVIRONMENT_FILE=.env.docker
     depends_on:
       - db
     networks:
@@ -55,7 +56,7 @@ services:
     container_name: argos_db
     restart: unless-stopped
     ports:
-      - "3306:3306"
+      - "3307:3306"
     environment:
       - MYSQL_DATABASE=argos
       - MYSQL_USER=argosuser

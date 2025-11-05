@@ -10,14 +10,15 @@ use App\Http\Controllers\Api\DocumentTemplateController;
 use App\Http\Controllers\Api\FinancialTransactionController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\TaskController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/sanctum/csrf-cookie', [AuthController::class, 'csrf']);
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:api')->group(function () {
     Route::get('/user', [AuthController::class, 'profile']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/users/options', [UserController::class, 'options']);
 
     Route::apiResource('cases', CaseController::class);
     Route::apiResource('tasks', TaskController::class);
@@ -35,4 +36,8 @@ Route::middleware('auth:api')->group(function () {
     Route::patch('/notifications/{notification}', [NotificationController::class, 'update']);
     Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead']);
+
+    Route::middleware('role:administrador')->group(function () {
+        Route::apiResource('users', UserController::class)->except(['show']);
+    });
 });

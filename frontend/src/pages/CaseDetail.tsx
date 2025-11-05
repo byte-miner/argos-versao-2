@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { Case } from '../types';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { Case, Task } from '../types';
 import { Icons } from '../components/icons/Icons';
 import Button from '../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
@@ -63,6 +63,9 @@ const CaseDetail: React.FC = () => {
     const [activeTab, setActiveTab] = useState('Resumo');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [caseTasks, setCaseTasks] = useState<Task[]>([]);
+    const [tasksLoading, setTasksLoading] = useState(true);
+    const [tasksError, setTasksError] = useState<string | null>(null);
 
     useEffect(() => {
         if (!id) {
@@ -95,6 +98,41 @@ const CaseDetail: React.FC = () => {
         };
 
         fetchCase();
+        return () => {
+            active = false;
+        };
+    }, [id]);
+
+    useEffect(() => {
+        if (!id) {
+            return;
+        }
+
+        let active = true;
+
+        const fetchTasks = async () => {
+            setTasksLoading(true);
+            try {
+                const response = await api.get<Task[]>('/tasks', { params: { case_id: id } });
+                if (!active) {
+                    return;
+                }
+                setCaseTasks(response.data);
+                setTasksError(null);
+            } catch (err) {
+                if (!active) {
+                    return;
+                }
+                console.error('Failed to fetch tasks for case', err);
+                setTasksError('Não foi possível carregar as tarefas deste processo.');
+            } finally {
+                if (active) {
+                    setTasksLoading(false);
+                }
+            }
+        };
+
+        fetchTasks();
         return () => {
             active = false;
         };
@@ -133,6 +171,66 @@ const CaseDetail: React.FC = () => {
                                 <div className="dark:text-gray-300"><span className="font-semibold text-gray-600 dark:text-gray-400">Valor da causa:</span> {formatCurrency(caseData.value)}</div>
                                 <div className="dark:text-gray-300"><span className="font-semibold text-gray-600 dark:text-gray-400">Distribuído em:</span> {formatDate(caseData.distributedDate)}</div>
                                 <div className="dark:text-gray-300"><span className="font-semibold text-gray-600 dark:text-gray-400">Criado em:</span> {formatDate(caseData.createdDate)}</div>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader className="flex items-center justify-between">
+                                <CardTitle>Tarefas vinculadas</CardTitle>
+                                <Link to="/app/tarefas" className="text-sm text-brand-blue hover:underline">
+                                    Gerenciar tarefas
+                                </Link>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                {tasksLoading ? (
+                                    <div className="space-y-3">
+                                        {Array.from({ length: 3 }).map((_, index) => (
+                                            <div key={index} className="flex items-center justify-between rounded border border-dashed border-gray-200 p-3 dark:border-gray-700">
+                                                <div className="flex-1 space-y-2">
+                                                    <Skeleton className="h-4 w-48" />
+                                                    <Skeleton className="h-3 w-32" />
+                                                </div>
+                                                <Skeleton className="h-4 w-16" />
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : tasksError ? (
+                                    <p className="text-sm text-red-500">{tasksError}</p>
+                                ) : caseTasks.length === 0 ? (
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">Nenhuma tarefa vinculada a este processo no momento.</p>
+                                ) : (
+                                    <ul className="space-y-3">
+                                        {caseTasks.map(task => (
+                                            <li key={task.id} className="rounded-lg border border-gray-200 px-3 py-3 hover:border-brand-blue/40 dark:border-gray-700">
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div>
+                                                        <Link to={`/app/tarefas/${task.id}`} className="text-sm font-semibold text-gray-800 hover:text-brand-blue dark:text-gray-100">
+                                                            {task.title}
+                                                        </Link>
+                                                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                                                            <span>{task.assignee}</span>
+                                                            {task.dueDate && <span>Vence em {new Date(task.dueDate).toLocaleDateString('pt-BR')}</span>}
+                                                            <span
+                                                                className={cn(
+                                                                    'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium',
+                                                                    task.status === 'Concluída'
+                                                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200'
+                                                                        : task.status === 'Atrasada'
+                                                                            ? 'bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-200'
+                                                                            : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200'
+                                                                )}
+                                                            >
+                                                                {task.status}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <Link to={`/app/tarefas/${task.id}`} className="text-xs font-medium text-brand-blue hover:underline">
+                                                        Ver detalhes
+                                                    </Link>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
                             </CardContent>
                         </Card>
                         <Card>

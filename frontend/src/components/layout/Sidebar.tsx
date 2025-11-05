@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Icons } from '../icons/Icons';
 import { cn } from '../../lib/utils';
@@ -9,15 +9,18 @@ import { useAuth } from '../../hooks/useAuth';
 import api from '../../lib/api';
 import NewTaskModal from '../modals/NewTaskModal';
 import NewContactModal from '../modals/NewContactModal';
+import NewAttendanceModal from '../modals/NewAttendanceModal';
 
 const CommandPalette = ({
     onClose,
     onCreateTask,
     onCreateContact,
+    onCreateAttendance,
 }: {
     onClose: () => void;
     onCreateTask: () => void;
     onCreateContact: () => void;
+    onCreateAttendance: () => void;
 }) => {
     const navigate = useNavigate();
     const modalRef = useRef<HTMLDivElement>(null);
@@ -27,7 +30,7 @@ const CommandPalette = ({
         { label: 'Adicionar Processo', icon: Icons.Case, action: () => navigate('/app/processos/novo') },
         { label: 'Adicionar Tarefa', icon: Icons.Task, action: () => onCreateTask() },
         { label: 'Adicionar Contato', icon: Icons.Contact, action: () => onCreateContact() },
-        { label: 'Adicionar Atendimento', icon: Icons.Atendimentos, action: () => navigate('/app/atendimentos') },
+        { label: 'Adicionar Atendimento', icon: Icons.Atendimentos, action: () => onCreateAttendance() },
         { label: 'Adicionar Evento', icon: Icons.Event, action: () => navigate('/app/agenda') },
     ];
     
@@ -119,6 +122,8 @@ const NotificationIcon = ({ type }: { type: Notification['type'] }) => {
         tarefa: <Icons.Task className="w-5 h-5 text-yellow-500" />,
         documento: <Icons.FilePlus className="w-5 h-5 text-green-500" />,
         agenda: <Icons.Agenda className="w-5 h-5 text-red-500" />,
+        contato: <Icons.Contact className="w-5 h-5 text-purple-500" />,
+        atendimento: <Icons.Atendimentos className="w-5 h-5 text-indigo-500" />,
     };
     return <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-full">{iconMap[type]}</div>;
 };
@@ -172,7 +177,7 @@ const NotificationsPanel = ({ notifications, onClose, onMarkAllRead, onMarkOneRe
     );
 };
 
-const UserMenu = ({ onClose }: { onClose: () => void }) => {
+const UserMenu = ({ onClose, onOpenSettings, canAccessSettings }: { onClose: () => void; onOpenSettings: () => void; canAccessSettings: boolean }) => {
     const { setTheme } = useTheme();
     const { logout } = useAuth();
     const menuRef = useRef<HTMLDivElement>(null);
@@ -197,6 +202,18 @@ const UserMenu = ({ onClose }: { onClose: () => void }) => {
                     <button onClick={() => setTheme('system')} className="p-1 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300"><Icons.Laptop className="w-5 h-5"/></button>
                 </div>
             </div>
+            {canAccessSettings && (
+                <button
+                    onClick={() => {
+                        onOpenSettings();
+                        onClose();
+                    }}
+                    className="w-full text-left px-2 py-1.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md flex items-center gap-2"
+                >
+                    <Icons.Settings className="w-4 h-4" />
+                    Configurações
+                </button>
+            )}
             <button onClick={logout} className="w-full text-left px-2 py-1.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md">
                 Sair
             </button>
@@ -209,6 +226,7 @@ const navGroups = [
     title: 'Home',
     items: [
       { path: '/app', label: 'Área de trabalho', icon: Icons.Dashboard },
+      { path: '/app/tarefas', label: 'Minhas tarefas', icon: Icons.Task },
     ]
   },
   {
@@ -233,22 +251,32 @@ const Sidebar: React.FC = () => {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
     const [isNewContactModalOpen, setIsNewContactModalOpen] = useState(false);
+    const [isNewAttendanceModalOpen, setIsNewAttendanceModalOpen] = useState(false);
     const notificationsContainerRef = useRef<HTMLDivElement>(null);
     const userMenuContainerRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
     const { user } = useAuth();
 
-     useEffect(() => {
-        const fetchNotifications = async () => {
-            try {
-                const response = await api.get('/notifications');
-                setNotifications(response.data);
-            } catch (error) {
-                console.error("Failed to fetch notifications", error);
-            }
-        };
-        fetchNotifications();
+    const fetchNotifications = useCallback(async () => {
+        try {
+            const response = await api.get('/notifications');
+            setNotifications(response.data);
+        } catch (error) {
+            console.error('Failed to fetch notifications', error);
+        }
     }, []);
+
+    useEffect(() => {
+        fetchNotifications();
+    }, [fetchNotifications]);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            fetchNotifications();
+        }, 10000);
+
+        return () => clearInterval(interval);
+    }, [fetchNotifications]);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -278,6 +306,11 @@ const Sidebar: React.FC = () => {
 
     const openNewContactModal = () => {
         setIsNewContactModalOpen(true);
+        setIsCommandPaletteOpen(false);
+    };
+
+    const openNewAttendanceModal = () => {
+        setIsNewAttendanceModalOpen(true);
         setIsCommandPaletteOpen(false);
     };
 
@@ -406,13 +439,19 @@ const Sidebar: React.FC = () => {
                     <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300 shrink-0">
                         {user ? getInitials(user.name) : '...'}
                     </div>
-                    <div className={cn("flex-1 overflow-hidden ml-3 transition-opacity", isCollapsed ? "opacity-0 w-0" : "opacity-100")}>
+                    <div className={cn("flex-1 overflow-hidden ml-3 transition-opacity", isCollapsed ? "opacity-0 w-0" : "opacity-100")}> 
                         <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">{user?.name || 'Carregando...'}</p>
                         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user?.email || '...'}</p>
                     </div>
                     <Icons.ChevronsUpDown className={cn("w-4 h-4 text-gray-500 dark:text-gray-400 ml-1", isCollapsed && "hidden")} />
                 </button>
-                 {isUserMenuOpen && <UserMenu onClose={() => setIsUserMenuOpen(false)} />}
+                {isUserMenuOpen && (
+                    <UserMenu
+                        onClose={() => setIsUserMenuOpen(false)}
+                        canAccessSettings={user?.role === 'administrador'}
+                        onOpenSettings={() => navigate('/app/configuracoes')}
+                    />
+                )}
             </div>
         </div>
         </aside>
@@ -421,10 +460,19 @@ const Sidebar: React.FC = () => {
                 onClose={() => setIsCommandPaletteOpen(false)}
                 onCreateTask={openNewTaskModal}
                 onCreateContact={openNewContactModal}
+                onCreateAttendance={openNewAttendanceModal}
             />
         )}
         <NewTaskModal open={isNewTaskModalOpen} onClose={() => setIsNewTaskModalOpen(false)} />
         <NewContactModal open={isNewContactModalOpen} onClose={() => setIsNewContactModalOpen(false)} />
+        <NewAttendanceModal
+            open={isNewAttendanceModalOpen}
+            onClose={() => setIsNewAttendanceModalOpen(false)}
+            onCreated={() => {
+                setIsNewAttendanceModalOpen(false);
+                navigate('/app/atendimentos');
+            }}
+        />
     </>
   );
 };

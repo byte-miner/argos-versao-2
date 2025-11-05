@@ -26,7 +26,7 @@ class DefaultUserSeeder extends Seeder
                 'tenant_id' => $tenant->id,
                 'name' => 'Administrador Argos',
                 'password' => Hash::make('senha-segura'),
-                'role' => 'owner',
+                'role' => 'administrador',
             ]
         );
     }

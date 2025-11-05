@@ -57,13 +57,13 @@ const mockEvents: AgendaEvent[] = [
 ];
 
 const mockAttendimentos: Atendimento[] = [
-    { id: '1', title: 'Planejamento Previdenciário', client: 'Adão Azevedo Da Silva', responsible: 'fernando kerber', status: 'Em andamento', startDate: '2025-10-15', value: 3500 },
-    { id: '2', title: 'Elaboração de Contrato Social', client: 'A Rosa Ferreira Me', responsible: 'camila gomes', status: 'Concluído', startDate: '2025-09-01', value: 2800 },
-    { id: '3', title: 'Parecer sobre adequação à LGPD', client: 'Empresa de Tecnologia Ltda.', responsible: 'fernando kerber', status: 'Em andamento', startDate: '2025-11-01', value: 7000 },
-    { id: '4', title: 'Consultoria para Acordo Extrajudicial', client: 'Alberto de Souza 3', responsible: 'camila gomes', status: 'Concluído', startDate: '2025-08-20', value: 1500 },
-    { id: '5', title: 'Due Diligence Imobiliária', client: 'Investidora Anônima', responsible: 'fernando kerber', status: 'Cancelado', startDate: '2025-10-05', value: 9500 },
-    { id: '6', title: 'Registro de Marca', client: 'Startup Inovadora S.A.', responsible: 'camila gomes', status: 'Concluído', startDate: '2025-07-10', value: 4500 },
-    { id: '7', title: 'Assessoria em Licitação', client: 'Construtora Forte Ltda.', responsible: 'fernando kerber', status: 'Em andamento', startDate: '2025-10-22', value: 12000 },
+    { id: '1', title: 'Planejamento Previdenciário', client: 'Adão Azevedo Da Silva', responsible: 'fernando kerber', status: 'Em andamento', startDate: '2025-10-15', value: 3500, channel: 'Presencial', notes: 'Primeira reunião para revisão de aposentadoria.' },
+    { id: '2', title: 'Elaboração de Contrato Social', client: 'A Rosa Ferreira Me', responsible: 'camila gomes', status: 'Concluído', startDate: '2025-09-01', value: 2800, channel: 'Videochamada', notes: 'Documento final assinado pelas partes.' },
+    { id: '3', title: 'Parecer sobre adequação à LGPD', client: 'Empresa de Tecnologia Ltda.', responsible: 'fernando kerber', status: 'Em andamento', startDate: '2025-11-01', value: 7000, channel: 'Telefone', notes: 'Aguardando envio de relatórios complementares.' },
+    { id: '4', title: 'Consultoria para Acordo Extrajudicial', client: 'Alberto de Souza 3', responsible: 'camila gomes', status: 'Concluído', startDate: '2025-08-20', value: 1500, channel: 'Presencial', notes: 'Acordo conduzido com sucesso.' },
+    { id: '5', title: 'Due Diligence Imobiliária', client: 'Investidora Anônima', responsible: 'fernando kerber', status: 'Cancelado', startDate: '2025-10-05', value: 9500, channel: 'WhatsApp', notes: 'Cliente optou por suspender o projeto temporariamente.' },
+    { id: '6', title: 'Registro de Marca', client: 'Startup Inovadora S.A.', responsible: 'camila gomes', status: 'Concluído', startDate: '2025-07-10', value: 4500, channel: 'E-mail', notes: 'Protocolo concluído junto ao INPI.' },
+    { id: '7', title: 'Assessoria em Licitação', client: 'Construtora Forte Ltda.', responsible: 'fernando kerber', status: 'Em andamento', startDate: '2025-10-22', value: 12000, channel: 'Presencial', notes: 'Preparação de documentos técnicos para licitação.' },
 ];
 
 const mockDocumentTemplates: DocumentTemplate[] = [

@@ -3,6 +3,13 @@ export interface User {
   id: number;
   name: string;
   email: string;
+  role: 'administrador' | 'advogado' | 'estagiario';
+  mentionAlias?: string;
+  tenant?: {
+    id: string;
+    name: string;
+    slug: string;
+  };
 }
 
 export interface Case {
@@ -22,6 +29,9 @@ export interface Case {
   createdDate: string;
   distributedDate: string;
   responsible: string;
+  responsibleUserId?: number | null;
+  description?: string | null;
+  internalNotes?: string | null;
 }
 
 export interface Contact {
@@ -35,8 +45,11 @@ export interface Contact {
   civilStatus?: string | null;
   profession?: string | null;
   responsible?: string | null;
+  responsibleUserId?: number | null;
   tags: string[];
   notes?: ContactNote[];
+  attendimentos?: Atendimento[];
+  tasks?: Task[];
 }
 
 export interface ContactNote {
@@ -58,11 +71,37 @@ export interface FinancialTransaction {
 
 export interface Task {
   id: string;
+  caseId?: string | null;
+  contactId?: string | null;
+  atendimentoId?: string | null;
   title: string;
-  dueDate: string;
-  relatedCase: string;
+  dueDate: string | null;
+  relatedCase: string | null;
+  assigneeId?: number | null;
   assignee: string;
   status: 'Pendente' | 'Concluída' | 'Atrasada';
+  notes?: string | null;
+  case?: {
+    id: string;
+    title: string;
+    caseNumber: string;
+    client: string;
+    status: Case['status'];
+  } | null;
+  contact?: {
+    id: string;
+    name: string;
+    email?: string | null;
+    phone?: string | null;
+    type: Contact['type'];
+  } | null;
+  atendimento?: {
+    id: string;
+    title: string;
+    client: string;
+    status: Atendimento['status'];
+    responsible: string;
+  } | null;
 }
 
 export interface AgendaEvent {
@@ -80,10 +119,29 @@ export interface Atendimento {
   id: string;
   title: string;
   client: string;
+  contactId?: string | null;
+  contact?: {
+    id: string;
+    name: string;
+    email?: string | null;
+    phone?: string | null;
+    type: Contact['type'];
+  } | null;
+  channel: 'Presencial' | 'Telefone' | 'WhatsApp' | 'E-mail' | 'Videochamada' | 'Outro';
   responsible: string;
+  responsibleUserId?: number | null;
   status: 'Em andamento' | 'Concluído' | 'Cancelado';
   startDate: string;
   value: number;
+  notes?: string | null;
+  tasks?: Array<{
+    id: string;
+    title: string;
+    status: Task['status'];
+    dueDate: string | null;
+    assignee?: string;
+    assigneeId?: number | null;
+  }>;
 }
 
 export interface DocumentTemplate {
@@ -96,7 +154,7 @@ export interface DocumentTemplate {
 
 export interface Notification {
   id: string;
-  type: 'processo' | 'tarefa' | 'documento' | 'agenda';
+  type: 'processo' | 'tarefa' | 'documento' | 'agenda' | 'contato' | 'atendimento';
   message: string;
   timestamp: string; // ISO String
   read: boolean;

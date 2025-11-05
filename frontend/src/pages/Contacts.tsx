@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import { Icons } from '../components/icons/Icons';
 import { Contact } from '../types';
@@ -24,6 +25,7 @@ const ContactsTableRowSkeleton: React.FC = () => (
 const Contacts: React.FC = () => {
     // To demonstrate empty state, change the next line to:
     // const { contacts: initialContacts } = { contacts: [] };
+    const navigate = useNavigate();
     const [contacts, setContacts] = useState<Contact[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -120,10 +122,14 @@ const Contacts: React.FC = () => {
         return (
              <tbody>
                 {contacts.slice(0, 10).map((contact: Contact) => (
-                    <tr key={contact.id} className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                    <tr
+                        key={contact.id}
+                        className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer"
+                        onClick={() => navigate(`/app/contatos/${contact.id}`)}
+                    >
                         <td className="p-2"><input type="checkbox" /></td>
                         <td className="p-2 text-center text-gray-500 dark:text-gray-400"><Icons.Contact className="w-5 h-5 inline-block"/></td>
-                        <td className="p-2 font-medium text-brand-blue cursor-pointer hover:underline">{contact.name}</td>
+                        <td className="p-2 font-medium text-brand-blue hover:underline">{contact.name}</td>
                         <td className="p-2 text-gray-600 dark:text-gray-300">{contact.phone}</td>
                         <td className="p-2 text-gray-600 dark:text-gray-300">{contact.email}</td>
                         <td className="p-2 text-gray-600 dark:text-gray-300">{contact.cpf}</td>

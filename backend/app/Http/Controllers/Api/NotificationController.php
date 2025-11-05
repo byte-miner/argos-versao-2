@@ -14,6 +14,7 @@ class NotificationController extends Controller
     public function index(Request $request): JsonResponse
     {
         $notifications = AppNotification::where('tenant_id', $request->user()->tenant_id)
+            ->where('user_id', $request->user()->id)
             ->orderByDesc('timestamp')
             ->get()
             ->map(fn (AppNotification $notification) => $this->transform($notification));
@@ -46,7 +47,7 @@ class NotificationController extends Controller
 
     public function update(Request $request, string $id): JsonResponse
     {
-        $notification = $this->findForTenant($request->user()->tenant_id, $id);
+        $notification = $this->findForTenant($request->user()->tenant_id, $id, $request->user()->id);
 
         $data = $request->validate([
             'read' => ['sometimes', 'boolean'],
@@ -64,7 +65,7 @@ class NotificationController extends Controller
 
     public function destroy(Request $request, string $id): JsonResponse
     {
-        $notification = $this->findForTenant($request->user()->tenant_id, $id);
+        $notification = $this->findForTenant($request->user()->tenant_id, $id, $request->user()->id);
         $notification->delete();
 
         return response()->json(['message' => 'Notification removed']);
@@ -73,15 +74,17 @@ class NotificationController extends Controller
     public function markAllRead(Request $request): JsonResponse
     {
         AppNotification::where('tenant_id', $request->user()->tenant_id)
+            ->where('user_id', $request->user()->id)
             ->where('read', false)
             ->update(['read' => true]);
 
         return response()->json(['message' => 'All notifications marked as read']);
     }
 
-    private function findForTenant(string $tenantId, string $notificationId): AppNotification
+    private function findForTenant(string $tenantId, string $notificationId, int $userId): AppNotification
     {
         return AppNotification::where('tenant_id', $tenantId)
+            ->where('user_id', $userId)
             ->where('id', $notificationId)
             ->firstOrFail();
     }

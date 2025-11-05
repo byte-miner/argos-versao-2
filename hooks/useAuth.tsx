@@ -37,7 +37,6 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     }, [token]);
 
     const login = async (email: string, password: string) => {
-        await api.get('/sanctum/csrf-cookie');
         const response = await api.post('/login', { email, password });
         const { access_token, user: userData } = response.data;
         localStorage.setItem('AUTH_TOKEN', access_token);

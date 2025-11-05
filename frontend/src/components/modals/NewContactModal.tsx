@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import type { AxiosError } from 'axios';
 import Button from '../ui/Button';
 import { Icons } from '../icons/Icons';
 import { Skeleton } from '../ui/Skeleton';
 import { useAuth } from '../../hooks/useAuth';
 import api from '../../lib/api';
 import { Contact } from '../../types';
+import useUsers from '../../hooks/useUsers';
 
 type ContactNote = {
     id: string;
@@ -22,6 +24,7 @@ const civilStatusOptions = ['Solteiro', 'Casado', 'Divorciado', 'Viúvo', 'Uniã
 
 const NewContactModal: React.FC<NewContactModalProps> = ({ open, onClose }) => {
     const { user } = useAuth();
+    const { users, loading: usersLoading, error: usersError } = useUsers();
 
     const [form, setForm] = useState({
         name: '',
@@ -33,6 +36,7 @@ const NewContactModal: React.FC<NewContactModalProps> = ({ open, onClose }) => {
         profession: '',
         responsible: '',
     });
+    const [responsibleId, setResponsibleId] = useState<number | null>(user?.id ?? null);
 
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
@@ -55,6 +59,7 @@ const NewContactModal: React.FC<NewContactModalProps> = ({ open, onClose }) => {
                 profession: '',
                 responsible: user?.name ?? '',
             });
+            setResponsibleId(user?.id ?? null);
             setContact(null);
             setNoteInput('');
             setNotes([]);
@@ -63,8 +68,20 @@ const NewContactModal: React.FC<NewContactModalProps> = ({ open, onClose }) => {
             setNoteError(null);
         } else {
             setForm(prev => ({ ...prev, responsible: user?.name ?? prev.responsible }));
+            setResponsibleId(user?.id ?? null);
         }
-    }, [open, user?.name]);
+    }, [open, user?.name, user?.id]);
+
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+
+        if (responsibleId === null && users.length > 0) {
+            setResponsibleId(users[0].id);
+            setForm(prev => ({ ...prev, responsible: users[0].name }));
+        }
+    }, [open, responsibleId, users]);
 
     const handleInputChange = (field: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         setForm(prev => ({ ...prev, [field]: event.target.value }));
@@ -74,6 +91,11 @@ const NewContactModal: React.FC<NewContactModalProps> = ({ open, onClose }) => {
         event.preventDefault();
         if (!form.name.trim()) {
             setSaveError('Informe o nome completo do cliente.');
+            return;
+        }
+
+        if (!responsibleId) {
+            setSaveError('Selecione um responsável pelo cliente.');
             return;
         }
 
@@ -90,12 +112,15 @@ const NewContactModal: React.FC<NewContactModalProps> = ({ open, onClose }) => {
                 civil_status: form.civilStatus.trim() || null,
                 profession: form.profession.trim() || null,
                 responsible: form.responsible.trim() || (user?.name ?? null),
+                responsible_user_id: responsibleId,
                 tags: [],
             });
             setContact(response.data);
         } catch (error) {
             console.error('Failed to create contact', error);
-            setSaveError('Não foi possível salvar o cliente.');
+            const axiosErr = error as AxiosError<{ message?: string; errors?: Record<string, string[]> }>;
+            const serverMessage = axiosErr.response?.data?.message ?? Object.values(axiosErr.response?.data?.errors ?? {})[0]?.[0];
+            setSaveError(serverMessage ?? 'Não foi possível salvar o cliente.');
         } finally {
             setSaving(false);
         }
@@ -251,13 +276,27 @@ const NewContactModal: React.FC<NewContactModalProps> = ({ open, onClose }) => {
                             </div>
                             <div className="md:col-span-2">
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Colaborador responsável</label>
-                                <input
-                                    type="text"
-                                    value={form.responsible}
-                                    onChange={handleInputChange('responsible')}
-                                    placeholder="Quem ficará responsável por este cliente?"
+                                <select
+                                    value={responsibleId !== null ? String(responsibleId) : ''}
+                                    onChange={(event) => {
+                                        const value = event.target.value;
+                                        const selected = users.find(u => String(u.id) === value);
+                                        setResponsibleId(value ? Number(value) : null);
+                                        setForm(prev => ({ ...prev, responsible: selected?.name ?? '' }));
+                                    }}
+                                    disabled={usersLoading}
                                     className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                />
+                                >
+                                    <option value="" disabled>
+                                        {usersLoading ? 'Carregando responsáveis...' : 'Selecione um responsável'}
+                                    </option>
+                                    {users.map(option => (
+                                        <option key={option.id} value={option.id}>
+                                            {option.name} (@{option.mentionAlias})
+                                        </option>
+                                    ))}
+                                </select>
+                                {usersError && <p className="mt-1 text-xs text-red-500">{usersError}</p>}
                             </div>
                         </div>
 
