@@ -5,7 +5,7 @@ secrets:
     APP_ENV: production
     APP_DEBUG: "false"
     APP_NAME: Argos
-    APP_KEY: ${APP_KEY}
+    APP_KEY: base64:n5m/26W/Y0cDRoSrb3iz9infgYwIcUNPbydur0atl+Q=
     APP_URL: https://api.fernandokerber.com
     SANCTUM_STATEFUL_DOMAINS: app.fernandokerber.com
     SESSION_DOMAIN: .fernandokerber.com
@@ -13,13 +13,13 @@ secrets:
     VITE_FRONTEND_URL: https://app.fernandokerber.com
     VITE_API_BASE_URL: https://api.fernandokerber.com/api
     DB_CONNECTION: mysql
-    DB_HOST: ${DB_HOST}
-    DB_PORT: ${DB_PORT}
-    DB_DATABASE: ${DB_DATABASE}
-    DB_USERNAME: ${DB_USERNAME}
-    DB_PASSWORD: ${DB_PASSWORD}
-    CACHE_DRIVER: ${CACHE_DRIVER}
-    QUEUE_CONNECTION: ${QUEUE_CONNECTION}
+    DB_HOST: testebackendefront-argosdb-lrnvtz
+    DB_PORT: "3306"
+    DB_DATABASE: argos_db
+    DB_USERNAME: fernandokerber
+    DB_PASSWORD: "625188"
+    CACHE_DRIVER: file
+    QUEUE_CONNECTION: sync
 
 apps:
   frontend:
@@ -47,4 +47,8 @@ apps:
     enableHttps: true
     envFrom: backend-env
     postDeploy:
+      - php artisan config:clear
+      - php artisan cache:clear
       - php artisan migrate --force
+      - php artisan db:seed --force
+      - php artisan config:cache

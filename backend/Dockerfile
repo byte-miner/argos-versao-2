@@ -30,6 +30,9 @@ WORKDIR /var/www/html
 
 COPY --from=vendor /app /var/www/html
 
+# ensure cached config/services generated locally are cleared in the image
+RUN rm -f bootstrap/cache/*.php
+
 EXPOSE 8000
 
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

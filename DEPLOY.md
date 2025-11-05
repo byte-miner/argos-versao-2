@@ -18,59 +18,57 @@ Faça o push de todo o projeto, incluindo as pastas `frontend` e `backend`, e os
 
 ---
 
-## Passo 2: Configurar o Banco de Dados (MariaDB)
+## Passo 2: Configurar o Banco de Dados
 
-Primeiro, vamos criar o serviço de banco de dados.
+Na VPS já existe uma instância MariaDB provisionada pelo Dokploy. Os valores usados em produção são:
 
-1.  No painel do Dokploy, vá para **Databases > Create Database**.
-2.  **Database Name:** `argos_db`
-3.  **Database Type:** Selecione `MariaDB`.
-4.  **Version:** `latest` (ou uma versão estável como `10.6`).
-5.  Clique em **Create**.
-6.  Dokploy irá provisionar o banco de dados e fornecer as credenciais (usuário, senha, host interno). Anote-as, pois serão usadas na configuração do backend.
+| Variável           | Valor                                     |
+| ------------------ | ----------------------------------------- |
+| Host               | `testebackendefront-argosdb-lrnvtz`       |
+| Porta              | `3306`                                    |
+| Banco              | `argos_db`                                |
+| Usuário            | `fernandokerber`                          |
+| Senha              | `625188`                                  |
+
+Se precisar recriar o banco, mantenha exatamente esses valores para que o backend continue funcionando.
 
 ---
 
 ## Passo 3: Implantar o Backend (Laravel)
 
-Agora, vamos implantar a API Laravel.
-
 1.  No painel do Dokploy, vá para **Applications > Create Application**.
-2.  **Source:** Selecione **Git**.
-3.  **Repository URL:** Cole a URL do seu repositório Git (ex: `https://github.com/seu-usuario/seu-repo.git`).
-4.  **Branch:** `main` (ou sua branch principal).
-5.  **Build Type:** Selecione **Dockerfile**.
+2.  **Source:** selecione **Git**.
+3.  **Repository URL:** `https://github.com/kerferber/argos-versao-2.git`
+4.  **Branch:** `main`.
+5.  **Build Type:** `Dockerfile`.
 6.  **Dockerfile Path:** `backend/Dockerfile`.
-7.  **Port:** `8000` (esta é a porta que a aplicação Laravel expõe dentro do container).
-8.  **Domains:** Adicione o domínio para a sua API (ex: `api.argos.seusite.com`). Dokploy irá configurar o proxy reverso e o SSL automaticamente.
-9.  **Environment Variables:** Adicione as seguintes variáveis de ambiente, substituindo os valores conforme necessário.
-    *   `APP_NAME`: `Argos`
-    *   `APP_ENV`: `production`
-    *   `APP_DEBUG`: `false`
-    *   `APP_URL`: `https://api.argos.seusite.com`
-    *   `FRONTEND_URL`: `https://argos.seusite.com` (o domínio que você usará para o frontend).
-    *   `DB_CONNECTION`: `mysql`
-    *   `DB_HOST`: O nome do host interno do banco de dados fornecido pelo Dokploy (ex: `dokploy-argos_db`).
-    *   `DB_PORT`: `3306`
-    *   `DB_DATABASE`: `argos`
-    *   `DB_USERNAME`: O usuário do banco de dados fornecido pelo Dokploy.
-    *   `DB_PASSWORD`: A senha do banco de dados fornecida pelo Dokploy.
-    *   `SANCTUM_STATEFUL_DOMAINS`: `argos.seusite.com`
-10. **Deployment:** Clique em **Create Application**. Dokploy irá clonar, construir a imagem Docker e iniciar o container.
-
-**Executando Migrações e Seeders (Após o primeiro deploy):**
-
-1.  Após o deploy ser concluído com sucesso, vá para a página da aplicação backend no Dokploy.
-2.  Abra a aba **Console** (ou **Exec**).
-3.  Execute os seguintes comandos, um de cada vez:
-    *   `php artisan key:generate`
+7.  **Port:** `8000`.
+8.  **Domains:** `api.fernandokerber.com`.
+9.  Na aba **Secrets**, selecione o segredo `backend-env` (já definido em `dokploy.yml`). Ele contém:
+    *   `APP_KEY=base64:n5m/26W/Y0cDRoSrb3iz9infgYwIcUNPbydur0atl+Q=`
+    *   `APP_URL=https://api.fernandokerber.com`
+    *   `SANCTUM_STATEFUL_DOMAINS=app.fernandokerber.com`
+    *   `SESSION_DOMAIN=.fernandokerber.com`
+    *   `VITE_APP_URL=https://api.fernandokerber.com`
+    *   `VITE_FRONTEND_URL=https://app.fernandokerber.com`
+    *   `VITE_API_BASE_URL=https://api.fernandokerber.com/api`
+    *   `DB_HOST=testebackendefront-argosdb-lrnvtz`
+    *   `DB_PORT=3306`
+    *   `DB_DATABASE=argos_db`
+    *   `DB_USERNAME=fernandokerber`
+    *   `DB_PASSWORD=625188`
+    *   `CACHE_DRIVER=file`
+    *   `QUEUE_CONNECTION=sync`
+10. Clique em **Create Application**. O pipeline executará automaticamente:
+    *   `php artisan config:clear`
+    *   `php artisan cache:clear`
     *   `php artisan migrate --force`
     *   `php artisan db:seed --force`
+    *   `php artisan config:cache`
 
-Seu backend agora está online e pronto para receber requisições.
+No fim do deploy o usuário `admin@argos.local` com a senha `senha-segura` estará disponível.
 
 ---
-
 ## Passo 4: Implantar o Frontend (React)
 
 Finalmente, vamos implantar a interface do usuário.
@@ -82,15 +80,15 @@ Finalmente, vamos implantar a interface do usuário.
 5.  **Build Type:** Selecione **Dockerfile**.
 6.  **Dockerfile Path:** `frontend/Dockerfile`.
 7.  **Port:** `80` (esta é a porta que o Nginx no container do frontend expõe).
-8.  **Domains:** Adicione o domínio principal da sua aplicação (ex: `argos.seusite.com`).
+8.  **Domains:** Adicione o domínio principal da sua aplicação (ex: `app.fernandokerber.com`).
 9.  **Environment Variables:**
-    *   `VITE_API_BASE_URL`: `https://api.argos.seusite.com` (a URL do seu backend implantado).
+    *   `VITE_API_BASE_URL`: `https://api.fernandokerber.com/api` (a URL do backend implantado).
 10. **Deployment:** Clique em **Create Application**.
 
-Dokploy irá construir e implantar seu frontend. Após a conclusão, você poderá acessar `https://argos.seusite.com` e usar a aplicação completa.
+Dokploy irá construir e implantar seu frontend. Após a conclusão, acesse `https://app.fernandokerber.com` para utilizar a aplicação completa.
 
 ---
 
 ## Conclusão
 
-Você implantou com sucesso uma aplicação full-stack complexa de forma simples e gerenciável usando Dokploy. Dokploy cuidará automaticamente de renovações de SSL e permitirá que você atualize suas aplicações simplesmente fazendo push de novas alterações para o seu repositório Git e clicando em "Redeploy".
+Você implantou com sucesso a aplicação completa usando Dokploy. Toda vez que fizer push na branch `main`, basta acionar **Redeploy** no Dokploy para que o backend e o frontend sejam atualizados com migrações e seeds aplicados automaticamente.
