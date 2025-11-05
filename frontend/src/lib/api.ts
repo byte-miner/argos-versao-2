@@ -1,9 +1,24 @@
 
 import axios from 'axios';
 
+const resolveBaseURL = (): string => {
+    const envUrl = (import.meta as any).env.VITE_API_BASE_URL as string | undefined;
+    if (envUrl && envUrl.trim() !== '') {
+        return envUrl;
+    }
+
+    if (typeof window !== 'undefined') {
+        const hostname = window.location.hostname;
+        if (hostname === 'localhost' || hostname === '127.0.0.1') {
+            return 'http://localhost:8000/api';
+        }
+    }
+
+    return 'https://api.fernandokerber.com/api';
+};
+
 const api = axios.create({
-    // Fix: Cast import.meta to `any` to access Vite environment variables without causing a TypeScript error.
-    baseURL: (import.meta as any).env.VITE_API_BASE_URL || 'http://localhost:8000/api',
+    baseURL: resolveBaseURL(),
     withCredentials: true, // Importante para o Sanctum
     headers: {
         'Accept': 'application/json',
