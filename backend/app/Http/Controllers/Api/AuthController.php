@@ -66,17 +66,19 @@ class AuthController extends Controller
     {
         $user->loadMissing('tenant');
 
+        $tenant = $user->tenant;
+
         return [
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role,
             'mentionAlias' => $user->mention_alias,
-            'tenant' => [
-                'id' => $user->tenant->id,
-                'name' => $user->tenant->name,
-                'slug' => $user->tenant->slug,
-            ],
+            'tenant' => $tenant ? [
+                'id' => $tenant->id,
+                'name' => $tenant->name,
+                'slug' => $tenant->slug,
+            ] : null,
         ];
     }
 }
