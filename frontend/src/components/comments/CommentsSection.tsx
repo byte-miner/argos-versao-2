@@ -318,26 +318,35 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
         );
     };
 
-    const renderActivity = (activity: ActivityEntry) => (
-        <div key={activity.id} className="rounded-lg border border-dashed border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-4">
-            <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">
-                {activity.user ? activity.user.name : 'Sistema'}
-            </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                {activity.createdAt ? `${formatRelativeTime(activity.createdAt)} • ${formatDateTime(activity.createdAt)}` : '—'}
-            </p>
-            <ul className="space-y-1 text-sm text-gray-600 dark:text-gray-300">
-                {activity.changes.map(change => (
-                    <li key={`${activity.id}-${change.field}`}>
-                        <span className="font-medium">{change.label}:</span>{' '}
-                        <span className="line-through text-gray-400 dark:text-gray-500">{change.from ?? '—'}</span>
-                        <span className="mx-1 text-gray-400 dark:text-gray-500">→</span>
-                        <span>{change.to ?? '—'}</span>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
+    const renderActivity = (activity: ActivityEntry) => {
+        const author = activity.user ? activity.user.name : 'Sistema';
+
+        return (
+            <div key={activity.id} className="rounded-lg border border-dashed border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-4">
+                <div className="flex items-start justify-between gap-3">
+                    <div>
+                        <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">{author}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                            {activity.createdAt ? `${formatRelativeTime(activity.createdAt)} • ${formatDateTime(activity.createdAt)}` : '—'}
+                        </p>
+                    </div>
+                </div>
+                <div className="mt-3 space-y-1 text-sm text-gray-600 dark:text-gray-300">
+                    {activity.changes.map(change => {
+                        const from = change.from ?? '—';
+                        const to = change.to ?? '—';
+                        const message = `${author} alterou ${change.label} de ${from} para ${to}`;
+
+                        return (
+                            <p key={`${activity.id}-${change.field}`} className="leading-relaxed">
+                                {message}
+                            </p>
+                        );
+                    })}
+                </div>
+            </div>
+        );
+    };
 
     return (
         <div className="space-y-6">
