@@ -97,6 +97,7 @@ class TaskController extends Controller
 
         $this->notifyTaskAssignment($request->user(), $task);
         $this->notifyTaskMentions($request->user(), $payload['notes'] ?? null, $task, $tenantUsers);
+        $this->notifyTaskPublicVisibility($request->user(), $task, true);
 
         return response()->json($this->transform($task), 201);
     }
@@ -143,6 +144,10 @@ class TaskController extends Controller
         }
 
         $this->notifyTaskMentions($request->user(), $payload['notes'] ?? null, $task, $tenantUsers);
+        if (Schema::hasColumn('tasks', 'is_public')) {
+            $previousPublic = (bool) ($original['is_public'] ?? false);
+            $this->notifyTaskPublicVisibility($request->user(), $task, false, $previousPublic);
+        }
 
         $this->activityLogger->logFieldChanges(
             $request->user(),
@@ -333,7 +338,14 @@ class TaskController extends Controller
 
         $message = sprintf('%s atribuiu uma tarefa a você: %s', $actor->name, $task->title);
 
-        $this->notifications->notifyUser($actor, $assignee, 'tarefa', $message, $task->related_case);
+        $this->notifications->notifyUser(
+            $actor,
+            $assignee,
+            'tarefa',
+            $message,
+            $task->related_case,
+            sprintf('/app/tarefas/%s', $task->id)
+        );
     }
 
     private function notifyTaskMentions(User $actor, ?string $content, Task $task, Collection $tenantUsers): void
@@ -344,7 +356,37 @@ class TaskController extends Controller
             $tenantUsers,
             fn (User $mentioned) => sprintf('%s mencionou você na tarefa %s', $actor->name, $task->title),
             'tarefa',
-            $task->related_case
+            $task->related_case,
+            sprintf('/app/tarefas/%s', $task->id)
         );
+    }
+
+    private function notifyTaskPublicVisibility(User $actor, Task $task, bool $isNew, bool $wasPublicBefore = false): void
+    {
+        if (! Schema::hasColumn('tasks', 'is_public') || ! $task->is_public) {
+            return;
+        }
+
+        if (! $isNew && $wasPublicBefore) {
+            return;
+        }
+
+        $users = $this->tenantUsers($actor->tenant_id)
+            ->filter(fn (User $user) => $user->id !== $actor->id && $user->id !== ($task->assignee_id ?? 0));
+
+        $message = $isNew
+            ? sprintf('%s criou uma tarefa pública: %s', $actor->name, $task->title)
+            : sprintf('%s tornou a tarefa %s pública.', $actor->name, $task->title);
+
+        foreach ($users as $user) {
+            $this->notifications->notifyUser(
+                $actor,
+                $user,
+                'tarefa',
+                $message,
+                $task->related_case,
+                sprintf('/app/tarefas/%s', $task->id)
+            );
+        }
     }
 }

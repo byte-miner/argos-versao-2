@@ -136,16 +136,16 @@ const NotificationsPanel = ({
     error,
     onClose,
     onMarkAllRead,
-    onMarkOneRead,
     onViewAll,
+    onNotificationClick,
 }: {
     notifications: Notification[];
     loading: boolean;
     error: string | null;
     onClose: () => void;
     onMarkAllRead: () => void;
-    onMarkOneRead: (id: string) => void;
     onViewAll: () => void;
+    onNotificationClick: (notification: Notification) => void;
 }) => {
     const panelRef = useRef<HTMLDivElement>(null);
 
@@ -158,10 +158,6 @@ const NotificationsPanel = ({
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [onClose]);
-
-    const handleNotificationClick = (id: string) => {
-        onMarkOneRead(id);
-    };
 
     return (
         <div ref={panelRef} className="absolute top-14 right-0 w-80 md:w-96 bg-white dark:bg-gray-800 rounded-lg shadow-2xl border dark:border-gray-700 z-50 animate-fade-in-down">
@@ -188,9 +184,9 @@ const NotificationsPanel = ({
                     <li className="text-center text-sm text-red-500 p-6">{error}</li>
                 ) : notifications.length > 0 ? (
                     notifications.map(n => (
-                        <li key={n.id}>
+                        <li key={n.id} className="w-full">
                             <button
-                                onClick={() => handleNotificationClick(n.id)}
+                                onClick={() => onNotificationClick(n)}
                                 className="w-full flex items-start p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700"
                             >
                                 {!n.read && <div className="w-2 h-2 bg-brand-blue rounded-full mt-2.5 mr-3 flex-shrink-0"></div>}
@@ -209,6 +205,11 @@ const NotificationsPanel = ({
                                             minute: '2-digit',
                                         })}
                                     </p>
+                                    {n.actionUrl && (
+                                        <span className="mt-1 inline-flex items-center text-xs font-medium text-brand-blue">
+                                            Clique para ver detalhes
+                                        </span>
+                                    )}
                                 </div>
                             </button>
                         </li>
@@ -370,6 +371,14 @@ const Topbar: React.FC = () => {
         }
     };
 
+    const handleNotificationClick = async (notification: Notification) => {
+        await handleMarkOneRead(notification.id);
+        if (notification.actionUrl) {
+            setIsNotificationsOpen(false);
+            navigate(notification.actionUrl);
+        }
+    };
+
     const handleViewAll = () => {
         navigate('/app/notificacoes');
         setIsNotificationsOpen(false);
@@ -418,8 +427,8 @@ const Topbar: React.FC = () => {
                                     error={notificationsError}
                                     onClose={() => setIsNotificationsOpen(false)}
                                     onMarkAllRead={handleMarkAllRead}
-                                    onMarkOneRead={handleMarkOneRead}
                                     onViewAll={handleViewAll}
+                                    onNotificationClick={handleNotificationClick}
                                 />
                             )}
                         </div>

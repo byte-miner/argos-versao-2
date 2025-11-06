@@ -128,7 +128,19 @@ const NotificationIcon = ({ type }: { type: Notification['type'] }) => {
     return <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-full">{iconMap[type]}</div>;
 };
 
-const NotificationsPanel = ({ notifications, onClose, onMarkAllRead, onMarkOneRead, onViewAll }: { notifications: Notification[], onClose: () => void, onMarkAllRead: () => void, onMarkOneRead: (id: string) => void, onViewAll: () => void }) => {
+const NotificationsPanel = ({
+    notifications,
+    onClose,
+    onMarkAllRead,
+    onViewAll,
+    onNotificationClick,
+}: {
+    notifications: Notification[];
+    onClose: () => void;
+    onMarkAllRead: () => void;
+    onViewAll: () => void;
+    onNotificationClick: (notification: Notification) => void;
+}) => {
     const panelRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -141,10 +153,6 @@ const NotificationsPanel = ({ notifications, onClose, onMarkAllRead, onMarkOneRe
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [onClose]);
 
-    const handleNotificationClick = (id: string) => {
-        onMarkOneRead(id);
-    };
-
     return (
          <div ref={panelRef} className="absolute top-0 left-full ml-2 w-80 md:w-96 bg-white dark:bg-gray-800 rounded-lg shadow-2xl border dark:border-gray-700 z-50 animate-fade-in-down">
             <div className="p-3 border-b dark:border-gray-700 flex justify-between items-center">
@@ -154,12 +162,19 @@ const NotificationsPanel = ({ notifications, onClose, onMarkAllRead, onMarkOneRe
             <ul className="divide-y dark:divide-gray-700 max-h-96 overflow-y-auto">
                 {notifications.length > 0 ? notifications.map(n => (
                     <li key={n.id}>
-                        <button onClick={() => handleNotificationClick(n.id)} className="w-full flex items-start p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700">
+                        <button onClick={() => onNotificationClick(n)} className="w-full flex items-start p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700">
                             {!n.read && <div className="w-2 h-2 bg-brand-blue rounded-full mt-2.5 mr-3 flex-shrink-0"></div>}
                             <div className={cn("flex-shrink-0", n.read && "ml-5")}><NotificationIcon type={n.type} /></div>
                             <div className="ml-3 flex-1">
-                                <p className="text-sm text-gray-700 dark:text-gray-300">{n.message} <span className="font-semibold">{n.relatedCase}</span></p>
+                                <p className="text-sm text-gray-700 dark:text-gray-300">
+                                    {n.message} {n.relatedCase && <span className="font-semibold">{n.relatedCase}</span>}
+                                </p>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{new Date(n.timestamp).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+                                {n.actionUrl && (
+                                    <span className="mt-1 inline-flex items-center text-xs font-medium text-brand-blue">
+                                        Clique para ver detalhes
+                                    </span>
+                                )}
                             </div>
                         </button>
                     </li>
@@ -314,12 +329,36 @@ const Sidebar: React.FC = () => {
         setIsCommandPaletteOpen(false);
     };
 
-    const handleMarkAllRead = () => {
-        setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    const handleMarkAllRead = async () => {
+        try {
+            await api.post('/notifications/mark-all-read');
+            setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+        } catch (err) {
+            console.error('Failed to mark notifications as read', err);
+        }
     };
 
-    const handleMarkOneRead = (id: string) => {
-      setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+    const handleMarkOneRead = async (id: string) => {
+        const target = notifications.find(n => n.id === id);
+        if (!target || target.read) {
+            setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+            return;
+        }
+
+        try {
+            await api.patch(`/notifications/${id}`, { read: true });
+            setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+        } catch (err) {
+            console.error('Failed to update notification', err);
+        }
+    };
+
+    const handleOpenNotification = async (notification: Notification) => {
+        await handleMarkOneRead(notification.id);
+        if (notification.actionUrl) {
+            setIsNotificationsOpen(false);
+            navigate(notification.actionUrl);
+        }
     };
 
     const handleViewAll = () => {
@@ -360,12 +399,12 @@ const Sidebar: React.FC = () => {
                     )}
                 </button>
                 {isNotificationsOpen && (
-                    <NotificationsPanel 
+                    <NotificationsPanel
                         notifications={notifications.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())}
                         onClose={() => setIsNotificationsOpen(false)}
                         onMarkAllRead={handleMarkAllRead}
-                        onMarkOneRead={handleMarkOneRead}
                         onViewAll={handleViewAll}
+                        onNotificationClick={handleOpenNotification}
                     />
                 )}
             </div>

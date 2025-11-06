@@ -7,6 +7,7 @@ import { cn } from '../lib/utils';
 import ContentWrapper from '../components/layout/ContentWrapper';
 import { Skeleton } from '../components/ui/Skeleton';
 import api from '../lib/api';
+import { useNavigate } from 'react-router-dom';
 
 const NotificationSkeleton: React.FC = () => (
     <li className="flex items-center justify-between p-4">
@@ -38,6 +39,7 @@ const Notifications: React.FC = () => {
     const [filter, setFilter] = useState<'all' | 'unread'>('all');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const navigate = useNavigate();
 
     useEffect(() => {
         let active = true;
@@ -100,6 +102,23 @@ const Notifications: React.FC = () => {
         }
     };
 
+    const handleOpenNotification = async (notification: NotificationType) => {
+        if (!notification.actionUrl) {
+            return;
+        }
+
+        try {
+            if (!notification.read) {
+                await api.patch(`/notifications/${notification.id}`, { read: true });
+                setNotifications(prev => prev.map(n => (n.id === notification.id ? { ...n, read: true } : n)));
+            }
+            navigate(notification.actionUrl);
+        } catch (err) {
+            console.error('Failed to open notification', err);
+            setError('Não foi possível abrir a notificação.');
+        }
+    };
+
     const renderContent = () => {
         if (loading) {
             return (
@@ -148,15 +167,28 @@ const Notifications: React.FC = () => {
                                 </p>
                             </div>
                         </div>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleToggleRead(n.id, n.read)}
-                            className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300"
-                        >
-                            {n.read ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
-                            <span>{n.read ? 'Marcar como não lida' : 'Marcar como lida'}</span>
-                        </Button>
+                        <div className="flex items-center gap-2">
+                            {n.actionUrl && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleOpenNotification(n)}
+                                    className="flex items-center space-x-2 text-sm text-brand-blue"
+                                >
+                                    <Icons.ArrowLeft className="w-4 h-4 rotate-180" />
+                                    <span>Ver detalhes</span>
+                                </Button>
+                            )}
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleToggleRead(n.id, n.read)}
+                                className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300"
+                            >
+                                {n.read ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
+                                <span>{n.read ? 'Marcar como não lida' : 'Marcar como lida'}</span>
+                            </Button>
+                        </div>
                     </li>
                 ))}
             </ul>

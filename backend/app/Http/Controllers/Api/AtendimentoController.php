@@ -246,7 +246,14 @@ class AtendimentoController extends Controller
 
         $message = sprintf('%s atribuiu um atendimento a você: %s', $actor->name, $record->title);
 
-        $this->notifications->notifyUser($actor, $responsible, 'atendimento', $message, $record->title);
+        $this->notifications->notifyUser(
+            $actor,
+            $responsible,
+            'atendimento',
+            $message,
+            $record->title,
+            sprintf('/app/atendimentos/%s', $record->id)
+        );
     }
 
     private function notifyMentions(User $actor, ?string $content, Atendimento $record, Collection $tenantUsers): void
@@ -257,7 +264,8 @@ class AtendimentoController extends Controller
             $tenantUsers,
             fn (User $mentioned) => sprintf('%s mencionou você no atendimento %s.', $actor->name, $record->title),
             'atendimento',
-            $record->title
+            $record->title,
+            sprintf('/app/atendimentos/%s', $record->id)
         );
     }
 }

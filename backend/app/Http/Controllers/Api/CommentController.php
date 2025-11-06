@@ -10,9 +10,12 @@ use App\Models\Task;
 use App\Models\LegalCase;
 use App\Models\Contact;
 use App\Models\Atendimento;
+use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
@@ -25,6 +28,10 @@ class CommentController extends Controller
         'contacts' => Contact::class,
         'attendimentos' => Atendimento::class,
     ];
+
+    public function __construct(private NotificationService $notifications)
+    {
+    }
 
     public function index(Request $request, string $resource, string $id): JsonResponse
     {
@@ -64,10 +71,12 @@ class CommentController extends Controller
         ]);
 
         $parentId = $data['parent_id'] ?? null;
+        $parent = null;
         if ($parentId) {
             $parent = Comment::where('id', $parentId)
                 ->where('tenant_id', $request->user()->tenant_id)
                 ->firstOrFail();
+            $parent->load('user');
 
             if ($parent->commentable_type !== $model->getMorphClass() || $parent->commentable_id !== $model->getKey()) {
                 throw ValidationException::withMessages([
@@ -86,7 +95,32 @@ class CommentController extends Controller
             'body' => trim($data['body']),
         ]);
 
-        $comment->load(['user', 'reactions', 'replies']);
+        $comment->load(['user', 'reactions', 'replies', 'commentable']);
+
+        $context = $this->resolveNotificationContext($resource, $model);
+        $tenantUsers = $this->tenantUsers($request->user()->tenant_id);
+
+        if ($parent && $parent->user && $parent->user->id !== $request->user()->id) {
+            $replyMessage = sprintf('%s respondeu ao seu comentário em %s.', $request->user()->name, $context['label']);
+            $this->notifications->notifyUser(
+                $request->user(),
+                $parent->user,
+                $context['type'],
+                $replyMessage,
+                $context['label'],
+                $context['actionUrl']
+            );
+        }
+
+        $this->notifications->notifyMentions(
+            $request->user(),
+            $comment->body,
+            $tenantUsers,
+            fn (User $mentioned) => sprintf('%s mencionou você em um comentário sobre %s.', $request->user()->name, $context['label']),
+            $context['type'],
+            $context['label'],
+            $context['actionUrl']
+        );
 
         return response()->json($this->transformComment($comment, $request->user()->id), 201);
     }
@@ -124,6 +158,8 @@ class CommentController extends Controller
             ->where('emoji', $emoji)
             ->first();
 
+        $createdReaction = false;
+
         if ($reaction) {
             $reaction->delete();
         } else {
@@ -132,9 +168,25 @@ class CommentController extends Controller
                 'user_id' => $request->user()->id,
                 'emoji' => $emoji,
             ]);
+            $createdReaction = true;
         }
 
-        $comment->load(['user', 'reactions', 'replies.user', 'replies.reactions']);
+        $comment->load(['user', 'reactions', 'replies.user', 'replies.reactions', 'commentable']);
+
+        if ($createdReaction && $comment->user && $comment->user->id !== $request->user()->id) {
+            $context = $this->resolveNotificationContextFromComment($comment);
+            if ($context) {
+                $message = sprintf('%s reagiu ao seu comentário em %s com %s.', $request->user()->name, $context['label'], $emoji);
+                $this->notifications->notifyUser(
+                    $request->user(),
+                    $comment->user,
+                    $context['type'],
+                    $message,
+                    $context['label'],
+                    $context['actionUrl']
+                );
+            }
+        }
 
         return response()->json($this->transformComment($comment, $request->user()->id));
     }
@@ -218,5 +270,58 @@ class CommentController extends Controller
                 'mentionAlias' => $log->user->mention_alias,
             ] : null,
         ];
+    }
+
+    private function tenantUsers(string $tenantId): Collection
+    {
+        return User::where('tenant_id', $tenantId)->get();
+    }
+
+    private function resolveNotificationContext(string $resource, Model $model): array
+    {
+        return match ($resource) {
+            'tasks' => [
+                'type' => 'tarefa',
+                'label' => $model->title ?? 'Tarefa',
+                'actionUrl' => sprintf('/app/tarefas/%s', $model->id),
+            ],
+            'cases' => [
+                'type' => 'processo',
+                'label' => $model->title ?? 'Processo',
+                'actionUrl' => sprintf('/app/processos/%s', $model->id),
+            ],
+            'contacts' => [
+                'type' => 'contato',
+                'label' => $model->name ?? 'Contato',
+                'actionUrl' => sprintf('/app/contatos/%s', $model->id),
+            ],
+            'attendimentos' => [
+                'type' => 'atendimento',
+                'label' => $model->title ?? 'Atendimento',
+                'actionUrl' => sprintf('/app/atendimentos/%s', $model->id),
+            ],
+            default => [
+                'type' => 'documento',
+                'label' => 'registro',
+                'actionUrl' => '/',
+            ],
+        };
+    }
+
+    private function resolveNotificationContextFromComment(Comment $comment): ?array
+    {
+        $commentable = $comment->commentable;
+
+        if (! $commentable) {
+            return null;
+        }
+
+        foreach (self::COMMENTABLE_MAP as $resource => $class) {
+            if ($commentable instanceof $class) {
+                return $this->resolveNotificationContext($resource, $commentable);
+            }
+        }
+
+        return null;
     }
 }

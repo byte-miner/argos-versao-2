@@ -12,7 +12,14 @@ class NotificationService
     /**
      * Cria uma notificação direcionada para o usuário informado.
      */
-    public function notifyUser(?User $actor, User $target, string $type, string $message, ?string $relatedCase = null): AppNotification
+    public function notifyUser(
+        ?User $actor,
+        User $target,
+        string $type,
+        string $message,
+        ?string $relatedCase = null,
+        ?string $actionUrl = null
+    ): AppNotification
     {
         return AppNotification::create([
             'id' => (string) Str::uuid(),
@@ -23,6 +30,7 @@ class NotificationService
             'timestamp' => now(),
             'read' => false,
             'related_case' => $relatedCase,
+            'action_url' => $actionUrl,
         ]);
     }
 
@@ -61,14 +69,15 @@ class NotificationService
         Collection $tenantUsers,
         callable $messageFactory,
         string $type,
-        ?string $relatedCase = null
+        ?string $relatedCase = null,
+        ?string $actionUrl = null
     ): void {
         $mentioned = $this->extractMentionedUsers($content, $tenantUsers)
             ->filter(fn (User $user) => $actor === null || $user->id !== $actor->id);
 
-        $mentioned->each(function (User $user) use ($messageFactory, $type, $relatedCase, $actor): void {
+        $mentioned->each(function (User $user) use ($messageFactory, $type, $relatedCase, $actor, $actionUrl): void {
             $message = $messageFactory($user);
-            $this->notifyUser($actor, $user, $type, $message, $relatedCase);
+            $this->notifyUser($actor, $user, $type, $message, $relatedCase, $actionUrl);
         });
     }
 }

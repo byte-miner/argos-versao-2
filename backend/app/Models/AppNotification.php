@@ -23,6 +23,7 @@ class AppNotification extends Model
         'timestamp',
         'read',
         'related_case',
+        'action_url',
     ];
 
     protected $casts = [

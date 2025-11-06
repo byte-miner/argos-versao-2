@@ -61,7 +61,14 @@ class ContactController extends Controller
             $responsible = $contact->responsibleUser;
             if ($responsible) {
                 $message = sprintf('%s atribuiu o contato %s a você.', $request->user()->name, $contact->name);
-                $this->notifications->notifyUser($request->user(), $responsible, 'contato', $message, $contact->name);
+                $this->notifications->notifyUser(
+                    $request->user(),
+                    $responsible,
+                    'contato',
+                    $message,
+                    $contact->name,
+                    sprintf('/app/contatos/%s', $contact->id)
+                );
             }
         }
 
@@ -107,7 +114,14 @@ class ContactController extends Controller
             $responsible = $contact->responsibleUser;
             if ($responsible && $responsible->id !== $request->user()->id) {
                 $message = sprintf('%s atribuiu o contato %s a você.', $request->user()->name, $contact->name);
-                $this->notifications->notifyUser($request->user(), $responsible, 'contato', $message, $contact->name);
+                $this->notifications->notifyUser(
+                    $request->user(),
+                    $responsible,
+                    'contato',
+                    $message,
+                    $contact->name,
+                    sprintf('/app/contatos/%s', $contact->id)
+                );
             }
         }
 

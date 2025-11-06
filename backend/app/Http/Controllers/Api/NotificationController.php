@@ -29,6 +29,7 @@ class NotificationController extends Controller
             'message' => ['required', 'string'],
             'related_case' => ['nullable', 'string', 'max:255'],
             'timestamp' => ['nullable', 'date'],
+            'action_url' => ['nullable', 'string', 'max:2048'],
         ]);
 
         $notification = AppNotification::create([
@@ -40,6 +41,7 @@ class NotificationController extends Controller
             'timestamp' => isset($data['timestamp']) ? Carbon::parse($data['timestamp']) : now(),
             'read' => false,
             'related_case' => $data['related_case'] ?? null,
+            'action_url' => $data['action_url'] ?? null,
         ]);
 
         return response()->json($this->transform($notification->refresh()), 201);
@@ -52,6 +54,7 @@ class NotificationController extends Controller
         $data = $request->validate([
             'read' => ['sometimes', 'boolean'],
             'message' => ['sometimes', 'string'],
+            'action_url' => ['sometimes', 'nullable', 'string', 'max:2048'],
         ]);
 
         $notification->fill($data);
@@ -98,6 +101,7 @@ class NotificationController extends Controller
             'timestamp' => optional($notification->timestamp)->toIso8601String(),
             'read' => (bool) $notification->read,
             'relatedCase' => $notification->related_case,
+            'actionUrl' => $notification->action_url,
         ];
     }
 }

@@ -112,11 +112,11 @@ const mockDocumentTemplates: DocumentTemplate[] = [
 ];
 
 const mockNotifications: Notification[] = [
-    { id: 'n1', type: 'processo', message: 'Nova movimentação no processo', relatedCase: 'Mandado de Segurança Cível', timestamp: '2025-11-04T10:00:00Z', read: false },
-    { id: 'n2', type: 'tarefa', message: "Sua tarefa 'Elaborar petição inicial' vence amanhã.", relatedCase: 'Revisão de Contrato Bancário', timestamp: '2025-11-04T09:00:00Z', read: false },
-    { id: 'n3', type: 'documento', message: "Cliente 'Maria Oliveira' enviou um novo documento.", relatedCase: 'Ação Trabalhista', timestamp: '2025-11-03T15:30:00Z', read: true },
-    { id: 'n4', type: 'agenda', message: "Audiência 'Caso Maria Oliveira' começa em 1 hora.", relatedCase: 'Mandado de Segurança Cível', timestamp: '2025-11-03T13:30:00Z', read: true },
-    { id: 'n5', type: 'tarefa', message: "Prazo final para 'Protocolar recurso' é hoje.", relatedCase: 'Processo Fictício 3', timestamp: '2025-11-02T18:00:00Z', read: true },
+    { id: 'n1', type: 'processo', message: 'Nova movimentação no processo', relatedCase: 'Mandado de Segurança Cível', timestamp: '2025-11-04T10:00:00Z', read: false, actionUrl: '/app/processos/1' },
+    { id: 'n2', type: 'tarefa', message: "Sua tarefa 'Elaborar petição inicial' vence amanhã.", relatedCase: 'Revisão de Contrato Bancário', timestamp: '2025-11-04T09:00:00Z', read: false, actionUrl: '/app/tarefas/2' },
+    { id: 'n3', type: 'documento', message: "Cliente 'Maria Oliveira' enviou um novo documento.", relatedCase: 'Ação Trabalhista', timestamp: '2025-11-03T15:30:00Z', read: true, actionUrl: '/app/processos/2' },
+    { id: 'n4', type: 'agenda', message: "Audiência 'Caso Maria Oliveira' começa em 1 hora.", relatedCase: 'Mandado de Segurança Cível', timestamp: '2025-11-03T13:30:00Z', read: true, actionUrl: '/app/processos/1' },
+    { id: 'n5', type: 'tarefa', message: "Prazo final para 'Protocolar recurso' é hoje.", relatedCase: 'Processo Fictício 3', timestamp: '2025-11-02T18:00:00Z', read: true, actionUrl: '/app/tarefas/3' },
 ];
 
 

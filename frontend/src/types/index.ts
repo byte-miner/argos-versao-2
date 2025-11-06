@@ -168,6 +168,7 @@ export interface Notification {
   timestamp: string; // ISO String
   read: boolean;
   relatedCase?: string;
+  actionUrl?: string | null;
 }
 
 export interface CommentReaction {

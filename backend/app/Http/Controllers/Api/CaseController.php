@@ -385,7 +385,14 @@ class CaseController extends Controller
 
         $message = sprintf('%s atribuiu o processo %s a você.', $actor->name, $case->title);
 
-        $this->notifications->notifyUser($actor, $responsible, 'processo', $message, $case->title);
+        $this->notifications->notifyUser(
+            $actor,
+            $responsible,
+            'processo',
+            $message,
+            $case->title,
+            sprintf('/app/processos/%s', $case->id)
+        );
     }
 
     private function notifyCaseMentions(User $actor, LegalCase $case, array $payload, Collection $tenantUsers): void
@@ -402,7 +409,8 @@ class CaseController extends Controller
             $tenantUsers,
             fn (User $mentioned) => sprintf('%s mencionou você no processo %s.', $actor->name, $case->title),
             'processo',
-            $case->title
+            $case->title,
+            sprintf('/app/processos/%s', $case->id)
         );
     }
 }
