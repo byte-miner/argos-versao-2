@@ -7,6 +7,7 @@ use App\Models\AppNotification;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class NotificationController extends Controller
@@ -32,7 +33,7 @@ class NotificationController extends Controller
             'action_url' => ['nullable', 'string', 'max:2048'],
         ]);
 
-        $notification = AppNotification::create([
+        $attributes = [
             'id' => (string) Str::uuid(),
             'tenant_id' => $request->user()->tenant_id,
             'user_id' => $request->user()->id,
@@ -41,8 +42,13 @@ class NotificationController extends Controller
             'timestamp' => isset($data['timestamp']) ? Carbon::parse($data['timestamp']) : now(),
             'read' => false,
             'related_case' => $data['related_case'] ?? null,
-            'action_url' => $data['action_url'] ?? null,
-        ]);
+        ];
+
+        if (Schema::hasColumn('app_notifications', 'action_url')) {
+            $attributes['action_url'] = $data['action_url'] ?? null;
+        }
+
+        $notification = AppNotification::create($attributes);
 
         return response()->json($this->transform($notification->refresh()), 201);
     }
@@ -56,6 +62,10 @@ class NotificationController extends Controller
             'message' => ['sometimes', 'string'],
             'action_url' => ['sometimes', 'nullable', 'string', 'max:2048'],
         ]);
+
+        if (! Schema::hasColumn('app_notifications', 'action_url')) {
+            unset($data['action_url']);
+        }
 
         $notification->fill($data);
         if (array_key_exists('read', $data)) {

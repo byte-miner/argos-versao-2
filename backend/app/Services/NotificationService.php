@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AppNotification;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class NotificationService
@@ -21,7 +22,7 @@ class NotificationService
         ?string $actionUrl = null
     ): AppNotification
     {
-        return AppNotification::create([
+        $attributes = [
             'id' => (string) Str::uuid(),
             'tenant_id' => $target->tenant_id,
             'user_id' => $target->id,
@@ -30,8 +31,13 @@ class NotificationService
             'timestamp' => now(),
             'read' => false,
             'related_case' => $relatedCase,
-            'action_url' => $actionUrl,
-        ]);
+        ];
+
+        if (Schema::hasColumn('app_notifications', 'action_url')) {
+            $attributes['action_url'] = $actionUrl;
+        }
+
+        return AppNotification::create($attributes);
     }
 
     /**
