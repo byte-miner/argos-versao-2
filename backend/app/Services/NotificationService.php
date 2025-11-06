@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\AppNotification;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class NotificationService
@@ -31,13 +31,20 @@ class NotificationService
             'timestamp' => now(),
             'read' => false,
             'related_case' => $relatedCase,
+            'action_url' => $actionUrl,
         ];
 
-        if (Schema::hasColumn('app_notifications', 'action_url')) {
-            $attributes['action_url'] = $actionUrl;
-        }
+        try {
+            return AppNotification::create($attributes);
+        } catch (QueryException $exception) {
+            if ($this->isMissingColumnException($exception, 'action_url')) {
+                unset($attributes['action_url']);
 
-        return AppNotification::create($attributes);
+                return AppNotification::create($attributes);
+            }
+
+            throw $exception;
+        }
     }
 
     /**
@@ -85,5 +92,13 @@ class NotificationService
             $message = $messageFactory($user);
             $this->notifyUser($actor, $user, $type, $message, $relatedCase, $actionUrl);
         });
+    }
+
+    private function isMissingColumnException(QueryException $exception, string $column): bool
+    {
+        $message = Str::lower($exception->getMessage());
+
+        return str_contains($message, 'unknown column')
+            && str_contains($message, $column);
     }
 }
