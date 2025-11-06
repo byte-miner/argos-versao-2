@@ -33,6 +33,12 @@ export interface Case {
   contactId?: string | null;
   description?: string | null;
   internalNotes?: string | null;
+  contact?: {
+    id: string;
+    name: string;
+    email?: string | null;
+    phone?: string | null;
+  } | null;
 }
 
 export interface Contact {
