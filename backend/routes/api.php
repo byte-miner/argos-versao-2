@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\ContactNoteController;
 use App\Http\Controllers\Api\DocumentTemplateController;
 use App\Http\Controllers\Api\FinancialTransactionController;
+use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\UserController;
@@ -31,6 +32,11 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('agenda-events', AgendaEventController::class);
     Route::apiResource('attendimentos', AtendimentoController::class);
     Route::apiResource('document-templates', DocumentTemplateController::class);
+    Route::pattern('commentable', 'tasks|cases|contacts');
+    Route::get('/{commentable}/{id}/comments', [CommentController::class, 'index']);
+    Route::post('/{commentable}/{id}/comments', [CommentController::class, 'store']);
+    Route::put('/comments/{comment}', [CommentController::class, 'update']);
+    Route::post('/comments/{comment}/react', [CommentController::class, 'react']);
 
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::post('/notifications', [NotificationController::class, 'store']);

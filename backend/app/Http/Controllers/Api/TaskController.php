@@ -9,6 +9,7 @@ use App\Models\LegalCase;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\NotificationService;
+use App\Services\ActivityLogger;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ use Illuminate\Support\Str;
 
 class TaskController extends Controller
 {
-    public function __construct(private NotificationService $notifications)
+    public function __construct(private NotificationService $notifications, private ActivityLogger $activityLogger)
     {
     }
 
@@ -95,6 +96,7 @@ class TaskController extends Controller
     public function update(Request $request, string $id): JsonResponse
     {
         $task = $this->findForUser($request->user(), $id);
+        $original = $task->getOriginal();
 
         $payload = $this->validatePayload($request);
         $previousAssigneeId = $task->assignee_id;
@@ -120,6 +122,22 @@ class TaskController extends Controller
         }
 
         $this->notifyTaskMentions($request->user(), $payload['notes'] ?? null, $task, $tenantUsers);
+
+        $this->activityLogger->logFieldChanges(
+            $request->user(),
+            $task,
+            $original,
+            [
+                'title' => ['label' => 'título'],
+                'due_date' => [
+                    'label' => 'data de vencimento',
+                    'format' => fn ($value) => $value ? Carbon::parse($value)->format('d/m/Y') : 'sem data',
+                ],
+                'status' => ['label' => 'status'],
+                'assignee' => ['label' => 'responsável'],
+                'notes' => ['label' => 'descrição'],
+            ]
+        );
 
         return response()->json($this->transform($task));
     }

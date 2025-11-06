@@ -160,3 +160,43 @@ export interface Notification {
   read: boolean;
   relatedCase?: string;
 }
+
+export interface CommentReaction {
+  emoji: string;
+  count: number;
+  reactedByCurrentUser: boolean;
+}
+
+export interface CommentItem {
+  id: string;
+  body: string;
+  createdAt: string | null;
+  editedAt?: string | null;
+  user: {
+    id: number;
+    name: string;
+    email: string;
+    mentionAlias?: string | null;
+  };
+  parentId?: string | null;
+  reactions: CommentReaction[];
+  replies: CommentItem[];
+}
+
+export interface ActivityEntry {
+  id: string;
+  action: string;
+  createdAt: string | null;
+  user: {
+    id: number;
+    name: string;
+    email: string;
+    mentionAlias?: string | null;
+  } | null;
+  changes: Array<{
+    field: string;
+    label: string;
+    from: string | null;
+    to: string | null;
+  }>;
+}

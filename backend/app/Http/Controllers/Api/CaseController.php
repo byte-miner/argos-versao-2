@@ -7,6 +7,7 @@ use App\Models\Contact;
 use App\Models\LegalCase;
 use App\Models\User;
 use App\Services\NotificationService;
+use App\Services\ActivityLogger;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 class CaseController extends Controller
 {
-    public function __construct(private NotificationService $notifications)
+    public function __construct(private NotificationService $notifications, private ActivityLogger $activityLogger)
     {
     }
 
@@ -94,6 +95,7 @@ class CaseController extends Controller
     public function update(Request $request, string $id): JsonResponse
     {
         $case = $this->findForTenant($request->user()->tenant_id, $id);
+        $original = $case->getOriginal();
 
         $payload = $this->validatePayload($request, $case->id);
         $hasResponsibleColumn = Schema::hasColumn('cases', 'responsible_user_id');
@@ -140,6 +142,24 @@ class CaseController extends Controller
         }
 
         $this->notifyCaseMentions($request->user(), $case, $payload, $tenantUsers);
+
+        $this->activityLogger->logFieldChanges(
+            $request->user(),
+            $case,
+            $original,
+            [
+                'title' => ['label' => 'título'],
+                'status' => ['label' => 'status'],
+                'responsible' => ['label' => 'responsável'],
+                'case_number' => ['label' => 'número do processo'],
+                'last_update' => [
+                    'label' => 'última atualização',
+                    'format' => fn ($value) => $value ? Carbon::parse($value)->format('d/m/Y') : 'sem data',
+                ],
+                'description' => ['label' => 'descrição'],
+                'internal_notes' => ['label' => 'anotações internas'],
+            ]
+        );
 
         return response()->json($this->transform($case));
     }

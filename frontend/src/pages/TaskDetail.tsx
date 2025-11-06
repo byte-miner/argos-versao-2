@@ -10,6 +10,7 @@ import api from '../lib/api';
 import { cn } from '../lib/utils';
 import useUsers from '../hooks/useUsers';
 import MentionHelper from '../components/MentionHelper';
+import CommentsSection from '../components/comments/CommentsSection';
 
 type FormState = {
     title: string;
@@ -565,6 +566,17 @@ const TaskDetail: React.FC = () => {
                             </Card>
                         </div>
                     </div>
+                )}
+
+                {!loading && task && id && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Comentários e histórico</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <CommentsSection resource="tasks" resourceId={id} />
+                        </CardContent>
+                    </Card>
                 )}
             </div>
         </ContentWrapper>

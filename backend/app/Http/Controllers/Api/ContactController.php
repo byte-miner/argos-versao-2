@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Contact;
 use App\Models\User;
 use App\Services\NotificationService;
+use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -14,7 +15,7 @@ use Illuminate\Support\Str;
 
 class ContactController extends Controller
 {
-    public function __construct(private NotificationService $notifications)
+    public function __construct(private NotificationService $notifications, private ActivityLogger $activityLogger)
     {
     }
 
@@ -78,6 +79,7 @@ class ContactController extends Controller
     public function update(Request $request, string $id): JsonResponse
     {
         $contact = $this->findForTenant($request->user()->tenant_id, $id);
+        $original = $contact->getOriginal();
         $data = $this->validatePayload($request);
         $previousResponsibleId = $contact->responsible_user_id;
 
@@ -108,6 +110,19 @@ class ContactController extends Controller
                 $this->notifications->notifyUser($request->user(), $responsible, 'contato', $message, $contact->name);
             }
         }
+
+        $this->activityLogger->logFieldChanges(
+            $request->user(),
+            $contact,
+            $original,
+            [
+                'name' => ['label' => 'nome'],
+                'email' => ['label' => 'e-mail'],
+                'phone' => ['label' => 'telefone'],
+                'address' => ['label' => 'endereço'],
+                'responsible' => ['label' => 'responsável'],
+            ]
+        );
 
         return response()->json($this->transform($contact, true));
     }

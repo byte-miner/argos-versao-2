@@ -11,6 +11,7 @@ import { formatDate } from '../lib/utils';
 import NewAttendanceModal from '../components/modals/NewAttendanceModal';
 import NewTaskModal from '../components/modals/NewTaskModal';
 import { cn } from '../lib/utils';
+import CommentsSection from '../components/comments/CommentsSection';
 
 const STATUS_COLORS: Record<Atendimento['status'], string> = {
     'Em andamento': 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200',
@@ -227,6 +228,17 @@ const ContactDetail: React.FC = () => {
                             </Card>
                         </div>
                     </div>
+                )}
+
+                {contact && id && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Comentários e histórico</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <CommentsSection resource="contacts" resourceId={id} />
+                        </CardContent>
+                    </Card>
                 )}
 
                 {contact && (

@@ -9,6 +9,7 @@ import { cn } from '../lib/utils';
 import { Skeleton } from '../components/ui/Skeleton';
 import ContentWrapper from '../components/layout/ContentWrapper';
 import api from '../lib/api';
+import CommentsSection from '../components/comments/CommentsSection';
 
 const CaseDetailSkeleton: React.FC = () => (
     <div className="space-y-4">
@@ -48,13 +49,6 @@ const CaseDetailSkeleton: React.FC = () => (
         </div>
     </div>
 );
-
-const historicEvents = [
-    { date: '2025-10-14', description: 'Arquivado Definitivamente' },
-    { date: '2025-10-14', description: 'Transitado em Julgado em 14/10/2025', link: 'https://docs.aurum.com.br/JFMS' },
-    { date: '2025-10-14', description: 'Decorrido prazo de ALCIDES EUGENIO DA SILVA em 13/10/2025 23:59' },
-    { date: '2025-09-23', description: 'Publicado Sentença em 23/09/2025', link: 'https://docs.aurum.com.br/JFMS' },
-];
 
 const CaseDetail: React.FC = () => {
     const { id } = useParams();
@@ -235,24 +229,10 @@ const CaseDetail: React.FC = () => {
                         </Card>
                         <Card>
                             <CardHeader>
-                                <CardTitle>Últimos históricos</CardTitle>
+                                <CardTitle>Comentários e histórico</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <ul className="space-y-4">
-                                    {historicEvents.map((event, index) => (
-                                        <li key={index} className="flex items-start text-sm">
-                                            <span className="font-semibold w-24 text-gray-600 dark:text-gray-400">{event.date}</span>
-                                            <div className="flex-1 dark:text-gray-300">
-                                                {event.description}
-                                                {event.link && (
-                                                    <a href={event.link} target="_blank" rel="noreferrer" className="text-brand-blue hover:underline ml-2">
-                                                        Ver documento
-                                                    </a>
-                                                )}
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
+                                {id && <CommentsSection resource="cases" resourceId={id} />}
                             </CardContent>
                         </Card>
                     </div>

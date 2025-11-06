@@ -1,0 +1,406 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Button from '../ui/Button';
+import { Skeleton } from '../ui/Skeleton';
+import api from '../../lib/api';
+import { ActivityEntry, CommentItem } from '../../types';
+import { useAuth } from '../../hooks/useAuth';
+import useUsers from '../../hooks/useUsers';
+import MentionHelper from '../MentionHelper';
+import { cn } from '../../lib/utils';
+import { formatRelativeTime, formatDateTime } from '../../lib/datetime';
+
+const REACTION_OPTIONS = ['👍', '🎉', '❤️', '👏', '👀'];
+
+type CommentsSectionProps = {
+    resource: 'tasks' | 'cases' | 'contacts';
+    resourceId: string;
+};
+
+type TimelineEntry =
+    | { type: 'comment'; item: CommentItem }
+    | { type: 'activity'; item: ActivityEntry };
+
+const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId }) => {
+    const { user } = useAuth();
+    const { users, loading: usersLoading } = useUsers();
+
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [comments, setComments] = useState<CommentItem[]>([]);
+    const [activities, setActivities] = useState<ActivityEntry[]>([]);
+
+    const [newComment, setNewComment] = useState('');
+    const [newCommentQuery, setNewCommentQuery] = useState<string | null>(null);
+    const [newCommentSubmitting, setNewCommentSubmitting] = useState(false);
+
+    const [replyTo, setReplyTo] = useState<string | null>(null);
+    const [replyText, setReplyText] = useState('');
+    const [replyQuery, setReplyQuery] = useState<string | null>(null);
+    const [replySubmitting, setReplySubmitting] = useState(false);
+
+    const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+    const [editingText, setEditingText] = useState('');
+    const [editingQuery, setEditingQuery] = useState<string | null>(null);
+    const [editingSubmitting, setEditingSubmitting] = useState(false);
+
+    const loadData = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const response = await api.get<{ comments: CommentItem[]; activities: ActivityEntry[] }>(
+                `/${resource}/${resourceId}/comments`
+            );
+            setComments(response.data.comments);
+            setActivities(response.data.activities);
+        } catch (err) {
+            console.error('Failed to load comments', err);
+            setError('Não foi possível carregar os comentários.');
+        } finally {
+            setLoading(false);
+        }
+    }, [resource, resourceId]);
+
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
+
+    const timeline = useMemo<TimelineEntry[]>(() => {
+        const commentEntries = comments.map(comment => ({ type: 'comment', item: comment }) as TimelineEntry);
+        const activityEntries = activities.map(activity => ({ type: 'activity', item: activity }) as TimelineEntry);
+
+        return [...commentEntries, ...activityEntries].sort((a, b) => {
+            const aDate =
+                a.type === 'comment' ? (a.item.createdAt ? new Date(a.item.createdAt).getTime() : 0) : (a.item.createdAt ? new Date(a.item.createdAt).getTime() : 0);
+            const bDate =
+                b.type === 'comment' ? (b.item.createdAt ? new Date(b.item.createdAt).getTime() : 0) : (b.item.createdAt ? new Date(b.item.createdAt).getTime() : 0);
+
+            return bDate - aDate;
+        });
+    }, [comments, activities]);
+
+    const extractMentionQuery = (text: string) => {
+        const match = text.match(/@([\w._-]*)$/);
+        return match ? match[1].toLowerCase() : null;
+    };
+
+    const resetReply = () => {
+        setReplyTo(null);
+        setReplyText('');
+        setReplyQuery(null);
+    };
+
+    const resetEditing = () => {
+        setEditingCommentId(null);
+        setEditingText('');
+        setEditingQuery(null);
+    };
+
+    const handleCreateComment = async () => {
+        if (!newComment.trim()) {
+            return;
+        }
+        setNewCommentSubmitting(true);
+        try {
+            await api.post(`/${resource}/${resourceId}/comments`, { body: newComment.trim() });
+            setNewComment('');
+            setNewCommentQuery(null);
+            await loadData();
+        } catch (err: any) {
+            console.error('Failed to create comment', err);
+            const message = err?.response?.data?.message ?? 'Não foi possível adicionar o comentário.';
+            setError(message);
+        } finally {
+            setNewCommentSubmitting(false);
+        }
+    };
+
+    const handleCreateReply = async () => {
+        if (!replyTo || !replyText.trim()) {
+            return;
+        }
+        setReplySubmitting(true);
+        try {
+            await api.post(`/${resource}/${resourceId}/comments`, {
+                body: replyText.trim(),
+                parent_id: replyTo,
+            });
+            resetReply();
+            await loadData();
+        } catch (err: any) {
+            console.error('Failed to create reply', err);
+            const message = err?.response?.data?.message ?? 'Não foi possível adicionar a resposta.';
+            setError(message);
+        } finally {
+            setReplySubmitting(false);
+        }
+    };
+
+    const handleUpdateComment = async () => {
+        if (!editingCommentId || !editingText.trim()) {
+            return;
+        }
+        setEditingSubmitting(true);
+        try {
+            await api.put(`/comments/${editingCommentId}`, { body: editingText.trim() });
+            resetEditing();
+            await loadData();
+        } catch (err: any) {
+            console.error('Failed to update comment', err);
+            const message = err?.response?.data?.message ?? 'Não foi possível editar o comentário.';
+            setError(message);
+        } finally {
+            setEditingSubmitting(false);
+        }
+    };
+
+    const handleReact = async (commentId: string, emoji: string) => {
+        try {
+            await api.post(`/comments/${commentId}/react`, { emoji });
+            await loadData();
+        } catch (err) {
+            console.error('Failed to react to comment', err);
+        }
+    };
+
+    const renderReactions = (comment: CommentItem) => {
+        if (comment.reactions.length === 0) {
+            return null;
+        }
+
+        return (
+            <div className="flex flex-wrap items-center gap-2 mt-3 text-xs text-gray-500 dark:text-gray-400">
+                {comment.reactions.map(reaction => (
+                    <button
+                        key={`${comment.id}-${reaction.emoji}`}
+                        type="button"
+                        onClick={() => handleReact(comment.id, reaction.emoji)}
+                        className={cn(
+                            'inline-flex items-center gap-1 rounded-full border px-2 py-1 transition-colors',
+                            reaction.reactedByCurrentUser
+                                ? 'border-brand-blue bg-blue-50 text-brand-blue dark:border-blue-400/60 dark:bg-blue-900/30 dark:text-blue-200'
+                                : 'border-gray-200 bg-gray-100 text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-gray-600'
+                        )}
+                    >
+                        <span>{reaction.emoji}</span>
+                        <span>{reaction.count}</span>
+                    </button>
+                ))}
+            </div>
+        );
+    };
+
+    const renderReactionBar = (commentId: string) => (
+        <div className="flex items-center gap-2 mt-2">
+            {REACTION_OPTIONS.map(emoji => (
+                <button
+                    key={`${commentId}-${emoji}`}
+                    type="button"
+                    onClick={() => handleReact(commentId, emoji)}
+                    className="rounded-full border border-gray-200 px-2 py-1 text-sm hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+                >
+                    {emoji}
+                </button>
+            ))}
+        </div>
+    );
+
+    const renderComment = (comment: CommentItem) => {
+        const isOwnComment = comment.user.id === user?.id;
+        const isEditingThis = editingCommentId === comment.id;
+        const isReplying = replyTo === comment.id;
+
+        return (
+            <div key={comment.id} className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                    <div>
+                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{comment.user.name}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                            {comment.createdAt ? `${formatRelativeTime(comment.createdAt)} • ${formatDateTime(comment.createdAt)}` : '—'}
+                            {comment.editedAt && <span className="ml-2 italic text-gray-400 dark:text-gray-500">(editado)</span>}
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setReplyTo(comment.id);
+                                setReplyText('');
+                                setReplyQuery(null);
+                            }}
+                            className="text-xs text-brand-blue hover:underline"
+                        >
+                            Responder
+                        </button>
+                        {isOwnComment && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setEditingCommentId(comment.id);
+                                    setEditingText(comment.body);
+                                    setEditingQuery(extractMentionQuery(comment.body));
+                                }}
+                                className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                            >
+                                Editar
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                {isEditingThis ? (
+                    <div className="mt-3 space-y-3">
+                        <textarea
+                            value={editingText}
+                            onChange={event => {
+                                const value = event.target.value;
+                                setEditingText(value);
+                                setEditingQuery(extractMentionQuery(value));
+                            }}
+                            rows={3}
+                            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                        />
+                        {!usersLoading && (
+                            <MentionHelper users={users} onInsert={mention => setEditingText(prev => `${prev}${mention} `)} query={editingQuery} />
+                        )}
+                        <div className="flex items-center gap-2">
+                            <Button type="button" disabled={editingSubmitting} onClick={handleUpdateComment}>
+                                {editingSubmitting ? 'Salvando...' : 'Salvar'}
+                            </Button>
+                            <Button type="button" variant="ghost" onClick={resetEditing}>
+                                Cancelar
+                            </Button>
+                        </div>
+                    </div>
+                ) : (
+                    <p className="mt-3 text-sm text-gray-700 dark:text-gray-200 whitespace-pre-wrap">{comment.body}</p>
+                )}
+
+                {renderReactions(comment)}
+                {renderReactionBar(comment.id)}
+
+                {isReplying && (
+                    <div className="mt-4 space-y-3 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-3">
+                        <textarea
+                            value={replyText}
+                            onChange={event => {
+                                const value = event.target.value;
+                                setReplyText(value);
+                                setReplyQuery(extractMentionQuery(value));
+                            }}
+                            rows={3}
+                            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                            placeholder="Escreva sua resposta..."
+                        />
+                        {!usersLoading && (
+                            <MentionHelper users={users} onInsert={mention => setReplyText(prev => `${prev}${mention} `)} query={replyQuery} />
+                        )}
+                        <div className="flex items-center gap-2">
+                            <Button type="button" disabled={replySubmitting} onClick={handleCreateReply}>
+                                {replySubmitting ? 'Enviando...' : 'Responder'}
+                            </Button>
+                            <Button type="button" variant="ghost" onClick={resetReply}>
+                                Cancelar
+                            </Button>
+                        </div>
+                    </div>
+                )}
+
+                {comment.replies.length > 0 && (
+                    <div className="mt-4 space-y-3 border-t border-gray-200 dark:border-gray-700 pt-3">
+                        {comment.replies.map(reply => (
+                            <div key={reply.id} className="rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-3">
+                                {renderComment(reply)}
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    const renderActivity = (activity: ActivityEntry) => (
+        <div key={activity.id} className="rounded-lg border border-dashed border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-4">
+            <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                {activity.user ? activity.user.name : 'Sistema'}
+            </p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                {activity.createdAt ? `${formatRelativeTime(activity.createdAt)} • ${formatDateTime(activity.createdAt)}` : '—'}
+            </p>
+            <ul className="space-y-1 text-sm text-gray-600 dark:text-gray-300">
+                {activity.changes.map(change => (
+                    <li key={`${activity.id}-${change.field}`}>
+                        <span className="font-medium">{change.label}:</span>{' '}
+                        <span className="line-through text-gray-400 dark:text-gray-500">{change.from ?? '—'}</span>
+                        <span className="mx-1 text-gray-400 dark:text-gray-500">→</span>
+                        <span>{change.to ?? '—'}</span>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+
+    return (
+        <div className="space-y-6">
+            <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm">
+                <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">Adicionar comentário</h3>
+                <div className="mt-3 space-y-3">
+                    <textarea
+                        value={newComment}
+                        onChange={event => {
+                            const value = event.target.value;
+                            setNewComment(value);
+                            setNewCommentQuery(extractMentionQuery(value));
+                        }}
+                        rows={3}
+                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                        placeholder="Compartilhe um comentário..."
+                    />
+                    {!usersLoading && (
+                        <MentionHelper users={users} onInsert={mention => setNewComment(prev => `${prev}${mention} `)} query={newCommentQuery} />
+                    )}
+                    <div className="flex items-center gap-2">
+                        <Button type="button" onClick={handleCreateComment} disabled={newCommentSubmitting || !newComment.trim()}>
+                            {newCommentSubmitting ? 'Enviando...' : 'Comentar'}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => {
+                                setNewComment('');
+                                setNewCommentQuery(null);
+                            }}
+                        >
+                            Cancelar
+                        </Button>
+                    </div>
+                </div>
+            </div>
+
+            {error && (
+                <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-200">
+                    {error}
+                </div>
+            )}
+
+            {loading ? (
+                <div className="space-y-3">
+                    {Array.from({ length: 3 }).map((_, index) => (
+                        <Skeleton key={index} className="h-24 w-full" />
+                    ))}
+                </div>
+            ) : timeline.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                    Nenhum comentário ou histórico registrado ainda.
+                </div>
+            ) : (
+                <div className="space-y-4">
+                    {timeline.map(entry =>
+                        entry.type === 'comment' ? renderComment(entry.item) : renderActivity(entry.item)
+                    )}
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default CommentsSection;
