@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Case, Task } from '../types';
+import { Case, Task, Atendimento } from '../types';
 import { Icons } from '../components/icons/Icons';
 import Button from '../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
@@ -10,6 +10,7 @@ import { Skeleton } from '../components/ui/Skeleton';
 import ContentWrapper from '../components/layout/ContentWrapper';
 import api from '../lib/api';
 import CommentsSection from '../components/comments/CommentsSection';
+import NewTaskModal from '../components/modals/NewTaskModal';
 
 const CaseDetailSkeleton: React.FC = () => (
     <div className="space-y-4">
@@ -60,6 +61,13 @@ const CaseDetail: React.FC = () => {
     const [caseTasks, setCaseTasks] = useState<Task[]>([]);
     const [tasksLoading, setTasksLoading] = useState(true);
     const [tasksError, setTasksError] = useState<string | null>(null);
+    const [taskModalOpen, setTaskModalOpen] = useState(false);
+    const [relatedAttendances, setRelatedAttendances] = useState<Atendimento[]>([]);
+    const [relatedAttendancesLoading, setRelatedAttendancesLoading] = useState(false);
+    const [relatedAttendancesError, setRelatedAttendancesError] = useState<string | null>(null);
+    const [relatedCases, setRelatedCases] = useState<Case[]>([]);
+    const [relatedCasesLoading, setRelatedCasesLoading] = useState(false);
+    const [relatedCasesError, setRelatedCasesError] = useState<string | null>(null);
 
     useEffect(() => {
         if (!id) {
@@ -97,40 +105,85 @@ const CaseDetail: React.FC = () => {
         };
     }, [id]);
 
+    const loadCaseTasks = useCallback(async () => {
+        if (!id) {
+            return;
+        }
+        setTasksLoading(true);
+        try {
+            const response = await api.get<Task[]>('/tasks', { params: { case_id: id } });
+            setCaseTasks(response.data);
+            setTasksError(null);
+        } catch (err) {
+            console.error('Failed to fetch tasks for case', err);
+            setTasksError('Não foi possível carregar as tarefas deste processo.');
+        } finally {
+            setTasksLoading(false);
+        }
+    }, [id]);
+
     useEffect(() => {
         if (!id) {
             return;
         }
+        loadCaseTasks();
+    }, [id, loadCaseTasks]);
 
-        let active = true;
+    const loadRelatedAttendances = useCallback(async (contactId?: string | null, client?: string | null) => {
+        if (!contactId && !client) {
+            setRelatedAttendances([]);
+            return;
+        }
+        setRelatedAttendancesLoading(true);
+        setRelatedAttendancesError(null);
+        try {
+            const response = await api.get<Atendimento[]>('/attendimentos');
+            const filtered = response.data.filter(item => {
+                if (contactId && item.contactId) {
+                    return item.contactId === contactId;
+                }
+                if (client) {
+                    return item.client.toLowerCase() === (client ?? '').toLowerCase();
+                }
+                return false;
+            });
+            setRelatedAttendances(filtered);
+        } catch (err) {
+            console.error('Failed to load related attendances', err);
+            setRelatedAttendancesError('Não foi possível carregar os atendimentos relacionados.');
+        } finally {
+            setRelatedAttendancesLoading(false);
+        }
+    }, []);
 
-        const fetchTasks = async () => {
-            setTasksLoading(true);
-            try {
-                const response = await api.get<Task[]>('/tasks', { params: { case_id: id } });
-                if (!active) {
-                    return;
-                }
-                setCaseTasks(response.data);
-                setTasksError(null);
-            } catch (err) {
-                if (!active) {
-                    return;
-                }
-                console.error('Failed to fetch tasks for case', err);
-                setTasksError('Não foi possível carregar as tarefas deste processo.');
-            } finally {
-                if (active) {
-                    setTasksLoading(false);
-                }
-            }
-        };
+    const loadRelatedCases = useCallback(async (client?: string | null, currentCaseId?: string) => {
+        if (!client) {
+            setRelatedCases([]);
+            return;
+        }
+        setRelatedCasesLoading(true);
+        setRelatedCasesError(null);
+        try {
+            const response = await api.get<Case[]>('/cases');
+            const filtered = response.data.filter(item =>
+                item.client?.toLowerCase() === client.toLowerCase() && item.id !== currentCaseId
+            );
+            setRelatedCases(filtered);
+        } catch (err) {
+            console.error('Failed to load related cases', err);
+            setRelatedCasesError('Não foi possível carregar outros processos deste cliente.');
+        } finally {
+            setRelatedCasesLoading(false);
+        }
+    }, []);
 
-        fetchTasks();
-        return () => {
-            active = false;
-        };
-    }, [id]);
+    useEffect(() => {
+        if (!caseData) {
+            return;
+        }
+        loadRelatedAttendances(caseData.contactId ?? caseData.contact?.id ?? null, caseData.client ?? null);
+        loadRelatedCases(caseData.client ?? null, caseData.id);
+    }, [caseData, loadRelatedAttendances, loadRelatedCases]);
 
     if (loading) {
         return <CaseDetailSkeleton />;
@@ -267,17 +320,40 @@ const CaseDetail: React.FC = () => {
     return (
         <ContentWrapper>
             <div className="p-6 space-y-6">
-                <div className="flex justify-between items-start">
+                <div className="flex justify-between items-start gap-4">
                     <div>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">{caseData.caseNumber}</p>
+                        <button
+                            type="button"
+                            onClick={() => navigate(-1)}
+                            className="inline-flex items-center text-sm text-brand-blue hover:text-brand-blue/90"
+                        >
+                            <Icons.ArrowLeft className="w-4 h-4 mr-2" /> Voltar
+                        </button>
+                        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{caseData.caseNumber}</p>
                         <h1 className="text-3xl font-semibold text-gray-800 dark:text-gray-100">{caseData.title}</h1>
-                        <p className="text-sm text-gray-600 dark:text-gray-300">Cliente: <span className="font-medium">{caseData.client}</span></p>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                            Cliente:{' '}
+                            {caseData.contact?.id ? (
+                                <Link to={`/app/contatos/${caseData.contact.id}`} className="font-medium text-brand-blue hover:underline">
+                                    {caseData.client}
+                                </Link>
+                            ) : (
+                                <span className="font-medium">{caseData.client}</span>
+                            )}
+                        </p>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center space-x-2">
                         <Button variant="ghost" className="p-2"><Icons.FilePlus className="w-5 h-5" /></Button>
                         <Button variant="ghost" className="p-2"><Icons.Printer className="w-5 h-5" /></Button>
                         <Button variant="ghost" className="p-2"><Icons.Cloud className="w-5 h-5" /></Button>
-                        <Button variant="primary" className="px-4 py-2">NOVA TAREFA</Button>
+                        <Button
+                            variant="primary"
+                            className="px-4 py-2"
+                            onClick={() => setTaskModalOpen(true)}
+                            disabled={!caseData}
+                        >
+                            NOVA TAREFA
+                        </Button>
                     </div>
                 </div>
 
@@ -305,27 +381,177 @@ const CaseDetail: React.FC = () => {
                     </div>
 
                     <div className="space-y-6">
-                        {['Próximas atividades', 'Documentos', 'Atendimentos', 'Honorários', 'Despesas', 'Timesheet'].map(title => (
-                            <Card key={title}>
-                                <CardHeader className="py-3 px-4 flex items-center justify-between">
-                                    <CardTitle className="text-base font-medium">{title}</CardTitle>
-                                    <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer transition-transform hover:scale-110 hover:text-brand-blue" />
-                                </CardHeader>
-                                <CardContent className="py-3 px-4 text-sm text-gray-500 dark:text-gray-400">
-                                    {title === 'Honorários' || title === 'Despesas' ? (
-                                        <div className="flex justify-between">
-                                            <span>Total lançado</span>
-                                            <span>{formatCurrency(0)}</span>
-                                        </div>
-                                    ) : (
-                                        `Nenhum ${title.toLowerCase()} encontrado.`
-                                    )}
-                                </CardContent>
-                            </Card>
-                        ))}
+                        <Card>
+                            <CardHeader className="py-3 px-4 flex items-center justify-between">
+                                <CardTitle className="text-base font-medium">Atendimentos relacionados</CardTitle>
+                                <Icons.Atendimentos className="w-5 h-5 text-gray-400" />
+                            </CardHeader>
+                            <CardContent className="py-3 px-4 text-sm text-gray-600 dark:text-gray-300 space-y-3">
+                                {relatedAttendancesLoading ? (
+                                    <div className="space-y-2">
+                                        {Array.from({ length: 3 }).map((_, index) => (
+                                            <Skeleton key={index} className="h-12 w-full" />
+                                        ))}
+                                    </div>
+                                ) : relatedAttendancesError ? (
+                                    <p className="text-sm text-red-500">{relatedAttendancesError}</p>
+                                ) : relatedAttendances.length === 0 ? (
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                        Nenhum atendimento relacionado encontrado.
+                                    </p>
+                                ) : (
+                                    <ul className="space-y-3">
+                                        {relatedAttendances.map(item => (
+                                            <li key={item.id} className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div>
+                                                        <Link to={`/app/atendimentos/${item.id}`} className="text-sm font-semibold text-brand-blue hover:underline">
+                                                            {item.title}
+                                                        </Link>
+                                                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                                                            <span>{formatDate(item.startDate)}</span>
+                                                            <span>{item.responsible}</span>
+                                                            <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                                                                {item.status}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <Link to={`/app/atendimentos/${item.id}`} className="text-xs font-medium text-brand-blue hover:underline">
+                                                        Detalhes
+                                                    </Link>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader className="py-3 px-4 flex items-center justify-between">
+                                <CardTitle className="text-base font-medium">Outros processos do cliente</CardTitle>
+                                <Icons.Case className="w-5 h-5 text-gray-400" />
+                            </CardHeader>
+                            <CardContent className="py-3 px-4 text-sm text-gray-600 dark:text-gray-300 space-y-3">
+                                {relatedCasesLoading ? (
+                                    <div className="space-y-2">
+                                        {Array.from({ length: 3 }).map((_, index) => (
+                                            <Skeleton key={index} className="h-12 w-full" />
+                                        ))}
+                                    </div>
+                                ) : relatedCasesError ? (
+                                    <p className="text-sm text-red-500">{relatedCasesError}</p>
+                                ) : relatedCases.length === 0 ? (
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                        Nenhum outro processo encontrado para este cliente.
+                                    </p>
+                                ) : (
+                                    <ul className="space-y-3">
+                                        {relatedCases.map(item => (
+                                            <li key={item.id} className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div>
+                                                        <Link to={`/app/processos/${item.id}`} className="text-sm font-semibold text-brand-blue hover:underline">
+                                                            {item.title}
+                                                        </Link>
+                                                        <div className="mt-1 text-xs text-gray-500 dark:text-gray-400 space-y-1">
+                                                            <p>Número: {item.caseNumber}</p>
+                                                            <p>Status: {item.status}</p>
+                                                        </div>
+                                                    </div>
+                                                    <Link to={`/app/processos/${item.id}`} className="text-xs font-medium text-brand-blue hover:underline">
+                                                        Detalhes
+                                                    </Link>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader className="py-3 px-4 flex items-center justify-between">
+                                <CardTitle className="text-base font-medium">Tarefas relacionadas ao processo</CardTitle>
+                                <Icons.Task className="w-5 h-5 text-gray-400" />
+                            </CardHeader>
+                            <CardContent className="py-3 px-4 text-sm text-gray-600 dark:text-gray-300 space-y-3">
+                                {tasksLoading ? (
+                                    <div className="space-y-2">
+                                        {Array.from({ length: 3 }).map((_, index) => (
+                                            <Skeleton key={index} className="h-12 w-full" />
+                                        ))}
+                                    </div>
+                                ) : tasksError ? (
+                                    <p className="text-sm text-red-500">{tasksError}</p>
+                                ) : caseTasks.length === 0 ? (
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                        Nenhuma tarefa vinculada ao processo.
+                                    </p>
+                                ) : (
+                                    <ul className="space-y-3">
+                                        {caseTasks.slice(0, 5).map(task => (
+                                            <li key={task.id} className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div>
+                                                        <Link to={`/app/tarefas/${task.id}`} className="text-sm font-semibold text-brand-blue hover:underline">
+                                                            {task.title}
+                                                        </Link>
+                                                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                                                            <span>{task.assignee}</span>
+                                                            {task.dueDate && <span>Vence em {new Date(task.dueDate).toLocaleDateString('pt-BR')}</span>}
+                                                            <span
+                                                                className={cn(
+                                                                    'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium',
+                                                                    task.status === 'Concluída'
+                                                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200'
+                                                                        : task.status === 'Atrasada'
+                                                                            ? 'bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-200'
+                                                                            : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200'
+                                                                )}
+                                                            >
+                                                                {task.status}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <Link to={`/app/tarefas/${task.id}`} className="text-xs font-medium text-brand-blue hover:underline">
+                                                        Detalhes
+                                                    </Link>
+                                                </div>
+                                            </li>
+                                        ))}
+                                        {caseTasks.length > 5 && (
+                                            <Link to="/app/tarefas" className="block text-xs font-medium text-brand-blue hover:underline">
+                                                Ver todas as tarefas
+                                            </Link>
+                                        )}
+                                    </ul>
+                                )}
+                            </CardContent>
+                        </Card>
                     </div>
                 </div>
             </div>
+            {caseData && (
+                <NewTaskModal
+                    open={taskModalOpen}
+                    onClose={() => setTaskModalOpen(false)}
+                    onCreated={() => {
+                        setTaskModalOpen(false);
+                        loadCaseTasks();
+                    }}
+                    defaultLink={{
+                        id: caseData.id,
+                        type: 'case',
+                        label: caseData.title,
+                        description: caseData.client,
+                    }}
+                    defaults={{
+                        status: 'Pendente',
+                    }}
+                    fixedContactId={caseData.contactId ?? caseData.contact?.id ?? undefined}
+                />
+            )}
         </ContentWrapper>
     );
 };
