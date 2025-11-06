@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\FinancialTransactionController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\TenantController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -39,5 +40,6 @@ Route::middleware('auth:api')->group(function () {
 
     Route::middleware('role:administrador')->group(function () {
         Route::apiResource('users', UserController::class)->except(['show']);
+        Route::apiResource('tenants', TenantController::class)->except(['show']);
     });
 });

@@ -442,6 +442,11 @@ const Sidebar: React.FC = () => {
                     <div className={cn("flex-1 overflow-hidden ml-3 transition-opacity", isCollapsed ? "opacity-0 w-0" : "opacity-100")}> 
                         <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">{user?.name || 'Carregando...'}</p>
                         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user?.email || '...'}</p>
+                        {user?.tenant?.slug && (
+                            <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wide truncate">
+                                {user.tenant.slug}
+                            </p>
+                        )}
                     </div>
                     <Icons.ChevronsUpDown className={cn("w-4 h-4 text-gray-500 dark:text-gray-400 ml-1", isCollapsed && "hidden")} />
                 </button>
