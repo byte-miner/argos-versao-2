@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ContentWrapper from '../components/layout/ContentWrapper';
+import CommentsSection from '../components/comments/CommentsSection';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import { Icons } from '../components/icons/Icons';
 import { Skeleton } from '../components/ui/Skeleton';
 import NewTaskModal from '../components/modals/NewTaskModal';
 import api from '../lib/api';
-import { Atendimento, Task } from '../types';
+import { Atendimento, Case, Task } from '../types';
 import { formatCurrency, formatDate } from '../lib/utils';
 import { cn } from '../lib/utils';
 
@@ -24,7 +25,6 @@ type FormState = {
     startDate: string;
     responsible: string;
     value: string;
-    notes: string;
 };
 
 const AttendanceDetail: React.FC = () => {
@@ -37,6 +37,11 @@ const AttendanceDetail: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
     const [taskModalOpen, setTaskModalOpen] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [isEditingInfo, setIsEditingInfo] = useState(false);
+    const [linkedCases, setLinkedCases] = useState<Case[]>([]);
+    const [casesLoading, setCasesLoading] = useState(false);
+    const [casesError, setCasesError] = useState<string | null>(null);
 
     const [form, setForm] = useState<FormState>({
         title: '',
@@ -45,7 +50,6 @@ const AttendanceDetail: React.FC = () => {
         startDate: new Date().toISOString().substring(0, 10),
         responsible: '',
         value: '',
-        notes: '',
     });
 
     const fetchAttendance = useCallback(async () => {
@@ -81,8 +85,8 @@ const AttendanceDetail: React.FC = () => {
             startDate: attendance.startDate,
             responsible: attendance.responsible,
             value: attendance.value ? String(attendance.value) : '',
-            notes: attendance.notes ?? '',
         });
+        setIsEditingInfo(false);
     }, [attendance]);
 
     const handleChange = (field: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -115,16 +119,93 @@ const AttendanceDetail: React.FC = () => {
                 start_date: form.startDate,
                 channel: form.channel,
                 value: form.value ? Number(form.value) : 0,
-                notes: form.notes.trim() || null,
+                notes: attendance.notes ?? null,
             });
             setSuccess('Atendimento atualizado com sucesso.');
             await fetchAttendance();
+            setIsEditingInfo(false);
         } catch (err) {
             console.error('Failed to update attendance', err);
             setError('Não foi possível atualizar o atendimento.');
         } finally {
             setSaving(false);
         }
+    };
+
+    const handleDelete = async () => {
+        if (!attendance?.id) {
+            return;
+        }
+
+        const confirmed = window.confirm('Deseja realmente excluir este atendimento?');
+        if (!confirmed) {
+            return;
+        }
+
+        setDeleting(true);
+        setError(null);
+
+        try {
+            await api.delete(`/attendimentos/${attendance.id}`);
+            navigate('/app/atendimentos', { replace: true });
+        } catch (err) {
+            console.error('Failed to delete attendance', err);
+            setError('Não foi possível excluir o atendimento.');
+        } finally {
+            setDeleting(false);
+        }
+    };
+
+    useEffect(() => {
+        if (!attendance?.contactId) {
+            setLinkedCases([]);
+            return;
+        }
+
+        let active = true;
+        setCasesLoading(true);
+        setCasesError(null);
+
+        api.get<Case[]>('/cases')
+            .then(response => {
+                if (!active) {
+                    return;
+                }
+                const filtered = response.data.filter(item => item.contactId === attendance.contactId);
+                setLinkedCases(filtered);
+            })
+            .catch(err => {
+                if (!active) {
+                    return;
+                }
+                console.error('Failed to load linked cases', err);
+                setCasesError('Não foi possível carregar os processos vinculados.');
+            })
+            .finally(() => {
+                if (active) {
+                    setCasesLoading(false);
+                }
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [attendance?.contactId]);
+
+    const cancelEditing = () => {
+        if (!attendance) {
+            return;
+        }
+
+        setForm({
+            title: attendance.title,
+            channel: attendance.channel,
+            status: attendance.status,
+            startDate: attendance.startDate,
+            responsible: attendance.responsible,
+            value: attendance.value ? String(attendance.value) : '',
+        });
+        setIsEditingInfo(false);
     };
 
     const renderSkeleton = () => (
@@ -138,7 +219,6 @@ const AttendanceDetail: React.FC = () => {
                             <Skeleton className="h-10 w-full" />
                             <Skeleton className="h-10 w-full" />
                         </div>
-                        <Skeleton className="h-24 w-full" />
                     </CardContent>
                 </Card>
             </div>
@@ -167,8 +247,16 @@ const AttendanceDetail: React.FC = () => {
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <Button variant="secondary" size="sm" onClick={handleSave} disabled={saving || loading}>
+                        <Button variant="primary" size="sm" onClick={handleSave} disabled={saving || loading || !isEditingInfo}>
                             {saving ? 'Salvando...' : 'Salvar alterações'}
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => (isEditingInfo ? cancelEditing() : setIsEditingInfo(true))}
+                            disabled={loading}
+                        >
+                            <Icons.Edit className="w-4 h-4 mr-2" /> {isEditingInfo ? 'Cancelar edição' : 'Editar informações'}
                         </Button>
                         <Button
                             variant="ghost"
@@ -177,6 +265,14 @@ const AttendanceDetail: React.FC = () => {
                             disabled={!attendance}
                         >
                             <Icons.Plus className="w-4 h-4 mr-2" /> Nova tarefa
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={handleDelete}
+                            disabled={deleting || loading}
+                        >
+                            <Icons.Trash className="w-4 h-4 mr-2" /> {deleting ? 'Excluindo...' : 'Excluir atendimento'}
                         </Button>
                     </div>
                 </div>
@@ -202,82 +298,119 @@ const AttendanceDetail: React.FC = () => {
                                 <CardHeader>
                                     <CardTitle>Informações do atendimento</CardTitle>
                                 </CardHeader>
-                                <CardContent className="space-y-5">
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Assunto</label>
-                                        <input
-                                            type="text"
-                                            value={form.title}
-                                            onChange={handleChange('title')}
-                                            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                        />
-                                    </div>
-                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Canal</label>
-                                            <select
-                                                value={form.channel}
-                                                onChange={handleChange('channel')}
-                                                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                            >
-                                                {['Presencial', 'Telefone', 'WhatsApp', 'E-mail', 'Videochamada', 'Outro'].map(option => (
-                                                    <option key={option} value={option}>{option}</option>
-                                                ))}
-                                            </select>
+                                <CardContent>
+                                    {isEditingInfo ? (
+                                        <div className="space-y-5">
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Assunto</label>
+                                                <input
+                                                    type="text"
+                                                    value={form.title}
+                                                    onChange={handleChange('title')}
+                                                    className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                                />
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Canal</label>
+                                                    <select
+                                                        value={form.channel}
+                                                        onChange={handleChange('channel')}
+                                                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                                    >
+                                                        {['Presencial', 'Telefone', 'WhatsApp', 'E-mail', 'Videochamada', 'Outro'].map(option => (
+                                                            <option key={option} value={option}>{option}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
+                                                    <select
+                                                        value={form.status}
+                                                        onChange={handleChange('status')}
+                                                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                                    >
+                                                        {(['Em andamento', 'Concluído', 'Cancelado'] as Atendimento['status'][]).map(option => (
+                                                            <option key={option} value={option}>{option}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Data</label>
+                                                    <input
+                                                        type="date"
+                                                        value={form.startDate}
+                                                        onChange={handleChange('startDate')}
+                                                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Responsável</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.responsible}
+                                                        onChange={handleChange('responsible')}
+                                                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Valor (opcional)</label>
+                                                    <input
+                                                        type="number"
+                                                        min="0"
+                                                        step="0.01"
+                                                        value={form.value}
+                                                        onChange={handleChange('value')}
+                                                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="flex justify-end gap-2">
+                                                <Button type="button" variant="ghost" size="sm" onClick={cancelEditing} disabled={saving}>
+                                                    Cancelar
+                                                </Button>
+                                                <Button type="button" variant="primary" size="sm" onClick={handleSave} disabled={saving || loading}>
+                                                    {saving ? 'Salvando...' : 'Salvar alterações'}
+                                                </Button>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
-                                            <select
-                                                value={form.status}
-                                                onChange={handleChange('status')}
-                                                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                            >
-                                                {(['Em andamento', 'Concluído', 'Cancelado'] as Atendimento['status'][]).map(option => (
-                                                    <option key={option} value={option}>{option}</option>
-                                                ))}
-                                            </select>
+                                    ) : (
+                                        <div className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
+                                            <div>
+                                                <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Assunto</p>
+                                                <p className="text-base font-semibold text-gray-800 dark:text-gray-100">{attendance.title}</p>
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                                <div>
+                                                    <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Canal</p>
+                                                    <p>{attendance.channel}</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Status</p>
+                                                    <p>{attendance.status}</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Data</p>
+                                                    <p>{formatDate(attendance.startDate)}</p>
+                                                </div>
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                                <div>
+                                                    <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Responsável</p>
+                                                    <p>{attendance.responsible}</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Valor</p>
+                                                    <p>{formatCurrency(attendance.value)}</p>
+                                                </div>
+                                            </div>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                Clique em &quot;Editar informações&quot; para atualizar os dados do atendimento.
+                                            </p>
                                         </div>
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Data</label>
-                                            <input
-                                                type="date"
-                                                value={form.startDate}
-                                                onChange={handleChange('startDate')}
-                                                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Responsável</label>
-                                            <input
-                                                type="text"
-                                                value={form.responsible}
-                                                onChange={handleChange('responsible')}
-                                                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Valor (opcional)</label>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                step="0.01"
-                                                value={form.value}
-                                                onChange={handleChange('value')}
-                                                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Notas do atendimento</label>
-                                        <textarea
-                                            value={form.notes}
-                                            onChange={handleChange('notes')}
-                                            placeholder="Registre o que foi tratado, dúvidas, compromissos e próximos passos"
-                                            className="w-full min-h-[120px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                        />
-                                    </div>
+                                    )}
                                 </CardContent>
                             </Card>
 
@@ -317,6 +450,14 @@ const AttendanceDetail: React.FC = () => {
                                     )}
                                 </CardContent>
                             </Card>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Comentários e histórico</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    {id && <CommentsSection resource="attendimentos" resourceId={id} />}
+                                </CardContent>
+                            </Card>
                         </div>
                         <div className="space-y-6">
                             <Card>
@@ -354,10 +495,50 @@ const AttendanceDetail: React.FC = () => {
                                     <p><span className="font-medium">Data:</span> {formatDate(attendance.startDate)}</p>
                                     <p><span className="font-medium">Responsável:</span> {attendance.responsible}</p>
                                     <p><span className="font-medium">Valor:</span> {formatCurrency(attendance.value)}</p>
-                                    {attendance.notes && (
-                                        <p className="text-sm text-gray-500 dark:text-gray-400 border-t border-dashed border-gray-200 pt-3 dark:border-gray-700">
-                                            {attendance.notes}
+                                </CardContent>
+                            </Card>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Processos vinculados do cliente</CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                    {!attendance.contactId ? (
+                                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                                            Vincule um contato ao atendimento para visualizar os processos relacionados.
                                         </p>
+                                    ) : casesLoading ? (
+                                        <div className="space-y-2">
+                                            {Array.from({ length: 3 }).map((_, index) => (
+                                                <Skeleton key={index} className="h-12 w-full" />
+                                            ))}
+                                        </div>
+                                    ) : casesError ? (
+                                        <p className="text-sm text-red-500">{casesError}</p>
+                                    ) : linkedCases.length === 0 ? (
+                                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                                            Nenhum processo vinculado diretamente a este contato.
+                                        </p>
+                                    ) : (
+                                        <ul className="space-y-3">
+                                            {linkedCases.map(item => (
+                                                <li key={item.id} className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                                                    <div className="flex items-start justify-between gap-3">
+                                                        <div>
+                                                            <Link to={`/app/processos/${item.id}`} className="text-sm font-semibold text-brand-blue hover:underline">
+                                                                {item.title}
+                                                            </Link>
+                                                            <div className="mt-1 text-xs text-gray-500 dark:text-gray-400 space-y-1">
+                                                                <p>Número: {item.caseNumber}</p>
+                                                                <p>Status: {item.status}</p>
+                                                            </div>
+                                                        </div>
+                                                        <Link to={`/app/processos/${item.id}`} className="text-xs font-medium text-brand-blue hover:underline">
+                                                            Ver detalhes
+                                                        </Link>
+                                                    </div>
+                                                </li>
+                                            ))}
+                                        </ul>
                                     )}
                                 </CardContent>
                             </Card>

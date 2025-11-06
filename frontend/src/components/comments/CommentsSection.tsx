@@ -12,7 +12,7 @@ import { formatRelativeTime, formatDateTime } from '../../lib/datetime';
 const REACTION_OPTIONS = ['👍', '🎉', '❤️', '👏', '👀'];
 
 type CommentsSectionProps = {
-    resource: 'tasks' | 'cases' | 'contacts';
+    resource: 'tasks' | 'cases' | 'contacts' | 'attendimentos';
     resourceId: string;
 };
 

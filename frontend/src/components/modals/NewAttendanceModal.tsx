@@ -22,6 +22,13 @@ interface NewAttendanceModalProps {
 const CHANNEL_OPTIONS: Channel[] = ['Presencial', 'Telefone', 'WhatsApp', 'E-mail', 'Videochamada', 'Outro'];
 const STATUS_OPTIONS: Status[] = ['Em andamento', 'Concluído', 'Cancelado'];
 
+const getTodayDate = (): string => {
+    const now = new Date();
+    const offset = now.getTimezoneOffset();
+    const local = new Date(now.getTime() - offset * 60000);
+    return local.toISOString().slice(0, 10);
+};
+
 export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, onClose, onCreated, defaultContactId }) => {
     const { user } = useAuth();
     const { users, loading: usersLoading, error: usersError } = useUsers();
@@ -30,10 +37,12 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
     const [contactsError, setContactsError] = useState<string | null>(null);
 
     const [contactId, setContactId] = useState(defaultContactId ?? '');
+    const [contactQuery, setContactQuery] = useState('');
+    const [showContactDropdown, setShowContactDropdown] = useState(false);
     const [title, setTitle] = useState('');
     const [channel, setChannel] = useState<Channel>('Presencial');
     const [status, setStatus] = useState<Status>('Em andamento');
-    const [startDate, setStartDate] = useState(() => new Date().toISOString().substring(0, 10));
+    const [startDate, setStartDate] = useState(() => getTodayDate());
     const [responsible, setResponsible] = useState(user?.name ?? '');
     const [responsibleId, setResponsibleId] = useState<number | null>(user?.id ?? null);
     const [value, setValue] = useState('');
@@ -53,7 +62,11 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
             .then(response => {
                 setContacts(response.data);
                 if (defaultContactId) {
-                    setContactId(defaultContactId);
+                    const defaultContact = response.data.find(contact => contact.id === defaultContactId);
+                    if (defaultContact) {
+                        setContactId(defaultContact.id);
+                        setContactQuery(defaultContact.name);
+                    }
                 }
             })
             .catch(err => {
@@ -66,10 +79,12 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
     useEffect(() => {
         if (!open) {
             setContactId(defaultContactId ?? '');
+            setContactQuery('');
+            setShowContactDropdown(false);
             setTitle('');
             setChannel('Presencial');
             setStatus('Em andamento');
-            setStartDate(new Date().toISOString().substring(0, 10));
+            setStartDate(getTodayDate());
             setResponsible(user?.name ?? '');
             setResponsibleId(user?.id ?? null);
             setValue('');
@@ -94,6 +109,28 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
         return [...contacts].sort((a, b) => a.name.localeCompare(b.name));
     }, [contacts]);
 
+    const selectedContact = useMemo(() => {
+        return contacts.find(contact => contact.id === contactId) ?? null;
+    }, [contacts, contactId]);
+
+    const filteredContacts = useMemo(() => {
+        const query = contactQuery.trim().toLowerCase();
+
+        if (!query) {
+            return sortedContacts.slice(0, 8);
+        }
+
+        return sortedContacts.filter(contact => {
+            const email = contact.email ?? '';
+            const phone = contact.phone ?? '';
+            return (
+                contact.name.toLowerCase().includes(query) ||
+                email.toLowerCase().includes(query) ||
+                phone.toLowerCase().includes(query)
+            );
+        }).slice(0, 12);
+    }, [contactQuery, sortedContacts]);
+
     const mentionQuery = useMemo(() => {
         const match = notes.match(/@([\w._-]*)$/);
         if (!match) {
@@ -113,9 +150,36 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
         return `${needsSpace ? value + ' ' : value}${alias} `;
     };
 
+    const handleContactInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const value = event.target.value;
+        setContactQuery(value);
+        setShowContactDropdown(true);
+
+        if (!selectedContact || selectedContact.name !== value) {
+            setContactId('');
+        }
+    };
+
+    const handleSelectContact = (contact: Contact) => {
+        setContactId(contact.id);
+        setContactQuery(contact.name);
+        setShowContactDropdown(false);
+    };
+
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (!contactId) {
+        let resolvedContactId = contactId;
+
+        if (!resolvedContactId && contactQuery.trim()) {
+            const fallback = sortedContacts.find(contact => contact.name.toLowerCase() === contactQuery.trim().toLowerCase());
+            if (fallback) {
+                resolvedContactId = fallback.id;
+                setContactId(fallback.id);
+                setContactQuery(fallback.name);
+            }
+        }
+
+        if (!resolvedContactId) {
             setError('Selecione um contato para vincular o atendimento.');
             return;
         }
@@ -134,7 +198,7 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
 
         try {
             await api.post('/attendimentos', {
-                contact_id: contactId,
+                contact_id: resolvedContactId,
                 title: title.trim(),
                 responsible_user_id: responsibleId,
                 responsible: responsible.trim() || (user?.name ?? ''),
@@ -184,16 +248,54 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
                                 ) : contactsError ? (
                                     <p className="text-xs text-red-500">{contactsError}</p>
                                 ) : (
-                                    <select
-                                        value={contactId}
-                                        onChange={event => setContactId(event.target.value)}
-                                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                    >
-                                        <option value="">Selecione um contato…</option>
-                                        {sortedContacts.map(contact => (
-                                            <option key={contact.id} value={contact.id}>{contact.name}</option>
-                                        ))}
-                                    </select>
+                                    <>
+                                        <div className="relative">
+                                            <input
+                                                type="text"
+                                                value={contactQuery}
+                                                onChange={handleContactInputChange}
+                                                onFocus={() => setShowContactDropdown(true)}
+                                                onBlur={() => setTimeout(() => setShowContactDropdown(false), 120)}
+                                                placeholder="Digite para buscar e selecionar um contato"
+                                                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                            />
+                                            {showContactDropdown && (
+                                                <div className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                                                    {filteredContacts.length === 0 ? (
+                                                        <p className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">
+                                                            Nenhum contato encontrado.
+                                                        </p>
+                                                    ) : (
+                                                        filteredContacts.map(contact => (
+                                                            <button
+                                                                key={contact.id}
+                                                                type="button"
+                                                                onMouseDown={event => {
+                                                                    event.preventDefault();
+                                                                    handleSelectContact(contact);
+                                                                }}
+                                                                className={`w-full px-3 py-2 text-left text-sm transition-colors ${
+                                                                    contact.id === contactId
+                                                                        ? 'bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-gray-100'
+                                                                        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700'
+                                                                }`}
+                                                            >
+                                                                <span className="font-medium">{contact.name}</span>
+                                                                <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
+                                                                    {contact.email || contact.phone || 'Sem informações adicionais'}
+                                                                </span>
+                                                            </button>
+                                                        ))
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                        {!contactId && contactQuery.trim() && (
+                                            <p className="mt-1 text-xs text-amber-600 dark:text-amber-300">
+                                                Selecione um contato na lista para continuar.
+                                            </p>
+                                        )}
+                                    </>
                                 )}
                             </div>
                             <div>
@@ -285,20 +387,23 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
                                     className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                                 />
                             </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Observações</label>
-                            <textarea
-                                value={notes}
-                                onChange={event => setNotes(event.target.value)}
-                                placeholder="Registre o que foi tratado, compromissos e próximos passos"
-                                className="w-full min-h-[96px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                            />
-                            <MentionHelper
-                                users={users}
-                                query={mentionQuery}
-                                onInsert={(alias) => setNotes(prev => insertMention(prev, alias))}
-                            />
-                        </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Observações</label>
+                                <textarea
+                                    value={notes}
+                                    onChange={event => setNotes(event.target.value)}
+                                    placeholder="Registre o que foi tratado, compromissos e próximos passos"
+                                    className="w-full min-h-[96px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                />
+                                <MentionHelper
+                                    users={users}
+                                    query={mentionQuery}
+                                    onInsert={(alias) => setNotes(prev => insertMention(prev, alias))}
+                                />
+                                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                    Digite <span className="font-semibold">@</span> + a primeira letra para marcar um funcionário.
+                                </p>
+                            </div>
                         </div>
 
                         {error && <p className="text-sm text-red-500">{error}</p>}

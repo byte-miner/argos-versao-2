@@ -9,6 +9,7 @@ use App\Models\CommentReaction;
 use App\Models\Task;
 use App\Models\LegalCase;
 use App\Models\Contact;
+use App\Models\Atendimento;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class CommentController extends Controller
         'tasks' => Task::class,
         'cases' => LegalCase::class,
         'contacts' => Contact::class,
+        'attendimentos' => Atendimento::class,
     ];
 
     public function index(Request $request, string $resource, string $id): JsonResponse

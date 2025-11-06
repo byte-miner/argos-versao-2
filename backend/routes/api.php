@@ -32,7 +32,7 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('agenda-events', AgendaEventController::class);
     Route::apiResource('attendimentos', AtendimentoController::class);
     Route::apiResource('document-templates', DocumentTemplateController::class);
-    Route::pattern('commentable', 'tasks|cases|contacts');
+    Route::pattern('commentable', 'tasks|cases|contacts|attendimentos');
     Route::get('/{commentable}/{id}/comments', [CommentController::class, 'index']);
     Route::post('/{commentable}/{id}/comments', [CommentController::class, 'store']);
     Route::put('/comments/{comment}', [CommentController::class, 'update']);
