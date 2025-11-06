@@ -28,10 +28,10 @@ const mockFinancials: FinancialTransaction[] = [
 ];
 
 const mockTasks: Task[] = [
-    { id: '1', title: 'Ligar para cliente, pedir documentos', dueDate: '2025-11-10', relatedCase: 'Planejamento Previdenciário', assignee: 'eu', status: 'Pendente' },
-    { id: '2', title: 'Elaborar petição inicial - Caso João da Silva', dueDate: '2025-11-05', relatedCase: 'Revisão de Contrato Bancário', assignee: 'eu', status: 'Atrasada' },
-    { id: '3', title: 'Protocolar recurso - Processo Fictício 3', dueDate: '2025-11-12', relatedCase: 'Processo Fictício 3', assignee: 'camila gomes', status: 'Pendente' },
-    { id: '4', title: 'Reunião de alinhamento com cliente', dueDate: '2025-10-30', relatedCase: 'Ação Trabalhista', assignee: 'eu', status: 'Concluída' },
+    { id: '1', title: 'Ligar para cliente, pedir documentos', dueDate: '2025-11-10', relatedCase: 'Planejamento Previdenciário', assignee: 'eu', status: 'Pendente', isPublic: false },
+    { id: '2', title: 'Elaborar petição inicial - Caso João da Silva', dueDate: '2025-11-05', relatedCase: 'Revisão de Contrato Bancário', assignee: 'eu', status: 'Atrasada', isPublic: false },
+    { id: '3', title: 'Protocolar recurso - Processo Fictício 3', dueDate: '2025-11-12', relatedCase: 'Processo Fictício 3', assignee: 'camila gomes', status: 'Pendente', isPublic: false },
+    { id: '4', title: 'Reunião de alinhamento com cliente', dueDate: '2025-10-30', relatedCase: 'Ação Trabalhista', assignee: 'eu', status: 'Concluída', isPublic: false },
 ];
 
 const mockEvents: AgendaEvent[] = [
