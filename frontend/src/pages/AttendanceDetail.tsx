@@ -439,6 +439,12 @@ const AttendanceDetail: React.FC = () => {
                                                                 {task.dueDate && <span>Vence em {formatDate(task.dueDate)}</span>}
                                                                 {task.assignee && <span>{task.assignee}</span>}
                                                             </div>
+                                                            {task.isPublic && (
+                                                                <div className="mt-2 flex items-center gap-1 text-xs text-blue-600 dark:text-blue-300">
+                                                                    <Icons.Info className="w-3 h-3" />
+                                                                    <span>Esta tarefa é visível para todos os colaboradores.</span>
+                                                                </div>
+                                                            )}
                                                         </div>
                                                         <Link to={`/app/tarefas/${task.id}`} className="text-xs font-medium text-brand-blue hover:underline">
                                                             Ver detalhes
@@ -560,11 +566,9 @@ const AttendanceDetail: React.FC = () => {
                             label: attendance.title,
                             description: attendance.contact?.name ?? attendance.client,
                         }}
-                        defaults={{
-                            notes: attendance.notes ?? '',
-                        }}
                         fixedContactId={attendance.contactId ?? undefined}
                         fixedAtendimentoId={attendance.id}
+                        contextNotes={attendance.notes ?? null}
                     />
                 )}
             </div>

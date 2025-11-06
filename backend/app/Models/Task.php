@@ -27,10 +27,12 @@ class Task extends Model
         'assignee',
         'status',
         'notes',
+        'is_public',
     ];
 
     protected $casts = [
         'due_date' => 'date',
+        'is_public' => 'boolean',
     ];
 
     public function tenant(): BelongsTo

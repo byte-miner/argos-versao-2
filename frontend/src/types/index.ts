@@ -82,6 +82,7 @@ export interface Task {
   assignee: string;
   status: 'Pendente' | 'Concluída' | 'Atrasada';
   notes?: string | null;
+  isPublic: boolean;
   case?: {
     id: string;
     title: string;
@@ -142,6 +143,7 @@ export interface Atendimento {
     dueDate: string | null;
     assignee?: string;
     assigneeId?: number | null;
+    isPublic?: boolean;
   }>;
 }
 

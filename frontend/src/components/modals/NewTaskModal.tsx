@@ -27,6 +27,7 @@ type TaskDefaults = {
     status?: Status;
     assigneeId?: number | null;
     notes?: string;
+    isPublic?: boolean;
 };
 
 interface NewTaskModalProps {
@@ -42,10 +43,18 @@ interface NewTaskModalProps {
     defaults?: TaskDefaults;
     fixedContactId?: string;
     fixedAtendimentoId?: string;
+    contextNotes?: string | null;
 }
 
 const PRIORITY_OPTIONS: Priority[] = ['Baixa', 'Média', 'Alta'];
 const STATUS_OPTIONS: Status[] = ['Pendente', 'Atrasada', 'Concluída'];
+
+const getTodayDate = (): string => {
+    const now = new Date();
+    const offset = now.getTimezoneOffset();
+    const local = new Date(now.getTime() - offset * 60000);
+    return local.toISOString().slice(0, 10);
+};
 
 export const NewTaskModal: React.FC<NewTaskModalProps> = ({
     open,
@@ -55,16 +64,18 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
     defaults,
     fixedContactId,
     fixedAtendimentoId,
+    contextNotes,
 }) => {
     const { user } = useAuth();
     const { users, loading: usersLoading, error: usersError } = useUsers();
 
     const [title, setTitle] = useState('');
-    const [dueDate, setDueDate] = useState('');
+    const [dueDate, setDueDate] = useState(getTodayDate());
     const [priority, setPriority] = useState<Priority>('Baixa');
     const [status, setStatus] = useState<Status>('Pendente');
     const [assigneeId, setAssigneeId] = useState<number | null>(user?.id ?? null);
     const [notes, setNotes] = useState('');
+    const [isPublic, setIsPublic] = useState(false);
 
     const [linkQuery, setLinkQuery] = useState('');
     const [linkOptions, setLinkOptions] = useState<LinkableOption[]>([]);
@@ -83,10 +94,11 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
         const defaultAssigneeId = defaults?.assigneeId ?? user?.id ?? null;
         setAssigneeId(defaultAssigneeId);
         setTitle(defaults?.title ?? '');
-        setDueDate(defaults?.dueDate ?? '');
+        setDueDate(defaults?.dueDate ?? getTodayDate());
         setPriority('Baixa');
         setStatus(defaults?.status ?? 'Pendente');
-        setNotes(defaults?.notes ?? '');
+        setNotes('');
+        setIsPublic(defaults?.isPublic ?? false);
         setSaveError(null);
 
         if (defaultLink) {
@@ -151,11 +163,12 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
         if (!open) {
             // reset form when modal closes
             setTitle('');
-            setDueDate('');
+            setDueDate(getTodayDate());
             setPriority('Baixa');
             setStatus('Pendente');
             setAssigneeId(user?.id ?? null);
             setNotes('');
+            setIsPublic(false);
             setLinkQuery('');
             setSelectedLink(null);
             setSaveError(null);
@@ -228,6 +241,7 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
                 contact_id: null,
                 atendimento_id: null,
                 assignee_id: assigneeId,
+                is_public: isPublic,
             };
 
             if (dueDate) {
@@ -449,12 +463,23 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
                                     <div className="p-3 text-sm text-gray-500 dark:text-gray-400">
                                         Nenhum resultado para "{linkQuery}".
                                     </div>
-                                )}
+                        )}
                             </div>
                         </div>
 
+                        {contextNotes && (
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                    Observações do atendimento
+                                </label>
+                                <div className="rounded-md border border-dashed border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-300">
+                                    {contextNotes}
+                                </div>
+                            </div>
+                        )}
+
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Observações</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Novas observações</label>
                             <textarea
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
@@ -466,6 +491,22 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
                                 query={mentionQuery}
                                 onInsert={(alias) => setNotes(prev => insertMention(prev, alias))}
                             />
+                        </div>
+
+                        <div className="flex items-start gap-3 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/60">
+                            <input
+                                id="task-public-toggle"
+                                type="checkbox"
+                                checked={isPublic}
+                                onChange={(event) => setIsPublic(event.target.checked)}
+                                className="mt-1 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue dark:border-gray-600"
+                            />
+                            <label htmlFor="task-public-toggle" className="text-sm text-gray-600 dark:text-gray-300">
+                                Tornar esta tarefa pública para todos os colaboradores.
+                                <span className="block text-xs text-gray-500 dark:text-gray-400">
+                                    Tarefas públicas ficam visíveis para toda a equipe.
+                                </span>
+                            </label>
                         </div>
 
                         {saveError && (

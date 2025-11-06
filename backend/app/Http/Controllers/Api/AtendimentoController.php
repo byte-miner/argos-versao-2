@@ -213,6 +213,7 @@ class AtendimentoController extends Controller
                     'dueDate' => optional($task->due_date)->toDateString(),
                     'assignee' => $task->assignee,
                     'assigneeId' => $task->assignee_id,
+                    'isPublic' => (bool) $task->is_public,
                 ]),
         ];
     }

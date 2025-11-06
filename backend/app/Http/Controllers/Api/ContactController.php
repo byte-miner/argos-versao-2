@@ -244,6 +244,7 @@ class ContactController extends Controller
                             'title' => $task->title,
                             'status' => $task->status,
                             'dueDate' => optional($task->due_date)->toDateString(),
+                            'isPublic' => (bool) $task->is_public,
                         ]),
                 ]);
 
@@ -256,6 +257,7 @@ class ContactController extends Controller
                     'status' => $task->status,
                     'dueDate' => optional($task->due_date)->toDateString(),
                     'assignee' => $task->assignee,
+                    'isPublic' => (bool) $task->is_public,
                 ]);
         }
 

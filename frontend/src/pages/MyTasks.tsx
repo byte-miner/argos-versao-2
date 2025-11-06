@@ -253,6 +253,7 @@ const MyTasks: React.FC = () => {
                 contact_id: task.contactId,
                 atendimento_id: task.atendimentoId,
                 notes: task.notes ?? null,
+                is_public: task.isPublic,
             });
 
             await fetchTasks({ silent: true });
@@ -375,6 +376,12 @@ const MyTasks: React.FC = () => {
                                                             );
                                                         })}
                                                     </div>
+                                                    {task.isPublic && (
+                                                        <div className="mt-2 flex items-center gap-1 text-xs text-blue-600 dark:text-blue-300">
+                                                            <Icons.Info className="w-3 h-3" />
+                                                            <span>Esta tarefa é visível para todos os colaboradores.</span>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>

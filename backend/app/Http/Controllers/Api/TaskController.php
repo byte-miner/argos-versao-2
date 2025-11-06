@@ -27,7 +27,11 @@ class TaskController extends Controller
         $query = Task::with(['legalCase', 'contact', 'atendimento', 'assigneeUser'])
             ->where('tenant_id', $request->user()->tenant_id);
 
-        $query->where('assignee_id', $request->user()->id);
+        $query->where(function ($builder) use ($request) {
+            $builder
+                ->where('assignee_id', $request->user()->id)
+                ->orWhere('is_public', true);
+        });
 
         if ($request->filled('case_id')) {
             $query->where('case_id', $request->query('case_id'));
@@ -73,6 +77,7 @@ class TaskController extends Controller
             'assignee' => $payload['assignee'],
             'status' => $payload['status'],
             'notes' => $payload['notes'],
+            'is_public' => $payload['is_public'],
         ]);
 
         $task->refresh()->load(['legalCase', 'contact', 'atendimento', 'assigneeUser']);
@@ -112,6 +117,7 @@ class TaskController extends Controller
             'assignee' => $payload['assignee'],
             'status' => $payload['status'],
             'notes' => $payload['notes'],
+            'is_public' => $payload['is_public'],
         ]);
 
         $task->load(['legalCase', 'contact', 'atendimento', 'assigneeUser']);
@@ -136,6 +142,10 @@ class TaskController extends Controller
                 'status' => ['label' => 'status'],
                 'assignee' => ['label' => 'responsável'],
                 'notes' => ['label' => 'descrição'],
+                'is_public' => [
+                    'label' => 'visibilidade',
+                    'format' => fn ($value) => $value ? 'pública' : 'restrita',
+                ],
             ]
         );
 
@@ -166,6 +176,7 @@ class TaskController extends Controller
             'atendimento_id' => ['nullable', 'uuid'],
             'assignee_id' => ['required', 'integer'],
             'notes' => ['nullable', 'string'],
+            'is_public' => ['nullable', 'boolean'],
         ]);
 
         $relatedCase = $data['related_case'] ?? null;
@@ -212,6 +223,7 @@ class TaskController extends Controller
             'assignee' => $assignee->name,
             'status' => $data['status'],
             'notes' => $data['notes'] ?? null,
+            'is_public' => isset($data['is_public']) ? (bool) $data['is_public'] : false,
         ];
     }
 
@@ -219,7 +231,11 @@ class TaskController extends Controller
     {
         return Task::with(['legalCase', 'contact', 'atendimento', 'assigneeUser'])
             ->where('tenant_id', $user->tenant_id)
-            ->where('assignee_id', $user->id)
+            ->where(function ($query) use ($user) {
+                $query
+                    ->where('assignee_id', $user->id)
+                    ->orWhere('is_public', true);
+            })
             ->where('id', $taskId)
             ->firstOrFail();
     }
@@ -238,6 +254,7 @@ class TaskController extends Controller
             'assignee' => $task->assigneeUser?->name ?? $task->assignee,
             'status' => $task->status,
             'notes' => $task->notes,
+            'isPublic' => (bool) $task->is_public,
             'case' => $task->legalCase ? [
                 'id' => $task->legalCase->id,
                 'title' => $task->legalCase->title,

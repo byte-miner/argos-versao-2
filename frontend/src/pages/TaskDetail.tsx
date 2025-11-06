@@ -22,6 +22,7 @@ type FormState = {
     contactId: string | null;
     atendimentoId: string | null;
     notes: string;
+    isPublic: boolean;
 };
 
 const STATUS_OPTIONS: Task['status'][] = ['Pendente', 'Atrasada', 'Concluída'];
@@ -44,6 +45,7 @@ const TaskDetail: React.FC = () => {
         contactId: null,
         atendimentoId: null,
         notes: '',
+        isPublic: false,
     });
     const [saving, setSaving] = useState(false);
     const [deleting, setDeleting] = useState(false);
@@ -72,6 +74,7 @@ const TaskDetail: React.FC = () => {
                 contactId: data.contactId ?? null,
                 atendimentoId: data.atendimentoId ?? null,
                 notes: data.notes ?? '',
+                isPublic: data.isPublic,
             });
         } catch (err) {
             console.error('Falha ao carregar a tarefa', err);
@@ -112,6 +115,11 @@ const TaskDetail: React.FC = () => {
     const handleChange = (field: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const value = event.target.value;
         setForm(prev => ({ ...prev, [field]: value }));
+    };
+
+    const handlePublicToggle = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const checked = event.target.checked;
+        setForm(prev => ({ ...prev, isPublic: checked }));
     };
 
     const submitUpdate = async (overrides?: Partial<FormState>) => {
@@ -158,6 +166,7 @@ const TaskDetail: React.FC = () => {
                 contact_id: payload.contactId,
                 atendimento_id: payload.atendimentoId,
                 notes: trimmedNotes || null,
+                is_public: payload.isPublic,
             });
 
             setSuccess('Tarefa atualizada com sucesso.');
@@ -167,6 +176,7 @@ const TaskDetail: React.FC = () => {
                 assigneeId: payload.assigneeId,
                 relatedCase: trimmedRelatedCase || 'Sem vínculo',
                 notes: trimmedNotes,
+                isPublic: payload.isPublic,
             });
             await loadTask();
         } catch (err) {
@@ -376,6 +386,13 @@ const TaskDetail: React.FC = () => {
                     </div>
                 )}
 
+                {form.isPublic && (
+                    <div className="flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700 dark:border-blue-800/60 dark:bg-blue-900/20 dark:text-blue-200">
+                        <Icons.Info className="w-4 h-4" />
+                        Esta tarefa é visível para todos os colaboradores.
+                    </div>
+                )}
+
                 {loading ? (
                     renderSkeleton()
                 ) : (
@@ -493,6 +510,22 @@ const TaskDetail: React.FC = () => {
                                                     }));
                                                 }}
                                             />
+                                        </div>
+
+                                        <div className="flex items-start gap-3 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/60">
+                                            <input
+                                                id="task-detail-public"
+                                                type="checkbox"
+                                                checked={form.isPublic}
+                                                onChange={handlePublicToggle}
+                                                className="mt-1 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue dark:border-gray-600"
+                                            />
+                                            <label htmlFor="task-detail-public" className="text-sm text-gray-600 dark:text-gray-300">
+                                                Tornar esta tarefa visível para todos os colaboradores.
+                                                <span className="block text-xs text-gray-500 dark:text-gray-400">
+                                                    Tarefas públicas aparecem em destaque nas listas da equipe.
+                                                </span>
+                                            </label>
                                         </div>
 
                                         <div className="flex items-center justify-end gap-3">
