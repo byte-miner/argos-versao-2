@@ -99,6 +99,18 @@ class TaskController extends Controller
         $this->notifyTaskMentions($request->user(), $payload['notes'] ?? null, $task, $tenantUsers);
         $this->notifyTaskPublicVisibility($request->user(), $task, true);
 
+        $this->activityLogger->logAction(
+            $request->user(),
+            $task,
+            'created',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
+
         return response()->json($this->transform($task), 201);
     }
 
@@ -106,6 +118,18 @@ class TaskController extends Controller
     {
         $task = $this->findForUser($request->user(), $id)
             ->load(['legalCase', 'contact', 'atendimento', 'assigneeUser']);
+
+        $this->activityLogger->logAction(
+            $request->user(),
+            $task,
+            'viewed',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
 
         return response()->json($this->transform($task));
     }
@@ -172,7 +196,12 @@ class TaskController extends Controller
                         ],
                     ]
                     : []
-            )
+            ),
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
         );
 
         return response()->json($this->transform($task));
@@ -181,6 +210,19 @@ class TaskController extends Controller
     public function destroy(Request $request, string $id): JsonResponse
     {
         $task = $this->findForUser($request->user(), $id);
+
+        $this->activityLogger->logAction(
+            $request->user(),
+            $task,
+            'deleted',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
+
         $task->delete();
 
         return response()->json(['message' => 'Task removed']);

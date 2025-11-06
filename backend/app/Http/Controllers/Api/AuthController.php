@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -11,6 +12,10 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    public function __construct(private ActivityLogger $activityLogger)
+    {
+    }
+
     public function csrf(): JsonResponse
     {
         return response()->json(['status' => 'ok']);
@@ -35,6 +40,18 @@ class AuthController extends Controller
             'api_token' => hash('sha256', $plainToken),
         ])->save();
 
+        $this->activityLogger->logAction(
+            $user,
+            $user,
+            'login',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
+
         return response()->json([
             'access_token' => $plainToken,
             'token_type' => 'Bearer',
@@ -57,6 +74,18 @@ class AuthController extends Controller
             $user->forceFill([
                 'api_token' => null,
             ])->save();
+
+            $this->activityLogger->logAction(
+                $user,
+                $user,
+                'logout',
+                null,
+                [
+                    'ip' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                    'path' => $request->path(),
+                ]
+            );
         }
 
         return response()->json(['message' => 'Logout efetuado com sucesso.']);

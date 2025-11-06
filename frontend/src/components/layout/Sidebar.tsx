@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Icons } from '../icons/Icons';
 import { cn } from '../../lib/utils';
@@ -372,6 +372,23 @@ const Sidebar: React.FC = () => {
 
     const unreadCount = notifications.filter(n => !n.read).length;
 
+    const adminNavGroups = useMemo(() => {
+        if (user?.role !== 'administrador') {
+            return [];
+        }
+
+        return [
+            {
+                title: 'Administração',
+                items: [
+                    { path: '/app/auditoria', label: 'Auditoria', icon: Icons.FolderSearch },
+                ],
+            },
+        ];
+    }, [user?.role]);
+
+    const navigationGroups = useMemo(() => [...navGroups, ...adminNavGroups], [adminNavGroups]);
+
 
   return (
     <>
@@ -429,7 +446,7 @@ const Sidebar: React.FC = () => {
         </div>
 
         <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
-            {navGroups.map((group, groupIndex) => (
+            {navigationGroups.map((group, groupIndex) => (
                 <div key={group.title}>
                     {groupIndex > 0 && <div className={cn("my-2 border-t border-gray-200/60 dark:border-gray-700/60", isCollapsed && "mx-2")} />}
                     

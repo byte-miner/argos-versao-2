@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Atendimento;
 use App\Models\Contact;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use App\Services\NotificationService;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -16,7 +18,7 @@ use Illuminate\Validation\Rule;
 
 class AtendimentoController extends Controller
 {
-    public function __construct(private NotificationService $notifications)
+    public function __construct(private NotificationService $notifications, private ActivityLogger $activityLogger)
     {
     }
 
@@ -61,6 +63,18 @@ class AtendimentoController extends Controller
         $this->notifyAssignment($request->user(), $record);
         $this->notifyMentions($request->user(), $record->notes, $record, $tenantUsers);
 
+        $this->activityLogger->logAction(
+            $request->user(),
+            $record,
+            'created',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
+
         return response()->json($this->transform($record), 201);
     }
 
@@ -69,12 +83,25 @@ class AtendimentoController extends Controller
         $record = $this->findForTenant($request->user()->tenant_id, $id)
             ->load(['contact', 'tasks', 'responsibleUser']);
 
+        $this->activityLogger->logAction(
+            $request->user(),
+            $record,
+            'viewed',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
+
         return response()->json($this->transform($record));
     }
 
     public function update(Request $request, string $id): JsonResponse
     {
         $record = $this->findForTenant($request->user()->tenant_id, $id);
+        $original = $record->getOriginal();
         $data = $this->validatePayload($request, $record);
         $previousResponsibleId = $record->responsible_user_id;
 
@@ -105,12 +132,53 @@ class AtendimentoController extends Controller
 
         $this->notifyMentions($request->user(), $record->notes, $record, $tenantUsers);
 
+        $this->activityLogger->logFieldChanges(
+            $request->user(),
+            $record,
+            $original,
+            [
+                'title' => ['label' => 'assunto'],
+                'channel' => ['label' => 'canal'],
+                'status' => ['label' => 'status'],
+                'start_date' => [
+                    'label' => 'data do atendimento',
+                    'format' => fn ($value) => $value ? Carbon::parse($value)->format('d/m/Y') : 'sem data',
+                ],
+                'responsible' => ['label' => 'responsável'],
+                'value' => [
+                    'label' => 'valor',
+                    'format' => fn ($value) => $value !== null
+                        ? 'R$ '.number_format((float) $value, 2, ',', '.')
+                        : 'sem valor',
+                ],
+                'notes' => ['label' => 'observações'],
+            ],
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
+
         return response()->json($this->transform($record));
     }
 
     public function destroy(Request $request, string $id): JsonResponse
     {
         $record = $this->findForTenant($request->user()->tenant_id, $id);
+
+        $this->activityLogger->logAction(
+            $request->user(),
+            $record,
+            'deleted',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
+
         $record->delete();
 
         return response()->json(['message' => 'Atendimento removed']);

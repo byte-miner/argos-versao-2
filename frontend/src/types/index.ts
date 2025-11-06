@@ -210,3 +210,33 @@ export interface ActivityEntry {
     to: string | null;
   }>;
 }
+
+export interface AuditLogEntry {
+  id: string;
+  action: string;
+  summary: string;
+  timestamp: string;
+  user: {
+    id: number;
+    name: string;
+    email: string;
+  } | null;
+  resource: {
+    type: string;
+    label: string;
+    id: string;
+    url?: string | null;
+  };
+  changes: Array<{
+    field: string;
+    label: string;
+    from: unknown;
+    to: unknown;
+  }>;
+  context: {
+    ip?: string | null;
+    userAgent?: string | null;
+    path?: string | null;
+    extra?: Record<string, unknown>;
+  };
+}

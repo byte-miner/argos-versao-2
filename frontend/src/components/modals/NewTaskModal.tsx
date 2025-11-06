@@ -43,7 +43,6 @@ interface NewTaskModalProps {
     defaults?: TaskDefaults;
     fixedContactId?: string;
     fixedAtendimentoId?: string;
-    contextNotes?: string | null;
 }
 
 const PRIORITY_OPTIONS: Priority[] = ['Baixa', 'Média', 'Alta'];
@@ -64,7 +63,6 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
     defaults,
     fixedContactId,
     fixedAtendimentoId,
-    contextNotes,
 }) => {
     const { user } = useAuth();
     const { users, loading: usersLoading, error: usersError } = useUsers();
@@ -467,23 +465,12 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
                             </div>
                         </div>
 
-                        {contextNotes && (
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                    Observações do atendimento
-                                </label>
-                                <div className="rounded-md border border-dashed border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-300">
-                                    {contextNotes}
-                                </div>
-                            </div>
-                        )}
-
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Novas observações</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Informações</label>
                             <textarea
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
-                                placeholder="Registre observações adicionais (opcional)"
+                                placeholder="Registre informações adicionais (opcional)"
                                 className="w-full min-h-[72px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                             />
                             <MentionHelper

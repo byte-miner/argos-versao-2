@@ -72,6 +72,18 @@ class ContactController extends Controller
             }
         }
 
+        $this->activityLogger->logAction(
+            $request->user(),
+            $contact,
+            'created',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
+
         return response()->json($this->transform($contact, true), 201);
     }
 
@@ -79,6 +91,18 @@ class ContactController extends Controller
     {
         $contact = $this->findForTenant($request->user()->tenant_id, $id)
             ->load(['notes.user', 'attendimentos.tasks', 'tasks', 'responsibleUser']);
+
+        $this->activityLogger->logAction(
+            $request->user(),
+            $contact,
+            'viewed',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
 
         return response()->json($this->transform($contact, true));
     }
@@ -135,6 +159,11 @@ class ContactController extends Controller
                 'phone' => ['label' => 'telefone'],
                 'address' => ['label' => 'endereço'],
                 'responsible' => ['label' => 'responsável'],
+            ],
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
             ]
         );
 
@@ -144,6 +173,19 @@ class ContactController extends Controller
     public function destroy(Request $request, string $id): JsonResponse
     {
         $contact = $this->findForTenant($request->user()->tenant_id, $id);
+
+        $this->activityLogger->logAction(
+            $request->user(),
+            $contact,
+            'deleted',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
+
         $contact->delete();
 
         return response()->json(['message' => 'Contact removed']);

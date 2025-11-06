@@ -23,10 +23,12 @@ class ActivityLog extends Model
         'loggable_id',
         'action',
         'changes',
+        'context',
     ];
 
     protected $casts = [
         'changes' => 'array',
+        'context' => 'array',
     ];
 
     public function tenant(): BelongsTo

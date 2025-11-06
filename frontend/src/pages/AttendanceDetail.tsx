@@ -377,38 +377,8 @@ const AttendanceDetail: React.FC = () => {
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
-                                            <div>
-                                                <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Assunto</p>
-                                                <p className="text-base font-semibold text-gray-800 dark:text-gray-100">{attendance.title}</p>
-                                            </div>
-                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                                                <div>
-                                                    <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Canal</p>
-                                                    <p>{attendance.channel}</p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Status</p>
-                                                    <p>{attendance.status}</p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Data</p>
-                                                    <p>{formatDate(attendance.startDate)}</p>
-                                                </div>
-                                            </div>
-                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                                <div>
-                                                    <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Responsável</p>
-                                                    <p>{attendance.responsible}</p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Valor</p>
-                                                    <p>{formatCurrency(attendance.value)}</p>
-                                                </div>
-                                            </div>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">
-                                                Clique em &quot;Editar informações&quot; para atualizar os dados do atendimento.
-                                            </p>
+                                        <div className="rounded-md border border-dashed border-gray-300 bg-gray-50 px-4 py-5 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-300">
+                                            Clique em <span className="font-semibold text-brand-blue">“Editar informações”</span> para expandir e atualizar os dados deste atendimento.
                                         </div>
                                     )}
                                 </CardContent>
@@ -568,7 +538,6 @@ const AttendanceDetail: React.FC = () => {
                         }}
                         fixedContactId={attendance.contactId ?? undefined}
                         fixedAtendimentoId={attendance.id}
-                        contextNotes={attendance.notes ?? null}
                     />
                 )}
             </div>

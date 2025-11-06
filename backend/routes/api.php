@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\TenantController;
+use App\Http\Controllers\Api\AuditLogController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -45,6 +46,7 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead']);
 
     Route::middleware('role:administrador')->group(function () {
+        Route::get('/audit-logs', [AuditLogController::class, 'index']);
         Route::apiResource('users', UserController::class)->except(['show']);
         Route::apiResource('tenants', TenantController::class)->except(['show']);
     });

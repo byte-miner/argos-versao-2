@@ -81,6 +81,18 @@ class CaseController extends Controller
         $this->notifyCaseAssignment($request->user(), $case);
         $this->notifyCaseMentions($request->user(), $case, $payload, $tenantUsers);
 
+        $this->activityLogger->logAction(
+            $request->user(),
+            $case,
+            'created',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
+
         return response()->json($this->transform($case), 201);
     }
 
@@ -88,6 +100,18 @@ class CaseController extends Controller
     {
         $case = $this->findForTenant($request->user()->tenant_id, $id)
             ->load(['contact', 'responsibleUser']);
+
+        $this->activityLogger->logAction(
+            $request->user(),
+            $case,
+            'viewed',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
 
         return response()->json($this->transform($case));
     }
@@ -158,6 +182,11 @@ class CaseController extends Controller
                 ],
                 'description' => ['label' => 'descrição'],
                 'internal_notes' => ['label' => 'anotações internas'],
+            ],
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
             ]
         );
 
@@ -167,6 +196,19 @@ class CaseController extends Controller
     public function destroy(Request $request, string $id): JsonResponse
     {
         $case = $this->findForTenant($request->user()->tenant_id, $id);
+
+        $this->activityLogger->logAction(
+            $request->user(),
+            $case,
+            'deleted',
+            null,
+            [
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'path' => $request->path(),
+            ]
+        );
+
         $case->delete();
 
         return response()->json(['message' => 'Case removed']);
