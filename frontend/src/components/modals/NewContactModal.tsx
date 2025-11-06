@@ -18,11 +18,12 @@ type ContactNote = {
 interface NewContactModalProps {
     open: boolean;
     onClose: () => void;
+    onCreated?: (contact: Contact) => void;
 }
 
 const civilStatusOptions = ['Solteiro', 'Casado', 'Divorciado', 'Viúvo', 'União Estável'];
 
-const NewContactModal: React.FC<NewContactModalProps> = ({ open, onClose }) => {
+const NewContactModal: React.FC<NewContactModalProps> = ({ open, onClose, onCreated }) => {
     const { user } = useAuth();
     const { users, loading: usersLoading, error: usersError } = useUsers();
 
@@ -116,6 +117,7 @@ const NewContactModal: React.FC<NewContactModalProps> = ({ open, onClose }) => {
                 tags: [],
             });
             setContact(response.data);
+            onCreated?.(response.data);
         } catch (error) {
             console.error('Failed to create contact', error);
             const axiosErr = error as AxiosError<{ message?: string; errors?: Record<string, string[]> }>;
