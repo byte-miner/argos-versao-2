@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class TaskController extends Controller
@@ -24,14 +25,20 @@ class TaskController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $hasPublicColumn = Schema::hasColumn('tasks', 'is_public');
+
         $query = Task::with(['legalCase', 'contact', 'atendimento', 'assigneeUser'])
             ->where('tenant_id', $request->user()->tenant_id);
 
-        $query->where(function ($builder) use ($request) {
-            $builder
-                ->where('assignee_id', $request->user()->id)
-                ->orWhere('is_public', true);
-        });
+        if ($hasPublicColumn) {
+            $query->where(function ($builder) use ($request) {
+                $builder
+                    ->where('assignee_id', $request->user()->id)
+                    ->orWhere('is_public', true);
+            });
+        } else {
+            $query->where('assignee_id', $request->user()->id);
+        }
 
         if ($request->filled('case_id')) {
             $query->where('case_id', $request->query('case_id'));
@@ -77,7 +84,11 @@ class TaskController extends Controller
             'assignee' => $payload['assignee'],
             'status' => $payload['status'],
             'notes' => $payload['notes'],
-            'is_public' => $payload['is_public'],
+            ...(
+                Schema::hasColumn('tasks', 'is_public')
+                    ? ['is_public' => $payload['is_public']]
+                    : []
+            ),
         ]);
 
         $task->refresh()->load(['legalCase', 'contact', 'atendimento', 'assigneeUser']);
@@ -117,7 +128,11 @@ class TaskController extends Controller
             'assignee' => $payload['assignee'],
             'status' => $payload['status'],
             'notes' => $payload['notes'],
-            'is_public' => $payload['is_public'],
+            ...(
+                Schema::hasColumn('tasks', 'is_public')
+                    ? ['is_public' => $payload['is_public']]
+                    : []
+            ),
         ]);
 
         $task->load(['legalCase', 'contact', 'atendimento', 'assigneeUser']);
@@ -133,20 +148,26 @@ class TaskController extends Controller
             $request->user(),
             $task,
             $original,
-            [
-                'title' => ['label' => 'título'],
-                'due_date' => [
-                    'label' => 'data de vencimento',
-                    'format' => fn ($value) => $value ? Carbon::parse($value)->format('d/m/Y') : 'sem data',
+            array_merge(
+                [
+                    'title' => ['label' => 'título'],
+                    'due_date' => [
+                        'label' => 'data de vencimento',
+                        'format' => fn ($value) => $value ? Carbon::parse($value)->format('d/m/Y') : 'sem data',
+                    ],
+                    'status' => ['label' => 'status'],
+                    'assignee' => ['label' => 'responsável'],
+                    'notes' => ['label' => 'descrição'],
                 ],
-                'status' => ['label' => 'status'],
-                'assignee' => ['label' => 'responsável'],
-                'notes' => ['label' => 'descrição'],
-                'is_public' => [
-                    'label' => 'visibilidade',
-                    'format' => fn ($value) => $value ? 'pública' : 'restrita',
-                ],
-            ]
+                Schema::hasColumn('tasks', 'is_public')
+                    ? [
+                        'is_public' => [
+                            'label' => 'visibilidade',
+                            'format' => fn ($value) => $value ? 'pública' : 'restrita',
+                        ],
+                    ]
+                    : []
+            )
         );
 
         return response()->json($this->transform($task));
@@ -166,7 +187,9 @@ class TaskController extends Controller
             'assignee_id' => $request->input('assignee_id') ?? $request->input('assigneeId'),
         ]);
 
-        $data = $request->validate([
+        $hasPublicColumn = Schema::hasColumn('tasks', 'is_public');
+
+        $rules = [
             'title' => ['required', 'string', 'max:255'],
             'due_date' => ['nullable', 'date'],
             'status' => ['required', 'string', 'max:50'],
@@ -176,8 +199,13 @@ class TaskController extends Controller
             'atendimento_id' => ['nullable', 'uuid'],
             'assignee_id' => ['required', 'integer'],
             'notes' => ['nullable', 'string'],
-            'is_public' => ['nullable', 'boolean'],
-        ]);
+        ];
+
+        if ($hasPublicColumn) {
+            $rules['is_public'] = ['nullable', 'boolean'];
+        }
+
+        $data = $request->validate($rules);
 
         $relatedCase = $data['related_case'] ?? null;
         $caseId = $data['case_id'] ?? null;
@@ -223,25 +251,36 @@ class TaskController extends Controller
             'assignee' => $assignee->name,
             'status' => $data['status'],
             'notes' => $data['notes'] ?? null,
-            'is_public' => isset($data['is_public']) ? (bool) $data['is_public'] : false,
+            'is_public' => $hasPublicColumn ? (bool) ($data['is_public'] ?? false) : false,
         ];
     }
 
     private function findForUser(User $user, string $taskId): Task
     {
-        return Task::with(['legalCase', 'contact', 'atendimento', 'assigneeUser'])
-            ->where('tenant_id', $user->tenant_id)
-            ->where(function ($query) use ($user) {
+        $hasPublicColumn = Schema::hasColumn('tasks', 'is_public');
+
+        $builder = Task::with(['legalCase', 'contact', 'atendimento', 'assigneeUser'])
+            ->where('tenant_id', $user->tenant_id);
+
+        if ($hasPublicColumn) {
+            $builder->where(function ($query) use ($user) {
                 $query
                     ->where('assignee_id', $user->id)
                     ->orWhere('is_public', true);
-            })
+            });
+        } else {
+            $builder->where('assignee_id', $user->id);
+        }
+
+        return $builder
             ->where('id', $taskId)
             ->firstOrFail();
     }
 
     private function transform(Task $task): array
     {
+        $hasPublicColumn = Schema::hasColumn('tasks', 'is_public');
+
         return [
             'id' => $task->id,
             'caseId' => $task->case_id,
@@ -254,7 +293,7 @@ class TaskController extends Controller
             'assignee' => $task->assigneeUser?->name ?? $task->assignee,
             'status' => $task->status,
             'notes' => $task->notes,
-            'isPublic' => (bool) $task->is_public,
+            'isPublic' => $hasPublicColumn ? (bool) $task->is_public : false,
             'case' => $task->legalCase ? [
                 'id' => $task->legalCase->id,
                 'title' => $task->legalCase->title,

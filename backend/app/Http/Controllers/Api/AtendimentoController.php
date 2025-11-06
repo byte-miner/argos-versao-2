@@ -184,6 +184,8 @@ class AtendimentoController extends Controller
 
         $hasResponsibleColumn = Schema::hasColumn('attendimentos', 'responsible_user_id');
 
+        $hasPublicColumn = Schema::hasColumn('tasks', 'is_public');
+
         return [
             'id' => $record->id,
             'title' => $record->title,
@@ -213,7 +215,7 @@ class AtendimentoController extends Controller
                     'dueDate' => optional($task->due_date)->toDateString(),
                     'assignee' => $task->assignee,
                     'assigneeId' => $task->assignee_id,
-                    'isPublic' => (bool) $task->is_public,
+                    'isPublic' => $hasPublicColumn ? (bool) $task->is_public : false,
                 ]),
         ];
     }

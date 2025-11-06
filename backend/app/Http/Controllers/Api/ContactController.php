@@ -216,6 +216,7 @@ class ContactController extends Controller
         }
 
         if ($withRelations) {
+            $hasPublicColumn = Schema::hasColumn('tasks', 'is_public');
             $contact->loadMissing(['notes.user', 'attendimentos.tasks', 'tasks']);
             $payload['notes'] = $contact->notes
                 ->sortByDesc('created_at')
@@ -244,7 +245,7 @@ class ContactController extends Controller
                             'title' => $task->title,
                             'status' => $task->status,
                             'dueDate' => optional($task->due_date)->toDateString(),
-                            'isPublic' => (bool) $task->is_public,
+                            'isPublic' => $hasPublicColumn ? (bool) $task->is_public : false,
                         ]),
                 ]);
 
@@ -257,7 +258,7 @@ class ContactController extends Controller
                     'status' => $task->status,
                     'dueDate' => optional($task->due_date)->toDateString(),
                     'assignee' => $task->assignee,
-                    'isPublic' => (bool) $task->is_public,
+                    'isPublic' => $hasPublicColumn ? (bool) $task->is_public : false,
                 ]);
         }
 
