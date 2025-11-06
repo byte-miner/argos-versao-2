@@ -30,6 +30,7 @@ export interface Case {
   distributedDate: string;
   responsible: string;
   responsibleUserId?: number | null;
+  contactId?: string | null;
   description?: string | null;
   internalNotes?: string | null;
 }

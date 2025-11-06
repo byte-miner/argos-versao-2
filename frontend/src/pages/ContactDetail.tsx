@@ -627,7 +627,6 @@ const ContactDetail: React.FC = () => {
                         </Card>
                     </div>
                 </div>
-            )}
 
             <Card>
                 <CardHeader>
@@ -637,6 +636,8 @@ const ContactDetail: React.FC = () => {
                     {id && <CommentsSection resource="contacts" resourceId={id} />}
                 </CardContent>
             </Card>
+
+            </div>
 
             <NewAttendanceModal
                 open={attendanceModalOpen}
