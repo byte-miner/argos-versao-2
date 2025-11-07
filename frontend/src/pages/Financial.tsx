@@ -86,8 +86,8 @@ const FluxoDeCaixaView: React.FC<FluxoDeCaixaViewProps> = ({ financials }) => {
                                 <kpi.icon className={cn('w-6 h-6 text-brand-blue', kpi.color)} />
                             </div>
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">{kpi.title}</p>
-                                <p className={cn('text-2xl font-semibold', kpi.value >= 0 ? 'text-gray-800 dark:text-gray-200' : 'text-red-600 dark:text-red-500')}>
+                                <p className="body-muted">{kpi.title}</p>
+                                <p className={cn('text-metric', kpi.value < 0 && 'text-red-600 dark:text-red-500')}>
                                     {formatCurrency(kpi.value)}
                                 </p>
                             </div>
@@ -347,7 +347,7 @@ const Financial: React.FC = () => {
             <div className="p-4">
                 <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                        <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Financeiro</h2>
+                        <h2 className="heading-2">Financeiro</h2>
                         <Button variant="primary" className="px-4 py-2">ADICIONAR LANÇAMENTO</Button>
                     </div>
 

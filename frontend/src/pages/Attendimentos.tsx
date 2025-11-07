@@ -165,7 +165,7 @@ const Attendimentos: React.FC = () => {
             <div className="space-y-4 p-4 sm:p-4">
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div>
-                        <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Atendimentos</h2>
+                        <h2 className="heading-2">Atendimentos</h2>
                         <p className="text-sm text-gray-500 dark:text-gray-400">Centralize os registros de contato com clientes e gere tarefas a partir dos atendimentos.</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">

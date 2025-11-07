@@ -147,7 +147,7 @@ const DayOrWeekView: FC<{ date: Date; events: AgendaEvent[], days: number }> = (
                     <div key={index} className={cn("border-b dark:border-gray-700", days === 7 && "border-r dark:border-gray-700")}>
                         <div className="text-center p-2 border-b dark:border-gray-700">
                             <p className="text-sm text-gray-500 dark:text-gray-400">{day.toLocaleDateString('pt-BR', { weekday: 'short' })}</p>
-                            <p className={cn("text-2xl font-light", areDatesOnSameDay(day, today) && "text-brand-blue")}>{day.getDate()}</p>
+                            <p className={cn("text-metric", areDatesOnSameDay(day, today) && "text-brand-blue")}>{day.getDate()}</p>
                         </div>
                         <div className="p-2 space-y-2 min-h-[400px]">
                             {dayEvents.length > 0 ? dayEvents.map(event => (
@@ -289,7 +289,7 @@ const Agenda: React.FC = () => {
                 <div className="space-y-4">
                     <AddEventModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
                     <div className="flex justify-between items-center">
-                        <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Agenda</h2>
+                        <h2 className="heading-2">Agenda</h2>
                         <Button variant="primary" onClick={() => setIsModalOpen(true)}>
                             <Icons.Plus className="w-4 h-4 mr-2" />
                             ADICIONAR COMPROMISSO

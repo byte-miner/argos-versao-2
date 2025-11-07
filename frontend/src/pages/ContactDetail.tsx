@@ -282,7 +282,7 @@ const ContactDetail: React.FC = () => {
                             <Icons.ArrowLeft className="w-4 h-4 mr-2" /> Voltar
                         </button>
                         <div className="flex flex-wrap items-center gap-3">
-                            <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">{contact?.name ?? 'Contato'}</h1>
+                            <h1 className="heading-2">{contact?.name ?? 'Contato'}</h1>
                             {contact && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700 dark:bg-blue-900/40 dark:text-blue-200">
                                     <Icons.Contact className="w-3 h-3" />
@@ -296,19 +296,19 @@ const ContactDetail: React.FC = () => {
                         {contact && (
                             <dl className="grid grid-cols-1 gap-3 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2 lg:grid-cols-4">
                                 <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">E-mail</dt>
+                                    <dt className="eyebrow">E-mail</dt>
                                     <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{contact.email || '—'}</dd>
                                 </div>
                                 <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Telefone</dt>
+                                    <dt className="eyebrow">Telefone</dt>
                                     <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{contact.phone || '—'}</dd>
                                 </div>
                                 <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Responsável</dt>
+                                    <dt className="eyebrow">Responsável</dt>
                                     <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{contact.responsible || 'Não informado'}</dd>
                                 </div>
                                 <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Tags</dt>
+                                    <dt className="eyebrow">Tags</dt>
                                     <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">
                                         {contact.tags.length > 0 ? contact.tags.join(', ') : '—'}
                                     </dd>
@@ -480,13 +480,13 @@ const ContactDetail: React.FC = () => {
                                             { label: 'Responsável', value: contact.responsible ?? 'Não informado' },
                                         ].map(item => (
                                             <div key={item.label} className="rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
-                                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">{item.label}</dt>
+                                                <dt className="eyebrow">{item.label}</dt>
                                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{item.value}</dd>
                                             </div>
                                         ))}
                                         {contact.tags.length > 0 && (
                                             <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800 sm:col-span-2">
-                                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Tags</dt>
+                                                <dt className="eyebrow">Tags</dt>
                                                 <dd className="mt-2 flex flex-wrap gap-2">
                                                     {contact.tags.map(tag => (
                                                         <span

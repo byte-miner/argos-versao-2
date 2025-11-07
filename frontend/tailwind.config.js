@@ -8,6 +8,10 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"InterVariable"', '"Inter"', 'system-ui', 'sans-serif'],
+        display: ['"Lexend"', '"Inter"', 'system-ui', 'sans-serif'],
+      },
       colors: {
         'brand-blue': '#6366f1',
         'brand-green': '#2ECC71',

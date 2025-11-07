@@ -55,7 +55,7 @@ const Login: React.FC = () => {
                 {/* Right Panel */}
                 <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
                     <div className="w-full max-w-sm mx-auto">
-                        <h2 className="text-2xl md:text-3xl font-light text-gray-800 dark:text-gray-100 mb-2">Bem-vindo de volta</h2>
+                        <h2 className="heading-2 mb-2">Bem-vindo de volta</h2>
                         <p className="text-gray-500 dark:text-gray-400 mb-8">Acesse sua conta para gerenciar seu escritório.</p>
                         
                         <form className="space-y-4" onSubmit={handleLogin}>

@@ -228,7 +228,7 @@ const AuditLogs: React.FC = () => {
             <div className="p-4 space-y-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-light text-gray-800 dark:text-gray-100">Auditoria</h1>
+                        <h1 className="heading-2">Auditoria</h1>
                         <p className="text-sm text-gray-500 dark:text-gray-400">
                             Acompanhe criações, atualizações e exclusões realizadas pela equipe.
                         </p>

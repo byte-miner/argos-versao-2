@@ -164,7 +164,7 @@ const Documentos: React.FC = () => {
             <div className="p-4">
                 <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                        <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Modelos de Documentos</h2>
+                        <h2 className="heading-2">Modelos de Documentos</h2>
                         <div className="flex items-center space-x-2">
                             <Button variant="primary" className="px-4 py-2">
                                 <Icons.Plus className="w-4 h-4 mr-2" />

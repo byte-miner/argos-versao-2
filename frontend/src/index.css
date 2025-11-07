@@ -1,14 +1,84 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  html {
+    font-size: 15px;
+  }
+
   body {
+    @apply font-sans bg-slate-50 text-gray-800 antialiased;
     background-image: linear-gradient(135deg, #f3f7ff 0%, #ffffff 48%, #e7efff 100%);
   }
 
   body.dark {
+    @apply text-gray-200;
     background-image: linear-gradient(135deg, #0f172a 0%, #111827 50%, #0b1220 100%);
+  }
+
+  h1 {
+    @apply font-display text-[1.85rem] sm:text-[2.15rem] leading-tight text-gray-900 dark:text-gray-100;
+  }
+
+  h2 {
+    @apply font-display text-[1.5rem] sm:text-[1.8rem] leading-snug text-gray-900 dark:text-gray-100;
+  }
+
+  h3 {
+    @apply font-display text-[1.25rem] leading-snug text-gray-900 dark:text-gray-100;
+  }
+
+  h4 {
+    @apply font-display text-lg leading-snug text-gray-900 dark:text-gray-100;
+  }
+
+  p {
+    @apply text-[0.93rem] leading-6 text-gray-700 dark:text-gray-300;
+  }
+
+  small {
+    @apply text-xs leading-5 text-gray-500 dark:text-gray-400;
+  }
+
+  a {
+    @apply text-brand-blue underline-offset-2 transition-colors duration-150;
+  }
+
+  a:hover {
+    @apply text-brand-blue/80;
+  }
+}
+
+@layer components {
+  .heading-1 {
+    @apply font-display text-[1.85rem] sm:text-[2.15rem] leading-tight text-gray-900 dark:text-gray-100;
+  }
+
+  .heading-2 {
+    @apply font-display text-[1.5rem] sm:text-[1.8rem] leading-snug text-gray-900 dark:text-gray-100;
+  }
+
+  .heading-3 {
+    @apply font-display text-[1.25rem] leading-snug text-gray-900 dark:text-gray-100;
+  }
+
+  .heading-4 {
+    @apply font-display text-lg leading-snug text-gray-900 dark:text-gray-100;
+  }
+
+  .text-metric {
+    @apply font-display text-[1.45rem] sm:text-[1.7rem] font-semibold text-gray-900 dark:text-gray-100;
+  }
+
+  .eyebrow {
+    @apply text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-gray-500 dark:text-gray-400;
+  }
+
+  .body-muted {
+    @apply text-sm text-gray-500 dark:text-gray-400;
   }
 }

@@ -199,7 +199,7 @@ const Notifications: React.FC = () => {
         <ContentWrapper>
             <div className="p-4">
                 <div className="space-y-4">
-                    <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Todas as Notificações</h2>
+                    <h2 className="heading-2">Todas as Notificações</h2>
                     <Card>
                         <CardHeader className="flex-row justify-between items-center">
                             <div className="flex space-x-1 bg-gray-100 dark:bg-gray-700 p-1 rounded-md">

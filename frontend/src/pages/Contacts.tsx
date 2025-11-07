@@ -234,7 +234,7 @@ const Contacts: React.FC = () => {
         <ContentWrapper>
             <div className="space-y-4 p-4 sm:p-4">
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                    <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Contatos</h2>
+                    <h2 className="heading-2">Contatos</h2>
                     <div className="flex flex-wrap items-center gap-2">
                         <Button variant="primary" className="px-4 py-2" onClick={() => setIsModalOpen(true)}>
                             ADICIONAR

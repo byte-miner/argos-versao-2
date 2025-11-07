@@ -343,7 +343,7 @@ const TaskDetail: React.FC = () => {
                             Voltar
                         </button>
                         <div className="flex flex-wrap items-center gap-3">
-                            <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">{task?.title ?? 'Detalhes da tarefa'}</h1>
+                            <h1 className="heading-2">{task?.title ?? 'Detalhes da tarefa'}</h1>
                             {task && (
                                 <span
                                     className={cn(
@@ -373,25 +373,25 @@ const TaskDetail: React.FC = () => {
                         )}
                         <dl className="grid grid-cols-1 gap-3 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2 lg:grid-cols-4">
                             <div className="rounded-md border border-white/70 bg-white/80 px-3 py-2 backdrop-blur dark:border-gray-700/60 dark:bg-gray-900/50">
-                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Data de vencimento</dt>
+                                <dt className="eyebrow">Data de vencimento</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">
                                     {task?.dueDate ? formatDate(task.dueDate) : 'Sem data'}
                                 </dd>
                             </div>
                             <div className="rounded-md border border-white/70 bg-white/80 px-3 py-2 backdrop-blur dark:border-gray-700/60 dark:bg-gray-900/50">
-                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Responsável</dt>
+                                <dt className="eyebrow">Responsável</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">
                                     {task?.assignee || 'Não definido'}
                                 </dd>
                             </div>
                             <div className="rounded-md border border-white/70 bg-white/80 px-3 py-2 backdrop-blur dark:border-gray-700/60 dark:bg-gray-900/50">
-                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Visibilidade</dt>
+                                <dt className="eyebrow">Visibilidade</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">
                                     {task?.isPublic ? 'Disponível para todos' : 'Restrita ao responsável'}
                                 </dd>
                             </div>
                             <div className="rounded-md border border-white/70 bg-white/80 px-3 py-2 backdrop-blur dark:border-gray-700/60 dark:bg-gray-900/50">
-                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Identificador</dt>
+                                <dt className="eyebrow">Identificador</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">
                                     {task?.id ?? '—'}
                                 </dd>
@@ -638,7 +638,7 @@ const TaskDetail: React.FC = () => {
                                                 <div className="flex items-start gap-2">
                                                     <div className="mt-0.5">{item.icon}</div>
                                                     <div className="flex-1">
-                                                        <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">{item.title}</p>
+                                                        <p className="eyebrow">{item.title}</p>
                                                         <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{item.label}</p>
                                                         {item.subtitle && <p className="text-xs text-gray-500 dark:text-gray-400">{item.subtitle}</p>}
                                                         {item.meta && <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">{item.meta}</p>}

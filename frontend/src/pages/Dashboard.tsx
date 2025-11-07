@@ -143,9 +143,9 @@ const Dashboard: React.FC = () => {
         <ContentWrapper>
             <div className="p-4">
                 <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                        <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Área de trabalho</h2>
-                        <div className="flex items-center space-x-2">
+                    <div className="flex items-center justify-between">
+                        <h2 className="heading-2">Área de trabalho</h2>
+                        <div className="flex items-center space-x-1.5">
                             <Button variant="ghost" className="p-2"><Icons.Printer className="w-5 h-5"/></Button>
                             <Button variant="ghost" className="p-2"><Icons.Paperclip className="w-5 h-5"/></Button>
                         </div>
@@ -255,18 +255,18 @@ const Dashboard: React.FC = () => {
                                     </div>
                                 </CardHeader>
                                 <CardContent>
-                                    <div className="flex justify-around text-center mb-4">
+                                        <div className="mb-3 grid grid-cols-3 gap-2 text-center">
                                         <div>
-                                            <p className="text-2xl font-light dark:text-gray-200">0</p>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">Concluídas</p>
+                                            <p className="text-metric">0</p>
+                                            <p className="body-muted">Concluídas</p>
                                         </div>
                                         <div>
-                                            <p className="text-2xl font-light text-red-500">0</p>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">Atrasadas</p>
+                                            <p className="text-metric text-red-500">0</p>
+                                            <p className="body-muted">Atrasadas</p>
                                         </div>
                                         <div>
-                                            <p className="text-2xl font-light dark:text-gray-200">1</p>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">A concluir</p>
+                                            <p className="text-metric">1</p>
+                                            <p className="body-muted">A concluir</p>
                                         </div>
                                     </div>
                                     <div style={{ width: '100%', height: 150 }}>

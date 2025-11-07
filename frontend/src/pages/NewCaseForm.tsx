@@ -254,7 +254,7 @@ const NewCaseForm: React.FC = () => {
     return (
         <ContentWrapper>
             <form onSubmit={handleSubmit} className="mx-auto max-w-4xl p-4">
-                <h2 className="mb-6 text-2xl font-light text-gray-800 dark:text-gray-200">Adicionar processo</h2>
+                <h2 className="heading-2 mb-4">Adicionar processo</h2>
 
                <div className="space-y-4">
                     <FormRow>

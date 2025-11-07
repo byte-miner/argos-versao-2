@@ -336,7 +336,7 @@ const CaseDetail: React.FC = () => {
                         </button>
                         <div className="flex flex-wrap items-center gap-3">
                             <div>
-                                <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">{caseData.caseNumber}</p>
+                                <p className="eyebrow">{caseData.caseNumber}</p>
                                 <h1 className="mt-1 text-3xl font-semibold text-gray-800 dark:text-gray-100">{caseData.title}</h1>
                             </div>
                             <span
@@ -365,19 +365,19 @@ const CaseDetail: React.FC = () => {
                         </div>
                         <dl className="grid grid-cols-1 gap-3 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2 lg:grid-cols-4">
                             <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Juízo</dt>
+                                <dt className="eyebrow">Juízo</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{caseData.court || '—'}</dd>
                             </div>
                             <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Responsável</dt>
+                                <dt className="eyebrow">Responsável</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{caseData.responsible || 'Não informado'}</dd>
                             </div>
                             <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Valor da causa</dt>
+                                <dt className="eyebrow">Valor da causa</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{formatCurrency(caseData.value)}</dd>
                             </div>
                             <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Distribuído em</dt>
+                                <dt className="eyebrow">Distribuído em</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{formatDate(caseData.distributedDate)}</dd>
                             </div>
                         </dl>

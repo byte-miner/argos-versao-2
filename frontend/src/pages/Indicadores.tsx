@@ -84,7 +84,7 @@ const Indicadores: React.FC = () => {
                                     </div>
                                     <div>
                                         <p className="text-sm text-gray-500 dark:text-gray-400">{kpi.title}</p>
-                                        <p className="text-2xl font-semibold dark:text-gray-200">{kpi.value}</p>
+                                        <p className="text-metric">{kpi.value}</p>
                                         <p className={cn("text-xs", kpi.changeType === 'increase' ? 'text-green-600' : 'text-red-600')}>{kpi.change}</p>
                                     </div>
                                 </CardContent>
@@ -200,7 +200,7 @@ const Indicadores: React.FC = () => {
         <ContentWrapper>
             <div className="p-4">
                 <div className="space-y-4">
-                    <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Indicadores de Desempenho</h2>
+                    <h2 className="heading-2">Indicadores de Desempenho</h2>
                     <div className="border-b border-gray-200 dark:border-gray-700">
                         <nav className="-mb-px flex space-x-6" aria-label="Tabs">
                             {['Visão Geral (IA)', 'Financeiro', 'Clientes & Casos', 'Produtividade'].map((tab) => (

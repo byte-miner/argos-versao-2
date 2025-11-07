@@ -247,7 +247,7 @@ const AttendanceDetail: React.FC = () => {
                             <Icons.ArrowLeft className="w-4 h-4 mr-2" /> Voltar
                         </button>
                         <div className="flex flex-wrap items-center gap-3">
-                            <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">{attendance?.title ?? 'Atendimento'}</h1>
+                            <h1 className="heading-2">{attendance?.title ?? 'Atendimento'}</h1>
                             {attendance && (
                                 <span
                                     className={cn(
@@ -270,15 +270,15 @@ const AttendanceDetail: React.FC = () => {
                         {attendance && (
                             <dl className="grid grid-cols-1 gap-3 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-3">
                                 <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Responsável</dt>
+                                    <dt className="eyebrow">Responsável</dt>
                                     <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{attendance.responsible || 'Não informado'}</dd>
                                 </div>
                                 <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Canal</dt>
+                                    <dt className="eyebrow">Canal</dt>
                                     <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{attendance.channel}</dd>
                                 </div>
                                 <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Iniciado em</dt>
+                                    <dt className="eyebrow">Iniciado em</dt>
                                     <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{formatDate(attendance.startDate)}</dd>
                                 </div>
                             </dl>
@@ -438,7 +438,7 @@ const AttendanceDetail: React.FC = () => {
                                                 { label: 'Valor', value: formatCurrency(attendance.value) },
                                             ].map(item => (
                                                 <div key={item.label} className="rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
-                                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">{item.label}</dt>
+                                                    <dt className="eyebrow">{item.label}</dt>
                                                     <dd className="mt-1 text-sm font-medium text-gray-800 dark:text-gray-100">{item.value}</dd>
                                                 </div>
                                             ))}
@@ -507,7 +507,7 @@ const AttendanceDetail: React.FC = () => {
                                     {attendance.contact ? (
                                         <>
                                             <p className="text-base font-semibold text-gray-800 dark:text-gray-100">{attendance.contact.name}</p>
-                                            <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Tipo</p>
+                                            <p className="eyebrow">Tipo</p>
                                             <p>{attendance.contact.type}</p>
                                             {attendance.contact.email && (
                                                 <p><span className="font-medium">E-mail:</span> {attendance.contact.email}</p>

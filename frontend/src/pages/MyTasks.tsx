@@ -433,8 +433,8 @@ const MyTasks: React.FC = () => {
             <div className="p-4 space-y-4">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div className="space-y-1">
-                        <h1 className="text-2xl font-light text-gray-900 dark:text-gray-100">Minhas tarefas</h1>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                        <h1 className="heading-2">Minhas tarefas</h1>
+                        <p className="body-muted">
                             Acompanhe prioridades, resolva pendências e mantenha o fluxo de trabalho organizado.
                         </p>
                     </div>
@@ -468,26 +468,26 @@ const MyTasks: React.FC = () => {
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                             <Card className="border border-gray-200 dark:border-gray-700">
                                 <CardContent className="p-3">
-                                    <p className="text-xs uppercase text-gray-500 dark:text-gray-400">Ativas</p>
-                                    <p className="mt-2 text-2xl font-light text-gray-900 dark:text-gray-100">{metrics.active}</p>
+                                    <p className="eyebrow">Ativas</p>
+                                    <p className="mt-1 text-metric">{metrics.active}</p>
                                 </CardContent>
                             </Card>
                             <Card className="border border-gray-200 dark:border-gray-700">
                                 <CardContent className="p-3">
-                                    <p className="text-xs uppercase text-gray-500 dark:text-gray-400">Em atraso</p>
-                                    <p className="mt-2 text-2xl font-light text-red-500">{metrics.overdue}</p>
+                                    <p className="eyebrow">Em atraso</p>
+                                    <p className="mt-1 text-metric text-red-500">{metrics.overdue}</p>
                                 </CardContent>
                             </Card>
                             <Card className="border border-gray-200 dark:border-gray-700">
                                 <CardContent className="p-3">
-                                    <p className="text-xs uppercase text-gray-500 dark:text-gray-400">Concluídas</p>
-                                    <p className="mt-2 text-2xl font-light text-emerald-500">{metrics.completed}</p>
+                                    <p className="eyebrow">Concluídas</p>
+                                    <p className="mt-1 text-metric text-emerald-500">{metrics.completed}</p>
                                 </CardContent>
                             </Card>
                             <Card className="border border-gray-200 dark:border-gray-700">
                                 <CardContent className="p-3">
-                                    <p className="text-xs uppercase text-gray-500 dark:text-gray-400">Total</p>
-                                    <p className="mt-2 text-2xl font-light text-gray-900 dark:text-gray-100">{metrics.total}</p>
+                                    <p className="eyebrow">Total</p>
+                                    <p className="mt-1 text-metric">{metrics.total}</p>
                                 </CardContent>
                             </Card>
                         </div>
