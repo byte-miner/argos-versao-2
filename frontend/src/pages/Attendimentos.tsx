@@ -162,13 +162,13 @@ const Attendimentos: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-6 space-y-6">
+            <div className="space-y-6 p-4 sm:p-6">
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div>
                         <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Atendimentos</h2>
                         <p className="text-sm text-gray-500 dark:text-gray-400">Centralize os registros de contato com clientes e gere tarefas a partir dos atendimentos.</p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <Button variant="ghost" size="sm" onClick={fetchAttendimentos} disabled={loading}>
                             <Icons.Cloud className="w-4 h-4 mr-2" /> Atualizar
                         </Button>
@@ -178,8 +178,8 @@ const Attendimentos: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 border-y dark:border-gray-700 py-4">
-                    <div className="relative flex-grow min-w-[240px]">
+                <div className="flex flex-col gap-3 border-y py-4 dark:border-gray-700 sm:flex-col md:flex-row md:items-center">
+                    <div className="relative min-w-[220px] flex-1">
                         <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <input
                             type="text"
@@ -189,7 +189,7 @@ const Attendimentos: React.FC = () => {
                             className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none dark:text-gray-200"
                         />
                     </div>
-                    <div className="flex space-x-1 bg-gray-200 dark:bg-gray-900 p-1 rounded-md">
+                    <div className="flex flex-wrap gap-1 rounded-md bg-gray-200 p-1 dark:bg-gray-900">
                         {(['Todos', 'Em andamento', 'Concluído', 'Cancelado'] as StatusFilter[]).map(status => (
                             <button
                                 key={status}

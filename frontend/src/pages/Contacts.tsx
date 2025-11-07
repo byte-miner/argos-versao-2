@@ -232,7 +232,7 @@ const Contacts: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-6 space-y-6">
+            <div className="space-y-6 p-4 sm:p-6">
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Contatos</h2>
                     <div className="flex flex-wrap items-center gap-2">
@@ -261,8 +261,8 @@ const Contacts: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="border-y dark:border-gray-700 py-4 space-y-4">
-                    <div className="flex flex-wrap items-center gap-1">
+                <div className="space-y-4 border-y py-4 dark:border-gray-700">
+                    <div className="flex flex-wrap items-center justify-center gap-1 sm:justify-start">
                         <Button
                             variant="ghost"
                             className={cn(
@@ -291,8 +291,8 @@ const Contacts: React.FC = () => {
                             </Button>
                         ))}
                     </div>
-                    <div className="flex items-center gap-2">
-                        <div className="relative flex-grow">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="relative w-full sm:max-w-md">
                             <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                             <input
                                 type="text"
@@ -302,7 +302,7 @@ const Contacts: React.FC = () => {
                                 className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none dark:text-gray-200"
                             />
                         </div>
-                        <Button variant="ghost" className="p-2 border dark:border-gray-600 rounded-md dark:text-gray-300 hover:dark:bg-gray-700">
+                        <Button variant="ghost" className="p-2 rounded-md border dark:border-gray-600 dark:text-gray-300 hover:dark:bg-gray-700">
                             <Icons.Filter className="w-5 h-5" />
                         </Button>
                     </div>

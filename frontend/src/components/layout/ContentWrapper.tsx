@@ -52,14 +52,14 @@ const Breadcrumb: React.FC = () => {
 
 const ContentWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     return (
-        <div>
+        <section className="space-y-3 sm:space-y-4">
             <Breadcrumb />
-            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 border border-gray-300 dark:border-gray-700">
-                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-100 dark:border-gray-700/50">
+            <div className="rounded-xl border border-gray-200 bg-gray-50 shadow-sm dark:border-gray-800 dark:bg-gray-900/60 sm:rounded-2xl">
+                <div className="rounded-lg bg-white p-4 shadow-sm dark:bg-gray-900/80 sm:rounded-xl sm:p-6 lg:p-8">
                     {children}
                 </div>
             </div>
-        </div>
+        </section>
     );
 };
 

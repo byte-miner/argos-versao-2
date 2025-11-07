@@ -98,10 +98,10 @@ const Cases: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-6">
-                <div className="flex justify-between items-center mb-4">
+            <div className="p-4 sm:p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
                     <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Processos e casos</h2>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <Button variant="primary" className="px-4 py-2" onClick={() => navigate('/app/processos/novo')}>
                             <Icons.Plus className="w-4 h-4 mr-2" />
                             NOVO
@@ -109,12 +109,12 @@ const Cases: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="flex items-center space-x-2 py-4 border-y dark:border-gray-700 mb-4">
-                    <div className="relative flex-grow">
+                <div className="flex flex-col gap-3 border-y py-4 dark:border-gray-700 mb-4 md:flex-row md:items-center md:justify-between">
+                    <div className="relative w-full md:max-w-md">
                         <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <input type="text" placeholder="Digite algo para pesquisar" className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none" />
                     </div>
-                    <Button variant="secondary" className="px-4 py-2 font-normal">ATIVOS</Button>
+                    <Button variant="secondary" className="px-4 py-2 font-normal md:whitespace-nowrap md:self-stretch">ATIVOS</Button>
                 </div>
 
                 <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{cases.length} processo(s) e caso(s) encontrado(s)</p>

@@ -14,46 +14,18 @@ const Layout: React.FC = () => {
     navigate('/app/notificacoes');
   };
 
+  const mobileHeaderPadding: React.CSSProperties = {
+    paddingTop: 'env(safe-area-inset-top, 0px)',
+  };
+
   return (
-    <div className="min-h-screen w-full bg-transparent">
-      <header
-        className={`fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-gray-200 px-4 py-3 text-gray-800 shadow-sm backdrop-blur transition-colors dark:border-gray-800 dark:text-gray-200 lg:hidden ${
-          mobileSidebarOpen ? 'bg-transparent shadow-none' : 'bg-white/90 dark:bg-gray-900/90'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={openMobileMenu}
-          className="inline-flex items-center justify-center rounded-full border border-gray-200 bg-white p-2 text-gray-700 shadow-sm transition-colors hover:border-brand-blue hover:text-brand-blue dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-blue-400 dark:hover:text-blue-200"
-          aria-label="Abrir menu lateral"
-        >
-          <Icons.Menu className="h-5 w-5" />
-        </button>
-
-        {!mobileSidebarOpen && (
-          <div className="flex flex-col items-center">
-            <div className="flex items-center gap-2">
-              <Icons.Layers className="h-5 w-5 text-brand-blue dark:text-blue-300" />
-              <span className="text-lg font-semibold tracking-tight">Argos</span>
-            </div>
-            <span className="text-[11px] font-medium uppercase tracking-widest text-gray-500 dark:text-gray-400">
-              Gestão · Performance · Excelência
-            </span>
+    <div className="min-h-screen w-full bg-slate-50 text-gray-800 transition-colors dark:bg-gray-950 dark:text-gray-200">
+      <div className="flex min-h-screen w-full flex-col lg:flex-row">
+        <div className="hidden lg:flex lg:flex-col lg:px-6 lg:py-6 lg:pt-8">
+          <div className="sticky top-8">
+            <Sidebar className="h-[calc(100vh-4rem)] shadow-lg dark:shadow-none" />
           </div>
-        )}
-
-        <button
-          type="button"
-          onClick={goToNotifications}
-          className="relative inline-flex items-center justify-center rounded-full border border-gray-200 bg-white p-2 text-gray-700 shadow-sm transition-colors hover:border-brand-blue hover:text-brand-blue dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-blue-400 dark:hover:text-blue-200"
-          aria-label="Abrir notificações"
-        >
-          <Icons.Alertas className="h-5 w-5" />
-        </button>
-      </header>
-
-      <div className="flex min-h-screen w-full lg:flex-row">
-        <Sidebar className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:rounded-none lg:border-y-0 lg:border-l-0 lg:border-r lg:bg-white dark:lg:bg-gray-900" />
+        </div>
 
         {mobileSidebarOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
@@ -93,9 +65,48 @@ const Layout: React.FC = () => {
           </div>
         )}
 
-        <div className="flex flex-1 flex-col px-4 pb-4 pt-16 text-gray-800 transition-colors dark:text-gray-200 lg:pl-6 lg:pt-4">
-          <main className="flex-1 overflow-y-auto overflow-x-hidden">
-            <Outlet />
+        <div className="flex w-full flex-1 flex-col">
+          <header
+            className={`lg:hidden sticky top-0 z-40 flex min-h-[64px] w-full items-center justify-between border-b border-gray-200 px-4 py-3 text-gray-800 shadow-sm backdrop-blur supports-[backdrop-filter]:backdrop-blur dark:border-gray-800 dark:text-gray-200 ${
+              mobileSidebarOpen ? 'bg-transparent shadow-none' : 'bg-white/95 dark:bg-gray-900/95'
+            }`}
+            style={mobileHeaderPadding}
+          >
+            <button
+              type="button"
+              onClick={openMobileMenu}
+              className="inline-flex items-center justify-center rounded-full border border-gray-200 bg-white p-2 text-gray-700 shadow-sm transition-colors hover:border-brand-blue hover:text-brand-blue dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-blue-400 dark:hover:text-blue-200"
+              aria-label="Abrir menu lateral"
+            >
+              <Icons.Menu className="h-5 w-5" />
+            </button>
+
+            {!mobileSidebarOpen && (
+              <div className="flex flex-col items-center">
+                <div className="flex items-center gap-2">
+                  <Icons.Layers className="h-5 w-5 text-brand-blue dark:text-blue-300" />
+                  <span className="text-lg font-semibold tracking-tight">Argos</span>
+                </div>
+                <span className="text-[11px] font-medium uppercase tracking-widest text-gray-500 dark:text-gray-400">
+                  Gestão · Performance · Excelência
+                </span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={goToNotifications}
+              className="relative inline-flex items-center justify-center rounded-full border border-gray-200 bg-white p-2 text-gray-700 shadow-sm transition-colors hover:border-brand-blue hover:text-brand-blue dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-blue-400 dark:hover:text-blue-200"
+              aria-label="Abrir notificações"
+            >
+              <Icons.Alertas className="h-5 w-5" />
+            </button>
+          </header>
+
+          <main className="flex-1 px-4 pb-6 pt-4 sm:px-6 lg:px-8 lg:pb-8">
+            <div className="mx-auto w-full max-w-7xl">
+              <Outlet />
+            </div>
           </main>
         </div>
       </div>
