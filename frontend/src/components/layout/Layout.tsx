@@ -19,11 +19,11 @@ const Layout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-50 text-gray-800 transition-colors dark:bg-gray-950 dark:text-gray-200">
+    <div className="min-h-screen w-full bg-slate-50 text-gray-800 transition-colors dark:bg-gray-950 dark:text-gray-200 lg:p-[2mm]">
       <div className="flex min-h-screen w-full flex-col lg:flex-row">
-        <div className="hidden lg:flex lg:flex-col lg:px-3 lg:py-3 lg:pt-4">
-          <div className="sticky top-4">
-            <Sidebar className="h-[calc(100vh-4rem)] shadow-lg dark:shadow-none" />
+        <div className="hidden lg:flex lg:flex-col">
+          <div className="sticky top-[2mm]">
+            <Sidebar className="h-[calc(100vh-4mm)] shadow-lg dark:shadow-none" />
           </div>
         </div>
 
@@ -65,7 +65,7 @@ const Layout: React.FC = () => {
           </div>
         )}
 
-        <div className="flex w-full flex-1 flex-col">
+        <div className="flex w-full flex-1 flex-col lg:ml-[2mm]">
           <header
             className={`lg:hidden sticky top-0 z-40 flex min-h-[64px] w-full items-center justify-between border-b border-gray-200 px-4 py-3 text-gray-800 shadow-sm backdrop-blur supports-[backdrop-filter]:backdrop-blur dark:border-gray-800 dark:text-gray-200 ${
               mobileSidebarOpen ? 'bg-transparent shadow-none' : 'bg-white/95 dark:bg-gray-900/95'
@@ -103,7 +103,7 @@ const Layout: React.FC = () => {
             </button>
           </header>
 
-          <main className="flex-1 px-4 pb-6 pt-4 sm:px-6 lg:px-8 lg:pb-8">
+          <main className="flex-1 px-4 pb-6 pt-4 sm:px-6 lg:px-0 lg:pb-[2mm] lg:pt-[2mm]">
             <div className="mx-auto w-full max-w-7xl">
               <Outlet />
             </div>
