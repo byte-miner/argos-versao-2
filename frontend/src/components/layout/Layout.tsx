@@ -111,10 +111,14 @@ const Layout: React.FC = () => {
               <div className="mx-auto w-full max-w-7xl space-y-3">
                 <UISlot slot="header" />
                 <Outlet />
-                <UISlot slot="footer" className="pb-4" />
               </div>
             </main>
           </div>
+        </div>
+      </div>
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
+        <div className="pointer-events-auto w-full max-w-4xl">
+          <UISlot slot="footer" />
         </div>
       </div>
       <UIModalSlot />

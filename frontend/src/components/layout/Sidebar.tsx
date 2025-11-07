@@ -409,25 +409,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
     const navigate = useNavigate();
     const { user } = useAuth();
 
-    const groups = useMemo(() => {
-        const base = navGroups.map(group => ({
-            ...group,
-            items: [...group.items],
-        }));
-
-        if (user?.role === 'administrador') {
-            const managementGroup = base.find(group => group.title === 'Gestão');
-            if (managementGroup && !managementGroup.items.some(item => item.path === '/app/configuracoes/campanhas')) {
-                managementGroup.items.push({
-                    path: '/app/configuracoes/campanhas',
-                    label: 'Campanhas dinâmicas',
-                    icon: Icons.Sparkles,
-                });
-            }
-        }
-
-        return base;
-    }, [user]);
+    const groups = useMemo(() => navGroups, []);
 
     const fetchNotifications = useCallback(async () => {
         try {

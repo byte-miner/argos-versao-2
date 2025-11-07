@@ -8,6 +8,7 @@ import { layoutsBySlot, findLayout, mergeLayoutData, LayoutDefinition } from '..
 import { markdownToHtml, sanitizeHtml } from '../lib/sanitize';
 import { UiCampaign, UiCampaignCapping, UiCampaignContentType, UiSlot } from '../types';
 import { useAuth } from '../hooks/useAuth';
+import { useUiContent } from '../contexts/UiContentContext';
 
 interface TenantOption {
     id: string;
@@ -98,6 +99,7 @@ const normalizeHtml = (form: CampaignFormState): string => {
 
 const UiCampaignsAdmin: React.FC = () => {
     const { user } = useAuth();
+    const { refresh } = useUiContent();
     const [campaigns, setCampaigns] = useState<UiCampaign[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -268,6 +270,7 @@ const UiCampaignsAdmin: React.FC = () => {
             }
             setIsFormOpen(false);
             await loadCampaigns();
+            await refresh();
         } catch (err: any) {
             console.error('Erro ao salvar campanha', err);
             const message = err?.response?.data?.message ?? 'Não foi possível salvar a campanha.';
@@ -284,6 +287,7 @@ const UiCampaignsAdmin: React.FC = () => {
         try {
             await api.delete(`/ui-campaigns/${campaign.id}`);
             await loadCampaigns();
+            await refresh();
         } catch (err) {
             console.error('Erro ao remover campanha', err);
             alert('Não foi possível remover a campanha.');
@@ -294,6 +298,7 @@ const UiCampaignsAdmin: React.FC = () => {
         try {
             await api.post(`/ui-campaigns/${campaign.id}/duplicate`);
             await loadCampaigns();
+            await refresh();
         } catch (err) {
             console.error('Erro ao duplicar campanha', err);
             alert('Não foi possível duplicar a campanha.');
@@ -304,6 +309,7 @@ const UiCampaignsAdmin: React.FC = () => {
         try {
             await api.post(`/ui-campaigns/${campaign.id}/toggle`, { is_active: nextState });
             await loadCampaigns();
+            await refresh();
         } catch (err) {
             console.error('Erro ao atualizar campanha', err);
             alert('Não foi possível atualizar o status.');
