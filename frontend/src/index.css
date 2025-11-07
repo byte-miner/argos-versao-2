@@ -1,4 +1,42 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: theme('colors.brand-ink');
+    background-color: theme('colors.brand-sand');
+  }
+
+  body {
+    @apply bg-gradient-to-br from-brand-sand via-white to-[#eef2ff] text-brand-ink antialiased transition-colors duration-300;
+  }
+
+  body.dark {
+    @apply bg-gradient-to-br from-brand-midnight via-gray-900 to-gray-800 text-gray-100;
+  }
+
+  *, *::before, *::after {
+    @apply transition-colors duration-150 ease-out;
+  }
+}
+
+@layer utilities {
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  .animate-shimmer {
+    animation: shimmer 1.8s linear infinite;
+    background-size: 200% 100%;
+  }
+}

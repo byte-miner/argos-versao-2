@@ -325,7 +325,7 @@ const CaseDetail: React.FC = () => {
     return (
         <ContentWrapper>
             <div className="p-6 space-y-6">
-                <header className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                <header className="flex flex-col gap-4 rounded-3xl border border-white/70 bg-gradient-to-br from-brand-iris/10 via-white to-white/90 px-6 py-6 shadow-inner shadow-brand-blue/10 xl:flex-row xl:items-center xl:justify-between dark:border-gray-700/60 dark:from-blue-500/10 dark:via-gray-900/80 dark:to-gray-900">
                     <div className="space-y-3">
                         <button
                             type="button"
