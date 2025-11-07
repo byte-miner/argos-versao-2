@@ -84,7 +84,12 @@ const CaseDetail: React.FC = () => {
                 if (!active) {
                     return;
                 }
-                setCaseData(response.data);
+                const data = response.data;
+                const sanitized: Case = {
+                    ...data,
+                    parties: data.parties ?? { author: null, defendant: null },
+                };
+                setCaseData(sanitized);
                 setError(null);
             } catch (err) {
                 if (!active) {

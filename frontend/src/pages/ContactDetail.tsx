@@ -57,7 +57,15 @@ const ContactDetail: React.FC = () => {
         setLoading(true);
         try {
             const response = await api.get<Contact>(`/contacts/${id}`);
-            setContact(response.data);
+            const data = response.data;
+            const sanitized: Contact = {
+                ...data,
+                tags: Array.isArray(data.tags) ? data.tags : [],
+                attendimentos: Array.isArray(data.attendimentos) ? data.attendimentos : [],
+                tasks: Array.isArray(data.tasks) ? data.tasks : [],
+                notes: Array.isArray(data.notes) ? data.notes : [],
+            };
+            setContact(sanitized);
             setError(null);
         } catch (err) {
             console.error('Failed to load contact detail', err);

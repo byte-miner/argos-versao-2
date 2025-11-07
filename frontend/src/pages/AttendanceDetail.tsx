@@ -59,7 +59,12 @@ const AttendanceDetail: React.FC = () => {
         setLoading(true);
         try {
             const response = await api.get<Atendimento>(`/attendimentos/${id}`);
-            setAttendance(response.data);
+            const data = response.data;
+            const sanitized: Atendimento = {
+                ...data,
+                tasks: Array.isArray(data.tasks) ? data.tasks : [],
+            };
+            setAttendance(sanitized);
             setError(null);
         } catch (err) {
             console.error('Failed to load attendance', err);
