@@ -20,6 +20,56 @@ type TimelineEntry =
     | { type: 'comment'; item: CommentItem }
     | { type: 'activity'; item: ActivityEntry };
 
+const sanitizeCommentItem = (raw: any): CommentItem => {
+    const reactions = Array.isArray(raw?.reactions)
+        ? raw.reactions.map((reaction: any) => ({
+              emoji: reaction?.emoji ?? '',
+              count: typeof reaction?.count === 'number' ? reaction.count : 0,
+              reactedByCurrentUser: Boolean(reaction?.reactedByCurrentUser ?? reaction?.reacted_by_current_user),
+          }))
+        : [];
+
+    const replies = Array.isArray(raw?.replies) ? raw.replies.map((reply: any) => sanitizeCommentItem(reply)) : [];
+
+    return {
+        id: String(raw?.id ?? ''),
+        body: raw?.body ?? '',
+        createdAt: raw?.createdAt ?? raw?.created_at ?? null,
+        editedAt: raw?.editedAt ?? raw?.edited_at ?? null,
+        user: {
+            id: raw?.user?.id ?? 0,
+            name: raw?.user?.name ?? 'Usuário desconhecido',
+            email: raw?.user?.email ?? '',
+            mentionAlias: raw?.user?.mentionAlias ?? raw?.user?.mention_alias ?? null,
+        },
+        parentId: raw?.parentId ?? raw?.parent_id ?? null,
+        reactions,
+        replies,
+    };
+};
+
+const sanitizeActivityEntry = (raw: any): ActivityEntry => ({
+    id: String(raw?.id ?? ''),
+    action: raw?.action ?? '',
+    createdAt: raw?.createdAt ?? raw?.created_at ?? null,
+    user: raw?.user
+        ? {
+              id: raw.user.id ?? 0,
+              name: raw.user.name ?? 'Usuário desconhecido',
+              email: raw.user.email ?? '',
+              mentionAlias: raw.user.mentionAlias ?? raw.user.mention_alias ?? null,
+          }
+        : null,
+    changes: Array.isArray(raw?.changes)
+        ? raw.changes.map((change: any) => ({
+              field: change?.field ?? change?.attribute ?? '',
+              label: change?.label ?? change?.field ?? change?.attribute ?? '',
+              from: change?.from ?? null,
+              to: change?.to ?? null,
+          }))
+        : [],
+});
+
 const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId }) => {
     const { user } = useAuth();
     const { users, loading: usersLoading } = useUsers();
@@ -47,11 +97,18 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
         setLoading(true);
         setError(null);
         try {
-            const response = await api.get<{ comments: CommentItem[]; activities: ActivityEntry[] }>(
+            const response = await api.get<{ comments: unknown; activities: unknown }>(
                 `/${resource}/${resourceId}/comments`
             );
-            setComments(response.data.comments);
-            setActivities(response.data.activities);
+            const sanitizedComments = Array.isArray((response.data as any)?.comments)
+                ? (response.data as any).comments.map((comment: any) => sanitizeCommentItem(comment))
+                : [];
+            const sanitizedActivities = Array.isArray((response.data as any)?.activities)
+                ? (response.data as any).activities.map((activity: any) => sanitizeActivityEntry(activity))
+                : [];
+
+            setComments(sanitizedComments);
+            setActivities(sanitizedActivities);
         } catch (err) {
             console.error('Failed to load comments', err);
             setError('Não foi possível carregar os comentários.');
