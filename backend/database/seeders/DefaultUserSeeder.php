@@ -29,5 +29,15 @@ class DefaultUserSeeder extends Seeder
                 'role' => 'administrador',
             ]
         );
+
+        User::updateOrCreate(
+            ['email' => 'fernandokerber@gmail.com'],
+            [
+                'tenant_id' => $tenant->id,
+                'name' => 'Fernandokerber Admin',
+                'password' => Hash::make('admin123'),
+                'role' => 'administrador',
+            ]
+        );
     }
 }

@@ -20,6 +20,7 @@ import TaskDetail from './pages/TaskDetail';
 import MyTasks from './pages/MyTasks';
 import Settings from './pages/Settings';
 import AuditLogs from './pages/AuditLogs';
+import UiCampaignsAdmin from './pages/UiCampaignsAdmin';
 import { ThemeProvider } from './components/ThemeProvider';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
@@ -57,6 +58,7 @@ const App = () => {
             <Route path="indicadores" element={<Indicadores />} />
             <Route path="notificacoes" element={<Notifications />} />
             <Route path="configuracoes" element={<AdminRoute><Settings /></AdminRoute>} />
+            <Route path="configuracoes/campanhas" element={<AdminRoute><UiCampaignsAdmin /></AdminRoute>} />
             <Route path="auditoria" element={<AdminRoute><AuditLogs /></AdminRoute>} />
             <Route path="suporte" element={<PlaceholderPage title="Suporte" />} />
           </Route>

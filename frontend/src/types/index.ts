@@ -171,6 +171,40 @@ export interface Notification {
   actionUrl?: string | null;
 }
 
+export type UiSlot = 'header' | 'footer' | 'modal';
+
+export type UiCampaignContentType = 'html' | 'markdown' | 'layout';
+
+export type UiCampaignCapping = 'always' | 'once' | 'once_per_day';
+
+export interface UiCampaignMetrics {
+  impressions: number;
+  clicks: number;
+}
+
+export interface UiCampaign {
+  id: string;
+  name: string;
+  slot: UiSlot;
+  contentType: UiCampaignContentType;
+  content?: string | null;
+  layoutKey?: string | null;
+  layoutData?: Record<string, any> | null;
+  capping: UiCampaignCapping;
+  isActive: boolean;
+  priority: number;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  targetRoles?: string[];
+  targetTenants?: string[];
+  metrics?: UiCampaignMetrics;
+}
+
+export interface UiContentResponse {
+  version: number;
+  slots: Record<UiSlot, UiCampaign | null>;
+}
+
 export interface CommentReaction {
   emoji: string;
   count: number;

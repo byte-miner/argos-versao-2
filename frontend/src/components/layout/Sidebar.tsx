@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Icons } from '../icons/Icons';
 import { cn } from '../../lib/utils';
@@ -393,6 +393,26 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
     const navigate = useNavigate();
     const { user } = useAuth();
 
+    const groups = useMemo(() => {
+        const base = navGroups.map(group => ({
+            ...group,
+            items: [...group.items],
+        }));
+
+        if (user?.role === 'administrador') {
+            const managementGroup = base.find(group => group.title === 'Gestão');
+            if (managementGroup && !managementGroup.items.some(item => item.path === '/app/configuracoes/campanhas')) {
+                managementGroup.items.push({
+                    path: '/app/configuracoes/campanhas',
+                    label: 'Campanhas dinâmicas',
+                    icon: Icons.Sparkles,
+                });
+            }
+        }
+
+        return base;
+    }, [user]);
+
     const fetchNotifications = useCallback(async () => {
         try {
             const response = await api.get('/notifications');
@@ -579,7 +599,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-2">
-            {navGroups.map((group, groupIndex) => (
+            {groups.map((group, groupIndex) => (
                 <div key={group.title}>
                     {groupIndex > 0 && <div className={cn("my-2 border-t border-gray-200/60 dark:border-gray-700/60", isCollapsed && "mx-2")} />}
                     

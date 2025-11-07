@@ -10,6 +10,9 @@ use App\Http\Controllers\Api\DocumentTemplateController;
 use App\Http\Controllers\Api\FinancialTransactionController;
 use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\UiCampaignController;
+use App\Http\Controllers\Api\UiCampaignEventController;
+use App\Http\Controllers\Api\UiContentController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\TenantController;
@@ -46,9 +49,16 @@ Route::middleware('auth:api')->group(function () {
     Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead']);
 
+    Route::get('/ui/content', [UiContentController::class, 'index']);
+    Route::get('/ui/version', [UiContentController::class, 'version']);
+    Route::post('/ui/events', [UiCampaignEventController::class, 'store']);
+
     Route::middleware('role:administrador')->group(function () {
         Route::get('/audit-logs', [AuditLogController::class, 'index']);
         Route::apiResource('users', UserController::class)->except(['show']);
         Route::apiResource('tenants', TenantController::class)->except(['show']);
+        Route::apiResource('ui-campaigns', UiCampaignController::class);
+        Route::post('ui-campaigns/{ui_campaign}/duplicate', [UiCampaignController::class, 'duplicate']);
+        Route::post('ui-campaigns/{ui_campaign}/toggle', [UiCampaignController::class, 'toggle']);
     });
 });
