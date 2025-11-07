@@ -536,26 +536,28 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
                     <span className="text-xs font-light text-gray-500 dark:text-gray-400 whitespace-nowrap">Gestão. Performance. Excelência.</span>
                 </div>
             </button>
-            <div ref={notificationsContainerRef} className="relative flex items-center space-x-1 mr-2">
-                <button
-                    onClick={() => setIsNotificationsOpen(prev => !prev)}
-                    className="relative rounded-full border border-gray-200 bg-white/90 p-2 text-gray-500 transition-colors hover:border-brand-blue/50 hover:text-brand-blue dark:border-gray-600 dark:bg-gray-800/70 dark:text-gray-400 dark:hover:border-blue-400/50 dark:hover:text-blue-300"
-                >
-                    <Icons.Alertas className="w-5 h-5" />
-                    {unreadCount > 0 && (
-                        <span className="absolute -top-0.5 -right-0.5 block h-2.5 w-2.5 rounded-full bg-brand-red ring-2 ring-white dark:ring-gray-900" />
+            {!isMobile && (
+                <div ref={notificationsContainerRef} className="relative flex items-center space-x-1 mr-2">
+                    <button
+                        onClick={() => setIsNotificationsOpen(prev => !prev)}
+                        className="relative rounded-full border border-gray-200 bg-white/90 p-2 text-gray-500 transition-colors hover:border-brand-blue/50 hover:text-brand-blue dark:border-gray-600 dark:bg-gray-800/70 dark:text-gray-400 dark:hover:border-blue-400/50 dark:hover:text-blue-300"
+                    >
+                        <Icons.Alertas className="w-5 h-5" />
+                        {unreadCount > 0 && (
+                            <span className="absolute -top-0.5 -right-0.5 block h-2.5 w-2.5 rounded-full bg-brand-red ring-2 ring-white dark:ring-gray-900" />
+                        )}
+                    </button>
+                    {isNotificationsOpen && (
+                        <NotificationsPanel
+                            notifications={notifications.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())}
+                            onClose={() => setIsNotificationsOpen(false)}
+                            onMarkAllRead={handleMarkAllRead}
+                            onViewAll={handleViewAll}
+                            onNotificationClick={handleOpenNotification}
+                        />
                     )}
-                </button>
-                {isNotificationsOpen && (
-                    <NotificationsPanel
-                        notifications={notifications.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())}
-                        onClose={() => setIsNotificationsOpen(false)}
-                        onMarkAllRead={handleMarkAllRead}
-                        onViewAll={handleViewAll}
-                        onNotificationClick={handleOpenNotification}
-                    />
-                )}
-            </div>
+                </div>
+            )}
         </div>
 
         <div className={cn("px-2 pb-2 border-b border-gray-200 dark:border-gray-700", isCollapsed && "px-3")}>
