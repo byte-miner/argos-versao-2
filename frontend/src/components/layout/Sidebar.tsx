@@ -286,14 +286,18 @@ const UserMenu = ({
     onClose,
     onOpenSettings,
     onOpenAudit,
+    onOpenCampaigns,
     canAccessSettings,
     canAccessAudit,
+    canAccessCampaigns,
 }: {
     onClose: () => void;
     onOpenSettings: () => void;
     onOpenAudit: () => void;
+    onOpenCampaigns: () => void;
     canAccessSettings: boolean;
     canAccessAudit: boolean;
+    canAccessCampaigns: boolean;
 }) => {
     const { setTheme } = useTheme();
     const { logout } = useAuth();
@@ -329,6 +333,18 @@ const UserMenu = ({
                 >
                     <Icons.Settings className="w-4 h-4" />
                     Configurações
+                </button>
+            )}
+            {canAccessCampaigns && (
+                <button
+                    onClick={() => {
+                        onOpenCampaigns();
+                        onClose();
+                    }}
+                    className="w-full text-left px-2 py-1.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md flex items-center gap-2"
+                >
+                    <Icons.Sparkles className="w-4 h-4" />
+                    Campanhas dinâmicas
                 </button>
             )}
             {canAccessAudit && (
@@ -665,15 +681,17 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
                     <Icons.ChevronsUpDown className={cn("w-4 h-4 text-gray-500 dark:text-gray-400 ml-1", isCollapsed && "hidden")} />
                 </button>
                 {isUserMenuOpen && (
-                    <UserMenu
-                        onClose={() => setIsUserMenuOpen(false)}
-                        canAccessSettings={user?.role === 'administrador'}
-                        onOpenSettings={() => navigate('/app/configuracoes')}
-                        canAccessAudit={user?.role === 'administrador'}
-                        onOpenAudit={() => navigate('/app/auditoria')}
-                    />
-                )}
-            </div>
+                <UserMenu
+                    onClose={() => setIsUserMenuOpen(false)}
+                    canAccessSettings={user?.role === 'administrador'}
+                    onOpenSettings={() => navigate('/app/configuracoes')}
+                    canAccessAudit={user?.role === 'administrador'}
+                    onOpenAudit={() => navigate('/app/auditoria')}
+                    canAccessCampaigns={user?.role === 'administrador'}
+                    onOpenCampaigns={() => navigate('/app/configuracoes/campanhas')}
+                />
+            )}
+        </div>
         </div>
         </aside>
         {isCommandPaletteOpen && (
