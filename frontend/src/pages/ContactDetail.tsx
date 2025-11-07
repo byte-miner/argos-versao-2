@@ -316,14 +316,14 @@ const ContactDetail: React.FC = () => {
                             </dl>
                         )}
                     </div>
-                    <div className="flex flex-wrap items-center justify-end gap-2">
-                        <Button variant="ghost" size="sm" onClick={() => setAttendanceModalOpen(true)}>
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+                        <Button variant="ghost" size="sm" onClick={() => setAttendanceModalOpen(true)} className="w-full sm:w-auto">
                             <Icons.Atendimentos className="w-4 h-4 mr-2" /> Novo atendimento
                         </Button>
-                        <Button variant="primary" size="sm" onClick={() => setTaskModalOpen(true)}>
+                        <Button variant="primary" size="sm" onClick={() => setTaskModalOpen(true)} className="w-full sm:w-auto">
                             <Icons.Plus className="w-4 h-4 mr-2" /> Nova tarefa
                         </Button>
-                        <Button variant="destructive" size="sm" onClick={handleDeleteContact}>
+                        <Button variant="destructive" size="sm" onClick={handleDeleteContact} className="w-full sm:w-auto">
                             <Icons.Trash className="w-4 h-4 mr-2" /> Excluir contato
                         </Button>
                     </div>

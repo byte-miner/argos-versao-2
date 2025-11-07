@@ -276,7 +276,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
         const containerClasses = cn(
             'group relative rounded-xl border border-gray-200 bg-white/95 p-4 shadow-sm transition-all dark:border-gray-700 dark:bg-gray-900',
             depth > 0 &&
-                'mt-4 ml-10 border-gray-200/80 bg-white/75 before:absolute before:-left-6 before:top-5 before:h-[calc(100%-1.5rem)] before:w-px before:bg-gray-200 dark:border-gray-700/70 dark:bg-gray-900/60 dark:before:bg-gray-700'
+                'mt-4 ml-6 border-gray-200/80 bg-white/75 before:absolute before:-left-4 before:top-5 before:h-[calc(100%-1.5rem)] before:w-px before:bg-gray-200 dark:border-gray-700/70 dark:bg-gray-900/60 dark:before:bg-gray-700 md:ml-10 md:before:-left-6'
         );
 
         return (
@@ -469,7 +469,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
                     Nenhum comentário ou histórico registrado ainda.
                 </div>
             ) : (
-                <ol className="relative space-y-6 border-l border-gray-200 pl-6 dark:border-gray-700">
+                <ol className="relative space-y-6 border-l border-gray-200 pl-4 dark:border-gray-700 sm:pl-6">
                     {timeline.map(entry => (
                         <li key={`${entry.type}-${entry.item.id}`} className="relative">
                             <span className="absolute -left-[11px] top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand-blue dark:border-gray-900" />

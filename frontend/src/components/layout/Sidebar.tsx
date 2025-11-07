@@ -65,8 +65,11 @@ const CommandPalette = ({
     };
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-40 dark:bg-opacity-60 z-50 flex justify-center pt-20 backdrop-blur-sm">
-            <div ref={modalRef} className="w-full max-w-xl bg-white dark:bg-gray-800 rounded-lg shadow-2xl overflow-hidden animate-fade-in-down">
+        <div className="fixed inset-0 z-50 flex justify-center bg-black bg-opacity-40 pt-16 backdrop-blur-sm dark:bg-opacity-60 sm:pt-20">
+            <div
+                ref={modalRef}
+                className="w-full max-w-full overflow-hidden rounded-lg bg-white shadow-2xl animate-fade-in-down dark:bg-gray-800 sm:max-w-xl"
+            >
                 <div className="flex items-center border-b dark:border-gray-700 p-3">
                     <Icons.Search className="w-5 h-5 text-gray-400" />
                     <input
@@ -347,6 +350,13 @@ const UserMenu = ({
     );
 };
 
+type SidebarProps = {
+    className?: string;
+    isMobile?: boolean;
+    onNavigate?: () => void;
+    onClose?: () => void;
+};
+
 const navGroups = [
   {
     title: 'Home',
@@ -369,7 +379,7 @@ const navGroups = [
   }
 ];
 
-const Sidebar: React.FC = () => {
+const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNavigate, onClose }) => {
     const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
     const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -391,6 +401,12 @@ const Sidebar: React.FC = () => {
             console.error('Failed to fetch notifications', error);
         }
     }, []);
+
+    useEffect(() => {
+        if (isMobile) {
+            setIsCollapsed(false);
+        }
+    }, [isMobile]);
 
     useEffect(() => {
         fetchNotifications();
@@ -489,15 +505,28 @@ const Sidebar: React.FC = () => {
         <aside
             className={cn(
                 'bg-gradient-to-b from-white via-gray-50 to-gray-100 dark:from-gray-800 dark:via-gray-800 dark:to-gray-900 flex flex-col rounded-lg border border-gray-200 dark:border-gray-700 h-full shrink-0 transition-all duration-300 ease-in-out relative',
-                isCollapsed ? 'w-20' : 'w-72'
+                isCollapsed ? 'w-20' : 'w-72',
+                isMobile && 'w-72 max-w-xs',
+                className
             )}
         >
-        <button 
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="absolute top-5 -right-3 z-10 p-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-full shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300"
-        >
-            {isCollapsed ? <Icons.ChevronsRight className="w-4 h-4" /> : <Icons.ChevronsLeft className="w-4 h-4" />}
-        </button>
+        {!isMobile && (
+            <button 
+                onClick={() => setIsCollapsed(!isCollapsed)}
+                className="absolute top-5 -right-3 z-10 p-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-full shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300"
+            >
+                {isCollapsed ? <Icons.ChevronsRight className="w-4 h-4" /> : <Icons.ChevronsLeft className="w-4 h-4" />}
+            </button>
+        )}
+        {isMobile && (
+            <button
+                type="button"
+                onClick={onClose}
+                className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white shadow text-gray-500 hover:text-brand-blue dark:bg-gray-800 dark:text-gray-300"
+            >
+                <Icons.XCircle className="h-5 w-5" />
+            </button>
+        )}
 
         <div className="p-4 h-16 flex items-center justify-between">
              <button className="flex items-center text-left p-1 -ml-1 rounded-md hover:bg-white dark:hover:bg-gray-700">
@@ -562,6 +591,11 @@ const Sidebar: React.FC = () => {
                         {group.items.map((item) => (
                             <li key={item.path}>
                                 <NavLink
+                                    onClick={() => {
+                                        if (isMobile && onNavigate) {
+                                            onNavigate();
+                                        }
+                                    }}
                                     to={item.path}
                                     end={item.path === '/app'}
                                     className={({ isActive }) =>

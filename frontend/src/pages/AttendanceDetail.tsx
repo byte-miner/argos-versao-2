@@ -284,8 +284,8 @@ const AttendanceDetail: React.FC = () => {
                             </dl>
                         )}
                     </div>
-                    <div className="flex flex-wrap items-center justify-end gap-2">
-                        <Button variant="primary" size="sm" onClick={handleSave} disabled={saving || loading || !isEditingInfo}>
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+                        <Button className="w-full sm:w-auto" variant="primary" size="sm" onClick={handleSave} disabled={saving || loading || !isEditingInfo}>
                             {saving ? 'Salvando...' : 'Salvar alterações'}
                         </Button>
                         <Button
@@ -293,6 +293,7 @@ const AttendanceDetail: React.FC = () => {
                             size="sm"
                             onClick={() => (isEditingInfo ? cancelEditing() : setIsEditingInfo(true))}
                             disabled={loading}
+                            className="w-full sm:w-auto"
                         >
                             <Icons.Edit className="w-4 h-4 mr-2" /> {isEditingInfo ? 'Cancelar edição' : 'Editar informações'}
                         </Button>
@@ -301,6 +302,7 @@ const AttendanceDetail: React.FC = () => {
                             size="sm"
                             onClick={() => setTaskModalOpen(true)}
                             disabled={!attendance}
+                            className="w-full sm:w-auto"
                         >
                             <Icons.Plus className="w-4 h-4 mr-2" /> Nova tarefa
                         </Button>
@@ -309,6 +311,7 @@ const AttendanceDetail: React.FC = () => {
                             size="sm"
                             onClick={handleDelete}
                             disabled={deleting || loading}
+                            className="w-full sm:w-auto"
                         >
                             <Icons.Trash className="w-4 h-4 mr-2" /> {deleting ? 'Excluindo...' : 'Excluir atendimento'}
                         </Button>

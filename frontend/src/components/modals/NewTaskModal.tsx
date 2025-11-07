@@ -294,16 +294,16 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 overflow-y-auto">
-            <div className="mt-16 w-full max-w-2xl rounded-lg bg-white dark:bg-gray-900 shadow-xl">
+            <div className="mt-12 w-full max-w-full rounded-none bg-white shadow-xl dark:bg-gray-900 sm:mt-16 sm:max-w-2xl sm:rounded-lg">
                 <form onSubmit={handleSubmit} className="flex flex-col">
-                    <div className="flex items-center justify-between border-b dark:border-gray-800 px-6 py-4">
+                    <div className="flex items-center justify-between border-b px-4 py-4 dark:border-gray-800 sm:px-6">
                         <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Adicionar tarefa</h2>
                         <button type="button" onClick={onClose} className="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
                             <Icons.XCircle className="w-5 h-5" />
                         </button>
                     </div>
 
-                    <div className="space-y-8 px-6 py-6">
+                    <div className="space-y-8 px-4 py-6 sm:px-6 max-h-[75vh] overflow-y-auto">
                         <section className="space-y-4">
                             <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
                                 Detalhes da tarefa
@@ -523,7 +523,7 @@ export const NewTaskModal: React.FC<NewTaskModalProps> = ({
                         {saveError && <p className="text-sm text-red-500">{saveError}</p>}
                     </div>
 
-                    <div className="flex items-center justify-end gap-3 border-t dark:border-gray-800 px-6 py-4">
+                    <div className="flex items-center justify-end gap-3 border-t px-4 py-4 dark:border-gray-800 sm:px-6">
                         <Button type="button" variant="ghost" onClick={onClose} className="px-4">
                             Cancelar
                         </Button>

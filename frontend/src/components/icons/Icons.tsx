@@ -1,11 +1,11 @@
 import React from 'react';
 import { 
-    LayoutDashboard, 
-    Calendar, 
-    Users, 
-    MessageSquare, 
-    Gavel, 
-    Newspaper, 
+    LayoutDashboard,
+    Calendar,
+    Users,
+    MessageSquare,
+    Gavel,
+    Newspaper,
     Landmark,
     FileText,
     BarChart2,
@@ -41,6 +41,7 @@ import {
     FolderSearch,
     ChevronsUpDown,
     Layers,
+    Menu,
 } from 'lucide-react';
 
 export const Icons = {
@@ -88,4 +89,5 @@ export const Icons = {
     FolderSearch: (props: React.SVGProps<SVGSVGElement>) => <FolderSearch {...props} />,
     ChevronsUpDown: (props: React.SVGProps<SVGSVGElement>) => <ChevronsUpDown {...props} />,
     Layers: (props: React.SVGProps<SVGSVGElement>) => <Layers {...props} />,
+    Menu: (props: React.SVGProps<SVGSVGElement>) => <Menu {...props} />,
 };

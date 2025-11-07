@@ -382,13 +382,13 @@ const CaseDetail: React.FC = () => {
                             </div>
                         </dl>
                     </div>
-                    <div className="flex flex-wrap items-center justify-end gap-2">
-                        <Button variant="ghost" className="p-2"><Icons.FilePlus className="w-5 h-5" /></Button>
-                        <Button variant="ghost" className="p-2"><Icons.Printer className="w-5 h-5" /></Button>
-                        <Button variant="ghost" className="p-2"><Icons.Cloud className="w-5 h-5" /></Button>
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+                        <Button variant="ghost" className="p-2 sm:w-auto w-full"><Icons.FilePlus className="w-5 h-5" /></Button>
+                        <Button variant="ghost" className="p-2 sm:w-auto w-full"><Icons.Printer className="w-5 h-5" /></Button>
+                        <Button variant="ghost" className="p-2 sm:w-auto w-full"><Icons.Cloud className="w-5 h-5" /></Button>
                         <Button
                             variant="primary"
-                            className="px-4 py-2"
+                            className="w-full px-4 py-2 sm:w-auto"
                             onClick={() => setTaskModalOpen(true)}
                             disabled={!caseData}
                         >
