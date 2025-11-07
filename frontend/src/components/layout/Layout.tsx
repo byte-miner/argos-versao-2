@@ -21,8 +21,8 @@ const Layout: React.FC = () => {
   return (
     <div className="min-h-screen w-full bg-slate-50 text-gray-800 transition-colors dark:bg-gray-950 dark:text-gray-200">
       <div className="flex min-h-screen w-full flex-col lg:flex-row">
-        <div className="hidden lg:flex lg:flex-col lg:px-6 lg:py-6 lg:pt-8">
-          <div className="sticky top-8">
+        <div className="hidden lg:flex lg:flex-col lg:px-3 lg:py-3 lg:pt-4">
+          <div className="sticky top-4">
             <Sidebar className="h-[calc(100vh-4rem)] shadow-lg dark:shadow-none" />
           </div>
         </div>
