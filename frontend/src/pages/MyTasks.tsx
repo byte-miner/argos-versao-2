@@ -9,6 +9,7 @@ import { cn } from '../lib/utils';
 import { Task } from '../types';
 import api from '../lib/api';
 import NewTaskModal from '../components/modals/NewTaskModal';
+import { useAuth } from '../hooks/useAuth';
 
 type FetchOptions = {
     silent?: boolean;
@@ -146,12 +147,23 @@ const buildContextChips = (task: Task) => {
 };
 
 const MyTasks: React.FC = () => {
+    const { user } = useAuth();
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
     const [updatingTaskId, setUpdatingTaskId] = useState<string | null>(null);
+
+    const filterVisibleTasks = useCallback(
+        (items: Task[]) => {
+            if (!user) {
+                return items.filter(task => task.isPublic);
+            }
+            return items.filter(task => task.isPublic || task.assigneeId === user.id);
+        },
+        [user]
+    );
 
     const fetchTasks = useCallback(async ({ silent = false }: FetchOptions = {}) => {
         if (silent) {
@@ -163,7 +175,7 @@ const MyTasks: React.FC = () => {
 
         try {
             const response = await api.get<Task[]>('/tasks');
-            setTasks(response.data);
+            setTasks(filterVisibleTasks(response.data));
         } catch (err) {
             console.error('Falha ao carregar tarefas', err);
             setError('Não foi possível carregar as tarefas. Tente novamente em instantes.');
@@ -174,7 +186,7 @@ const MyTasks: React.FC = () => {
                 setLoading(false);
             }
         }
-    }, []);
+    }, [filterVisibleTasks]);
 
     useEffect(() => {
         fetchTasks();

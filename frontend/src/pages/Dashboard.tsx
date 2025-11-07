@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
@@ -10,6 +10,7 @@ import { cn } from '../lib/utils';
 import { Skeleton } from '../components/ui/Skeleton';
 import ContentWrapper from '../components/layout/ContentWrapper';
 import api from '../lib/api';
+import { useAuth } from '../hooks/useAuth';
 
 const chartData = [
   { name: 'Tarefa', Concluídas: 0, Atrasadas: 0, 'A concluir': 1 },
@@ -42,14 +43,26 @@ const DashboardSkeleton: React.FC = () => (
 );
 
 const Dashboard: React.FC = () => {
+    const { user } = useAuth();
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
 
+    const filterVisibleTasks = useCallback(
+        (items: Task[]) => {
+            if (!user) {
+                return items.filter(task => task.isPublic);
+            }
+            return items.filter(task => task.isPublic || task.assigneeId === user.id);
+        },
+        [user]
+    );
+
     useEffect(() => {
         const fetchData = async () => {
+            setLoading(true);
             try {
                 const tasksResponse = await api.get('/tasks');
-                setTasks(tasksResponse.data);
+                setTasks(filterVisibleTasks(tasksResponse.data));
             } catch (error) {
                 console.error("Failed to fetch dashboard data", error);
             } finally {
@@ -57,7 +70,7 @@ const Dashboard: React.FC = () => {
             }
         };
         fetchData();
-    }, []);
+    }, [filterVisibleTasks]);
 
     const pendingTasks = tasks.filter(t => t.status === 'Pendente' || t.status === 'Atrasada');
 

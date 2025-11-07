@@ -288,6 +288,7 @@ const TaskDetail: React.FC = () => {
     }, [task]);
 
     const quickLinks = contextItems.filter(item => item.to);
+    const isReadOnly = task?.status === 'Concluída';
 
     const renderSkeleton = () => (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -411,6 +412,7 @@ const TaskDetail: React.FC = () => {
                                             <textarea
                                                 value={form.title}
                                                 onChange={handleChange('title')}
+                                                disabled={isReadOnly}
                                                 className="w-full min-h-[96px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                                                 placeholder="Descreva a tarefa"
                                             />
@@ -425,6 +427,7 @@ const TaskDetail: React.FC = () => {
                                                     type="date"
                                                     value={form.dueDate}
                                                     onChange={handleChange('dueDate')}
+                                                    disabled={isReadOnly}
                                                     className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                                                 />
                                             </div>
@@ -435,6 +438,7 @@ const TaskDetail: React.FC = () => {
                                                 <select
                                                     value={form.status}
                                                     onChange={handleChange('status')}
+                                                    disabled={isReadOnly}
                                                     className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                                                 >
                                                     {STATUS_OPTIONS.map(option => (
@@ -460,8 +464,11 @@ const TaskDetail: React.FC = () => {
                                                             assigneeId: value ? Number(value) : null,
                                                         }));
                                                     }}
-                                                    disabled={usersLoading}
-                                                    className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                                    disabled={usersLoading || isReadOnly}
+                                                    className={cn(
+                                                        "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200",
+                                                        (usersLoading || isReadOnly) && 'cursor-not-allowed opacity-80'
+                                                    )}
                                                 >
                                                     <option value="" disabled>
                                                         {usersLoading ? 'Carregando responsáveis...' : 'Selecione um responsável'}
@@ -484,7 +491,11 @@ const TaskDetail: React.FC = () => {
                                                     type="text"
                                                     value={form.relatedCase}
                                                     onChange={handleChange('relatedCase')}
-                                                    className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                                    disabled={isReadOnly}
+                                                    className={cn(
+                                                        "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200",
+                                                        isReadOnly && 'cursor-not-allowed opacity-80'
+                                                    )}
                                                     placeholder="Ex: documentos pendentes, protocolo, etc."
                                                 />
                                             </div>
@@ -497,19 +508,25 @@ const TaskDetail: React.FC = () => {
                                             <textarea
                                                 value={form.notes}
                                                 onChange={handleChange('notes')}
-                                                className="w-full min-h-[96px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                                disabled={isReadOnly}
+                                                className={cn(
+                                                    "w-full min-h-[96px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200",
+                                                    isReadOnly && 'cursor-not-allowed opacity-80'
+                                                )}
                                                 placeholder="Registre observações internas (opcional)"
                                             />
-                                            <MentionHelper
-                                                users={users}
-                                                query={notesMentionQuery}
-                                                onInsert={(alias) => {
-                                                    setForm(prev => ({
-                                                        ...prev,
-                                                        notes: insertMention(prev.notes, alias),
-                                                    }));
-                                                }}
-                                            />
+                                            {!isReadOnly && (
+                                                <MentionHelper
+                                                    users={users}
+                                                    query={notesMentionQuery}
+                                                    onInsert={(alias) => {
+                                                        setForm(prev => ({
+                                                            ...prev,
+                                                            notes: insertMention(prev.notes, alias),
+                                                        }));
+                                                    }}
+                                                />
+                                            )}
                                         </div>
 
                                         <div className="flex items-start gap-3 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/60">
@@ -518,7 +535,8 @@ const TaskDetail: React.FC = () => {
                                                 type="checkbox"
                                                 checked={form.isPublic}
                                                 onChange={handlePublicToggle}
-                                                className="mt-1 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue dark:border-gray-600"
+                                                disabled={isReadOnly}
+                                                className="mt-1 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue dark:border-gray-600 disabled:cursor-not-allowed"
                                             />
                                             <label htmlFor="task-detail-public" className="text-sm text-gray-600 dark:text-gray-300">
                                                 Tornar esta tarefa visível para todos os colaboradores.
@@ -540,7 +558,7 @@ const TaskDetail: React.FC = () => {
                                             </Button>
                                             <Button
                                                 type="submit"
-                                                disabled={saving}
+                                                disabled={saving || isReadOnly}
                                                 className="text-sm"
                                             >
                                                 {saving ? 'Salvando...' : 'Salvar alterações'}
