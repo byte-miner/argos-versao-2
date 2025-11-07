@@ -2,3 +2,13 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    background-image: linear-gradient(135deg, #f3f7ff 0%, #ffffff 48%, #e7efff 100%);
+  }
+
+  body.dark {
+    background-image: linear-gradient(135deg, #0f172a 0%, #111827 50%, #0b1220 100%);
+  }
+}
