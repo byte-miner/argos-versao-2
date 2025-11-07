@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Button from '../ui/Button';
+import AutoResizeTextarea from '../ui/AutoResizeTextarea';
 import { Skeleton } from '../ui/Skeleton';
 import api from '../../lib/api';
 import { ActivityEntry, CommentItem } from '../../types';
@@ -225,7 +226,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
         }
 
         return (
-            <div className="flex flex-wrap items-center gap-2 mt-3 text-xs text-gray-500 dark:text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                 {comment.reactions.map(reaction => (
                     <button
                         key={`${comment.id}-${reaction.emoji}`}
@@ -247,7 +248,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
     };
 
     const renderReactionBar = (commentId: string) => (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-500 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:text-gray-400">
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-500 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:text-gray-400">
             {REACTION_OPTIONS.map(emoji => (
                 <button
                     key={`${commentId}-${emoji}`}
@@ -274,26 +275,32 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
             .toUpperCase();
 
         const containerClasses = cn(
-            'group relative rounded-xl border border-gray-200 bg-white/95 p-4 shadow-sm transition-all dark:border-gray-700 dark:bg-gray-900',
+            'group relative rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition-all dark:border-gray-700 dark:bg-gray-900',
             depth > 0 &&
-                'mt-4 ml-6 border-gray-200/80 bg-white/75 before:absolute before:-left-4 before:top-5 before:h-[calc(100%-1.5rem)] before:w-px before:bg-gray-200 dark:border-gray-700/70 dark:bg-gray-900/60 dark:before:bg-gray-700 md:ml-10 md:before:-left-6'
+                'mt-3 ml-6 border-gray-200/80 before:absolute before:-left-4 before:top-5 before:h-[calc(100%-1.25rem)] before:w-px before:bg-gray-200 dark:border-gray-700/70 dark:before:bg-gray-700 md:ml-10 md:before:-left-6'
         );
 
         return (
-            <div key={comment.id} className={cn('space-y-3', depth === 0 ? 'mt-0' : '')}>
+            <div key={comment.id} className={cn('space-y-2', depth === 0 ? 'mt-0' : '')}>
                 <div className={containerClasses}>
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-2">
                         <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-500 dark:bg-gray-800 dark:text-gray-300 lg:flex">
                             {initials}
                         </div>
                         <div className="flex-1">
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                                <div>
-                                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{comment.user.name}</p>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                                        {comment.createdAt ? `${formatRelativeTime(comment.createdAt)} • ${formatDateTime(comment.createdAt)}` : '—'}
-                                        {comment.editedAt && <span className="ml-2 italic text-gray-400 dark:text-gray-500">(editado)</span>}
-                                    </p>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                                    <span className="text-sm font-semibold leading-none text-gray-800 dark:text-gray-100">{comment.user.name}</span>
+                                    {comment.createdAt ? (
+                                        <>
+                                            <span>{formatRelativeTime(comment.createdAt)}</span>
+                                            <span className="text-gray-400">•</span>
+                                            <span>{formatDateTime(comment.createdAt)}</span>
+                                        </>
+                                    ) : (
+                                        <span>—</span>
+                                    )}
+                                    {comment.editedAt && <span className="italic text-gray-400 dark:text-gray-500">editado</span>}
                                 </div>
                                 <div className="flex items-center gap-2 text-xs">
                                     <button
@@ -324,16 +331,16 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
                             </div>
 
                             {isEditingThis ? (
-                                <div className="mt-3 space-y-3">
-                                    <textarea
+                                <div className="mt-2 space-y-2">
+                                    <AutoResizeTextarea
                                         value={editingText}
                                         onChange={event => {
                                             const value = event.target.value;
                                             setEditingText(value);
                                             setEditingQuery(extractMentionQuery(value));
                                         }}
-                                        rows={3}
-                                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                                        minRows={1}
+                                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none focus:ring-0 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
                                     />
                                     {!usersLoading && (
                                         <MentionHelper users={users} onInsert={mention => setEditingText(prev => `${prev}${mention} `)} query={editingQuery} />
@@ -348,36 +355,42 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
                                     </div>
                                 </div>
                             ) : (
-                                <p className="mt-3 text-sm text-gray-700 dark:text-gray-200 whitespace-pre-wrap">{comment.body}</p>
+                                <p className="mt-2 text-sm text-gray-700 dark:text-gray-200 whitespace-pre-wrap">{comment.body}</p>
                             )}
 
                             {renderReactions(comment)}
                             {renderReactionBar(comment.id)}
 
                             {isReplying && (
-                                <div className="mt-4 space-y-3 rounded-md border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900">
-                                    <textarea
-                                        value={replyText}
-                                        onChange={event => {
-                                            const value = event.target.value;
-                                            setReplyText(value);
-                                            setReplyQuery(extractMentionQuery(value));
-                                        }}
-                                        rows={3}
-                                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                        placeholder="Escreva sua resposta..."
-                                    />
+                                <div className="mt-3 space-y-2 rounded-md border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900">
+                                    <div className="flex items-end gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 focus-within:border-brand-blue focus-within:ring-1 focus-within:ring-brand-blue/30 dark:border-gray-700 dark:bg-gray-800 dark:focus-within:border-blue-400 dark:focus-within:ring-blue-500/30">
+                                        <AutoResizeTextarea
+                                            value={replyText}
+                                            onChange={event => {
+                                                const value = event.target.value;
+                                                setReplyText(value);
+                                                setReplyQuery(extractMentionQuery(value));
+                                            }}
+                                            minRows={1}
+                                            placeholder="Escreva sua resposta..."
+                                            className="max-h-40 flex-1 border-none bg-transparent p-0 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-0 dark:text-gray-100 dark:placeholder:text-gray-500"
+                                        />
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            onClick={handleCreateReply}
+                                            disabled={replySubmitting || !replyText.trim()}
+                                            className="shrink-0"
+                                        >
+                                            {replySubmitting ? 'Enviando...' : 'Responder'}
+                                        </Button>
+                                    </div>
                                     {!usersLoading && (
                                         <MentionHelper users={users} onInsert={mention => setReplyText(prev => `${prev}${mention} `)} query={replyQuery} />
                                     )}
-                                    <div className="flex items-center gap-2">
-                                        <Button type="button" onClick={handleCreateReply} disabled={replySubmitting || !replyText.trim()}>
-                                            {replySubmitting ? 'Enviando...' : 'Responder'}
-                                        </Button>
-                                        <Button type="button" variant="ghost" onClick={resetReply}>
-                                            Cancelar
-                                        </Button>
-                                    </div>
+                                    <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={resetReply}>
+                                        Cancelar
+                                    </Button>
                                 </div>
                             )}
                         </div>
@@ -416,31 +429,40 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
     };
 
     return (
-        <div className="space-y-4">
-            <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm">
+        <div className="space-y-3">
+            <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">Adicionar comentário</h3>
-                <div className="mt-3 space-y-3">
-                    <textarea
-                        value={newComment}
-                        onChange={event => {
-                            const value = event.target.value;
-                            setNewComment(value);
-                            setNewCommentQuery(extractMentionQuery(value));
-                        }}
-                        rows={3}
-                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
-                        placeholder="Compartilhe um comentário..."
-                    />
+                <div className="mt-3 space-y-2">
+                    <div className="flex items-end gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 focus-within:border-brand-blue focus-within:ring-1 focus-within:ring-brand-blue/30 dark:border-gray-700 dark:bg-gray-900 dark:focus-within:border-blue-400 dark:focus-within:ring-blue-500/30">
+                        <AutoResizeTextarea
+                            value={newComment}
+                            onChange={event => {
+                                const value = event.target.value;
+                                setNewComment(value);
+                                setNewCommentQuery(extractMentionQuery(value));
+                            }}
+                            minRows={1}
+                            placeholder="Compartilhe um comentário..."
+                            className="max-h-48 flex-1 border-none bg-transparent p-0 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-0 dark:text-gray-100 dark:placeholder:text-gray-500"
+                        />
+                        <Button
+                            type="button"
+                            size="sm"
+                            onClick={handleCreateComment}
+                            disabled={newCommentSubmitting || !newComment.trim()}
+                            className="shrink-0"
+                        >
+                            {newCommentSubmitting ? 'Enviando...' : 'Enviar'}
+                        </Button>
+                    </div>
                     {!usersLoading && (
                         <MentionHelper users={users} onInsert={mention => setNewComment(prev => `${prev}${mention} `)} query={newCommentQuery} />
                     )}
-                    <div className="flex items-center gap-2">
-                        <Button type="button" onClick={handleCreateComment} disabled={newCommentSubmitting || !newComment.trim()}>
-                            {newCommentSubmitting ? 'Enviando...' : 'Comentar'}
-                        </Button>
+                    <div className="flex justify-end">
                         <Button
                             type="button"
                             variant="ghost"
+                            size="sm"
                             onClick={() => {
                                 setNewComment('');
                                 setNewCommentQuery(null);
@@ -469,7 +491,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
                     Nenhum comentário ou histórico registrado ainda.
                 </div>
             ) : (
-                <ol className="relative space-y-4 border-l border-gray-200 pl-4 dark:border-gray-700 sm:pl-6">
+                <ol className="relative space-y-3 border-l border-gray-200 pl-4 dark:border-gray-700 sm:pl-6">
                     {timeline.map(entry => (
                         <li key={`${entry.type}-${entry.item.id}`} className="relative">
                             <span className="absolute -left-[11px] top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand-blue dark:border-gray-900" />
