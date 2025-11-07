@@ -46,16 +46,16 @@ const KPI_CARDS = [
 ] as const;
 
 const IndicadoresSkeleton = () => (
-    <div className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {Array.from({ length: 4 }).map((_, i) => (
-                <Card key={i}><CardContent className="p-4"><Skeleton className="h-20 w-full" /></CardContent></Card>
+                <Card key={i}><CardContent className="p-3"><Skeleton className="h-20 w-full" /></CardContent></Card>
             ))}
         </div>
-        <Card><CardContent className="p-4"><Skeleton className="h-32 w-full" /></CardContent></Card>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card><CardContent className="p-4"><Skeleton className="h-72 w-full" /></CardContent></Card>
-            <Card><CardContent className="p-4"><Skeleton className="h-72 w-full" /></CardContent></Card>
+        <Card><CardContent className="p-3"><Skeleton className="h-32 w-full" /></CardContent></Card>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card><CardContent className="p-3"><Skeleton className="h-72 w-full" /></CardContent></Card>
+            <Card><CardContent className="p-3"><Skeleton className="h-72 w-full" /></CardContent></Card>
         </div>
     </div>
 );
@@ -74,11 +74,11 @@ const Indicadores: React.FC = () => {
 
         switch(activeTab) {
             case 'Visão Geral (IA)': return (
-                <div className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {KPI_CARDS.map(kpi => (
                             <Card key={kpi.title}>
-                                <CardContent className="p-4 flex items-center">
+                                <CardContent className="p-3 flex items-center">
                                     <div className="p-3 bg-gray-100 dark:bg-gray-700 rounded-lg mr-4">
                                         <kpi.icon className="w-6 h-6 text-brand-blue" />
                                     </div>
@@ -104,7 +104,7 @@ const Indicadores: React.FC = () => {
                              <p><strong>• Eficiência:</strong> O tempo médio para conclusão de tarefas do tipo "Elaborar Petição" aumentou 15%. <strong>Sugestão:</strong> Revisar os modelos de documentos para agilizar o preenchimento.</p>
                         </CardContent>
                     </Card>
-                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <Card>
                              <CardHeader><CardTitle>Visão Financeira (Últimos 5 meses)</CardTitle></CardHeader>
                              <CardContent className="h-72">
@@ -138,7 +138,7 @@ const Indicadores: React.FC = () => {
                 </div>
             );
             case 'Financeiro': return (
-                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <Card className="lg:col-span-2">
                         <CardHeader><CardTitle>Receitas vs. Despesas Detalhado</CardTitle></CardHeader>
                         <CardContent className="h-80">
@@ -157,7 +157,7 @@ const Indicadores: React.FC = () => {
                  </div>
             );
             case 'Clientes & Casos': return (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <Card className="lg:col-span-2">
                         <CardHeader><CardTitle>Entrada de Novos Casos</CardTitle></CardHeader>
                         <CardContent className="h-80">
@@ -198,8 +198,8 @@ const Indicadores: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-6">
-                <div className="space-y-6">
+            <div className="p-4">
+                <div className="space-y-4">
                     <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Indicadores de Desempenho</h2>
                     <div className="border-b border-gray-200 dark:border-gray-700">
                         <nav className="-mb-px flex space-x-6" aria-label="Tabs">

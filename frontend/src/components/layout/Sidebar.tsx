@@ -504,16 +504,16 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
     <>
         <aside
             className={cn(
-                'bg-gradient-to-b from-white via-gray-50 to-gray-100 dark:from-gray-800 dark:via-gray-800 dark:to-gray-900 flex flex-col rounded-lg border border-gray-200 dark:border-gray-700 h-full shrink-0 transition-all duration-300 ease-in-out relative',
-                isCollapsed ? 'w-20' : 'w-72',
-                isMobile && 'w-72 max-w-xs',
+                'relative flex h-full shrink-0 flex-col rounded-md border border-gray-200/80 bg-white shadow-sm transition-all duration-300 ease-in-out dark:border-gray-700 dark:bg-gray-900',
+                isCollapsed ? 'w-20' : 'w-64',
+                isMobile && 'w-64 max-w-xs',
                 className
             )}
         >
         {!isMobile && (
-            <button 
+            <button
                 onClick={() => setIsCollapsed(!isCollapsed)}
-                className="absolute top-5 -right-3 z-10 p-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-full shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300"
+                className="absolute -right-3 top-4 z-10 rounded-full border border-gray-200 bg-white p-1 shadow-sm transition-colors hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-300"
             >
                 {isCollapsed ? <Icons.ChevronsRight className="w-4 h-4" /> : <Icons.ChevronsLeft className="w-4 h-4" />}
             </button>
@@ -528,19 +528,19 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
             </button>
         )}
 
-        <div className="p-4 h-16 flex items-center justify-between">
-             <button className="flex items-center text-left p-1 -ml-1 rounded-md hover:bg-white dark:hover:bg-gray-700">
+        <div className="flex h-14 items-center justify-between px-3">
+             <button className="-ml-1 flex items-center rounded-md px-1 py-0.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800">
                 <Icons.Layers className="w-6 h-6 mr-2 text-gray-700 dark:text-gray-300 shrink-0" />
                 <div className={cn("flex flex-col overflow-hidden transition-all duration-200", isCollapsed ? "opacity-0 w-0" : "opacity-100 w-auto")}>
-                    <span className="font-semibold text-sm text-gray-800 dark:text-gray-200 whitespace-nowrap">Argos</span>
-                    <span className="text-xs font-light text-gray-500 dark:text-gray-400 whitespace-nowrap">Gestão. Performance. Excelência.</span>
+                    <span className="whitespace-nowrap text-sm font-semibold text-gray-800 dark:text-gray-200">Argos</span>
+                    <span className="whitespace-nowrap text-[11px] text-gray-500 dark:text-gray-400">Gestão. Performance. Excelência.</span>
                 </div>
             </button>
             {!isMobile && (
-                <div ref={notificationsContainerRef} className="relative flex items-center space-x-1 mr-2">
+                <div ref={notificationsContainerRef} className="relative mr-2 flex items-center space-x-1">
                     <button
                         onClick={() => setIsNotificationsOpen(prev => !prev)}
-                        className="relative rounded-full border border-gray-200 bg-white/90 p-2 text-gray-500 transition-colors hover:border-brand-blue/50 hover:text-brand-blue dark:border-gray-600 dark:bg-gray-800/70 dark:text-gray-400 dark:hover:border-blue-400/50 dark:hover:text-blue-300"
+                        className="relative rounded-full border border-gray-200 bg-white/90 p-1.5 text-gray-500 transition-colors hover:border-brand-blue/50 hover:text-brand-blue dark:border-gray-600 dark:bg-gray-800/70 dark:text-gray-400 dark:hover:border-blue-400/50 dark:hover:text-blue-300"
                     >
                         <Icons.Alertas className="w-5 h-5" />
                         {unreadCount > 0 && (
@@ -560,31 +560,31 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
             )}
         </div>
 
-        <div className={cn("px-2 pb-2 border-b border-gray-200 dark:border-gray-700", isCollapsed && "px-3")}>
+        <div className={cn("border-b border-gray-200/80 px-2 pb-2 dark:border-gray-700", isCollapsed && "px-3")}> 
              <button
                 onClick={() => setIsCommandPaletteOpen(true)}
                 className={cn(
-                    'w-full text-left px-3 py-2 bg-white/90 dark:bg-gray-700/60 border border-gray-200 dark:border-gray-600 rounded-md flex items-center justify-between transition-all hover:border-brand-blue/50 hover:shadow-sm',
+                    'flex w-full items-center justify-between rounded-md border border-gray-200 bg-white/90 px-2.5 py-1.5 text-left text-sm transition-all hover:border-brand-blue/40 hover:shadow-sm dark:border-gray-600 dark:bg-gray-700/60',
                     isCollapsed && "justify-center"
                 )}
             >
                 <div className="flex items-center">
                     <Icons.Search className="w-4 h-4 text-gray-400" />
-                    <span className={cn("ml-2 text-sm text-gray-500 dark:text-gray-400", isCollapsed && "hidden")}>Pesquisar...</span>
+                    <span className={cn("ml-2 text-xs text-gray-500 dark:text-gray-400", isCollapsed && "hidden")}>Pesquisar...</span>
                 </div>
-                <kbd className={cn("font-sans text-xs font-semibold text-gray-400 border bg-gray-100 dark:bg-gray-600 dark:border-gray-500 border-gray-300 rounded px-1.5 py-0.5", isCollapsed && "hidden")}>
+                <kbd className={cn("rounded border border-gray-300 bg-gray-100 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-gray-400 dark:border-gray-500 dark:bg-gray-600", isCollapsed && "hidden")}>
                     Ctrl K
                 </kbd>
             </button>
         </div>
 
-        <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-2">
             {navGroups.map((group, groupIndex) => (
                 <div key={group.title}>
                     {groupIndex > 0 && <div className={cn("my-2 border-t border-gray-200/60 dark:border-gray-700/60", isCollapsed && "mx-2")} />}
                     
                     {!isCollapsed && (
-                        <h3 className="px-3 pt-2 pb-1 text-xs font-semibold tracking-wider text-gray-400 dark:text-gray-500 uppercase">
+                        <h3 className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
                             {group.title}
                         </h3>
                     )}
@@ -602,7 +602,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
                                     end={item.path === '/app'}
                                     className={({ isActive }) =>
                                         cn(
-                                            'group relative flex items-center px-3 py-2 text-sm font-medium rounded-md transition-all duration-200',
+                                            'group relative flex items-center rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-200',
                                             isCollapsed && "justify-center",
                                             isActive 
                                                 ? 'bg-blue-50 dark:bg-brand-blue/10 text-brand-blue dark:text-blue-300' 

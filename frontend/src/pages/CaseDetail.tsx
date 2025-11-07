@@ -26,22 +26,22 @@ const CaseDetailSkeleton: React.FC = () => (
                 ))}
             </div>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2 space-y-4">
                 <div className="flex space-x-6 border-b">
                     <Skeleton className="h-10 w-24" />
                     <Skeleton className="h-10 w-24" />
                 </div>
                 <Card>
-                    <CardContent className="p-4">
+                    <CardContent className="p-3">
                         <Skeleton className="h-48 w-full" />
                     </CardContent>
                 </Card>
             </div>
-            <div className="space-y-6">
+            <div className="space-y-4">
                 {Array.from({ length: 6 }).map((_, i) => (
                     <Card key={i}>
-                        <CardContent className="p-4">
+                        <CardContent className="p-3">
                             <Skeleton className="h-16 w-full" />
                         </CardContent>
                     </Card>
@@ -197,7 +197,7 @@ const CaseDetail: React.FC = () => {
     if (error || !caseData) {
         return (
             <ContentWrapper>
-                <div className="p-6 text-center">
+                <div className="p-4 text-center">
                     <p className="text-sm text-red-500">{error ?? 'Processo não encontrado.'}</p>
                     <Button variant="primary" className="mt-4" onClick={() => navigate('/app/processos')}>
                         Voltar para processos
@@ -211,7 +211,7 @@ const CaseDetail: React.FC = () => {
         switch (activeTab) {
             case 'Resumo':
                 return (
-                    <div className="space-y-6">
+                    <div className="space-y-4">
                         <Card>
                             <CardHeader>
                                 <CardTitle>Dados do Processo</CardTitle>
@@ -324,7 +324,7 @@ const CaseDetail: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-6 space-y-6">
+            <div className="p-4 space-y-4">
                 <header className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                     <div className="space-y-3">
                         <button
@@ -397,7 +397,7 @@ const CaseDetail: React.FC = () => {
                     </div>
                 </header>
 
-                <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
                     <div className="space-y-4 xl:col-span-2">
                         <div className="border-b border-gray-200 dark:border-gray-700">
                             <nav className="-mb-px flex space-x-6" aria-label="Tabs">
@@ -420,7 +420,7 @@ const CaseDetail: React.FC = () => {
                         {renderTabContent()}
                     </div>
 
-                    <div className="space-y-6 xl:sticky xl:top-6">
+                    <div className="space-y-4 xl:sticky xl:top-6">
                         <Card>
                             <CardHeader className="py-3 px-4 flex items-center justify-between">
                                 <CardTitle className="text-base font-medium">Atendimentos relacionados</CardTitle>

@@ -416,7 +416,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm">
                 <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">Adicionar comentário</h3>
                 <div className="mt-3 space-y-3">
@@ -465,11 +465,11 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
                     ))}
                 </div>
             ) : timeline.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                <div className="rounded-lg border border-dashed border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-4 text-center text-sm text-gray-500 dark:text-gray-400">
                     Nenhum comentário ou histórico registrado ainda.
                 </div>
             ) : (
-                <ol className="relative space-y-6 border-l border-gray-200 pl-4 dark:border-gray-700 sm:pl-6">
+                <ol className="relative space-y-4 border-l border-gray-200 pl-4 dark:border-gray-700 sm:pl-6">
                     {timeline.map(entry => (
                         <li key={`${entry.type}-${entry.item.id}`} className="relative">
                             <span className="absolute -left-[11px] top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand-blue dark:border-gray-900" />

@@ -40,7 +40,7 @@ const AddEventModal: FC<{ isOpen: boolean, onClose: () => void }> = ({ isOpen, o
                     <h3 className="text-lg font-medium dark:text-gray-200">Adicionar Compromisso</h3>
                     <Button variant="ghost" size="sm" className="p-1 h-auto" onClick={onClose}><Icons.XCircle className="w-5 h-5"/></Button>
                 </div>
-                <div className="p-6 space-y-4">
+                <div className="p-4 space-y-4">
                      <div>
                         <label className="text-sm font-medium dark:text-gray-300">Título</label>
                         <input type="text" className="w-full mt-1 border border-gray-300 rounded-md px-3 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200" />
@@ -267,7 +267,7 @@ const Agenda: React.FC = () => {
         if (error) {
             return (
                 <Card>
-                    <CardContent className="p-6 text-center text-sm text-red-500">
+                    <CardContent className="p-3 text-center text-sm text-red-500">
                         {error}
                     </CardContent>
                 </Card>
@@ -285,8 +285,8 @@ const Agenda: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-6">
-                <div className="space-y-6">
+            <div className="p-4">
+                <div className="space-y-4">
                     <AddEventModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
                     <div className="flex justify-between items-center">
                         <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Agenda</h2>
@@ -297,7 +297,7 @@ const Agenda: React.FC = () => {
                     </div>
 
                     <Card>
-                        <CardContent className="p-4 flex justify-between items-center">
+                        <CardContent className="p-3 flex justify-between items-center">
                             <div className="flex items-center space-x-2">
                                 <Button variant="secondary" className="font-normal" onClick={handleToday}>Hoje</Button>
                                  <Button variant='ghost' className='p-2' onClick={handlePrev}><Icons.ChevronsLeft className="w-5 h-5"/></Button>

@@ -162,7 +162,7 @@ const Attendimentos: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="space-y-6 p-4 sm:p-6">
+            <div className="space-y-4 p-4 sm:p-4">
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div>
                         <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Atendimentos</h2>

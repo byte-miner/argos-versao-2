@@ -291,10 +291,10 @@ const TaskDetail: React.FC = () => {
     const isReadOnly = task?.status === 'Concluída';
 
     const renderSkeleton = () => (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div className="lg:col-span-2">
                 <Card>
-                    <CardContent className="space-y-4 p-6">
+                    <CardContent className="space-y-4 p-4">
                         <Skeleton className="h-6 w-1/2" />
                         <Skeleton className="h-24 w-full" />
                         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -311,7 +311,7 @@ const TaskDetail: React.FC = () => {
             </div>
             <div className="space-y-4">
                 <Card>
-                    <CardContent className="space-y-3 p-6">
+                    <CardContent className="space-y-3 p-4">
                         <Skeleton className="h-5 w-2/3" />
                         <Skeleton className="h-4 w-1/2" />
                         <Skeleton className="h-4 w-full" />
@@ -319,7 +319,7 @@ const TaskDetail: React.FC = () => {
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="space-y-3 p-6">
+                    <CardContent className="space-y-3 p-4">
                         <Skeleton className="h-5 w-1/3" />
                         <Skeleton className="h-4 w-full" />
                         <Skeleton className="h-4 w-2/3" />
@@ -331,7 +331,7 @@ const TaskDetail: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-6 space-y-6">
+            <div className="p-4 space-y-4">
                 <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="space-y-3">
                         <button
@@ -451,14 +451,14 @@ const TaskDetail: React.FC = () => {
                 {loading ? (
                     renderSkeleton()
                 ) : (
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                         <div className="lg:col-span-2 space-y-4">
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Informações gerais</CardTitle>
                                 </CardHeader>
                                 <CardContent>
-                                    <form onSubmit={handleSubmit} className="space-y-6">
+                                    <form onSubmit={handleSubmit} className="space-y-4">
                                         <div>
                                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                                                 Descrição <span className="text-red-500">*</span>

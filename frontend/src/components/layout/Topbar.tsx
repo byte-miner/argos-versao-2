@@ -181,7 +181,7 @@ const NotificationsPanel = ({
                         </li>
                     ))
                 ) : error ? (
-                    <li className="text-center text-sm text-red-500 p-6">{error}</li>
+                    <li className="text-center text-sm text-red-500 p-4">{error}</li>
                 ) : notifications.length > 0 ? (
                     notifications.map(n => (
                         <li key={n.id} className="w-full">

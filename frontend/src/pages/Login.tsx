@@ -58,7 +58,7 @@ const Login: React.FC = () => {
                         <h2 className="text-2xl md:text-3xl font-light text-gray-800 dark:text-gray-100 mb-2">Bem-vindo de volta</h2>
                         <p className="text-gray-500 dark:text-gray-400 mb-8">Acesse sua conta para gerenciar seu escritório.</p>
                         
-                        <form className="space-y-6" onSubmit={handleLogin}>
+                        <form className="space-y-4" onSubmit={handleLogin}>
                             <div>
                                 <label htmlFor="email-address" className="text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
                                 <input

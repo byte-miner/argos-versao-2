@@ -375,7 +375,7 @@ const Settings: React.FC = () => {
     if (authLoading) {
         return (
             <ContentWrapper>
-                <div className="p-6 space-y-6">
+                <div className="p-4 space-y-4">
                     <Card>
                         <CardHeader>
                             <CardTitle>Carregando...</CardTitle>
@@ -393,7 +393,7 @@ const Settings: React.FC = () => {
     if (!isAdminUser) {
         return (
             <ContentWrapper>
-                <div className="p-6 space-y-6">
+                <div className="p-4 space-y-4">
                     <Card>
                         <CardHeader>
                             <CardTitle>Acesso restrito</CardTitle>
@@ -409,7 +409,7 @@ const Settings: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-6 space-y-6">
+            <div className="p-4 space-y-4">
                 {error && (
                     <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-200">
                         {error}
@@ -446,14 +446,14 @@ const Settings: React.FC = () => {
                     <CardHeader>
                         <CardTitle>Tenants</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-6">
+                    <CardContent className="space-y-4">
                         {tenantError && (
                             <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-200">
                                 {tenantError}
                             </div>
                         )}
 
-                        <div className="grid gap-6 lg:grid-cols-2">
+                        <div className="grid gap-4 lg:grid-cols-2">
                             <form className="space-y-4" onSubmit={handleTenantSubmit}>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nome</label>
@@ -501,7 +501,7 @@ const Settings: React.FC = () => {
                                         ))}
                                     </div>
                                 ) : tenants.length === 0 ? (
-                                    <div className="border border-dashed border-gray-300 dark:border-gray-700 rounded-md p-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                                    <div className="border border-dashed border-gray-300 dark:border-gray-700 rounded-md p-4 text-center text-sm text-gray-500 dark:text-gray-400">
                                         Nenhum tenant cadastrado até o momento.
                                     </div>
                                 ) : (
@@ -548,7 +548,7 @@ const Settings: React.FC = () => {
                     </CardContent>
                 </Card>
 
-                <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
                     <Card className="xl:col-span-1">
                         <CardHeader>
                             <CardTitle>{isEditing ? 'Editar usuário' : 'Novo usuário'}</CardTitle>
@@ -636,7 +636,7 @@ const Settings: React.FC = () => {
                                     ))}
                                 </div>
                             ) : users.length === 0 ? (
-                                <div className="p-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                                <div className="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
                                     Nenhum usuário cadastrado até o momento.
                                 </div>
                             ) : (

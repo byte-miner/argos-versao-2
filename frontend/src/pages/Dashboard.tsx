@@ -18,7 +18,7 @@ const chartData = [
 ];
 
 const DashboardSkeleton: React.FC = () => (
-    <div className="space-y-6 p-6">
+    <div className="space-y-4 p-4">
         <div className="flex justify-between items-center">
             <Skeleton className="h-8 w-48" />
             <div className="flex items-center space-x-2">
@@ -26,17 +26,17 @@ const DashboardSkeleton: React.FC = () => (
                 <Skeleton className="h-8 w-8" />
             </div>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-6">
-                <Card><CardContent className="p-4"><Skeleton className="h-40 w-full" /></CardContent></Card>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Card><CardContent className="p-4"><Skeleton className="h-32 w-full" /></CardContent></Card>
-                    <Card><CardContent className="p-4"><Skeleton className="h-32 w-full" /></CardContent></Card>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2 space-y-4">
+                <Card><CardContent className="p-3"><Skeleton className="h-40 w-full" /></CardContent></Card>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Card><CardContent className="p-3"><Skeleton className="h-32 w-full" /></CardContent></Card>
+                    <Card><CardContent className="p-3"><Skeleton className="h-32 w-full" /></CardContent></Card>
                 </div>
             </div>
-            <div className="space-y-6">
-                <Card><CardContent className="p-4"><Skeleton className="h-64 w-full" /></CardContent></Card>
-                <Card><CardContent className="p-4"><Skeleton className="h-48 w-full" /></CardContent></Card>
+            <div className="space-y-4">
+                <Card><CardContent className="p-3"><Skeleton className="h-64 w-full" /></CardContent></Card>
+                <Card><CardContent className="p-3"><Skeleton className="h-48 w-full" /></CardContent></Card>
             </div>
         </div>
     </div>
@@ -141,8 +141,8 @@ const Dashboard: React.FC = () => {
     
     return (
         <ContentWrapper>
-            <div className="p-6">
-                <div className="space-y-6">
+            <div className="p-4">
+                <div className="space-y-4">
                     <div className="flex justify-between items-center">
                         <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Área de trabalho</h2>
                         <div className="flex items-center space-x-2">
@@ -151,8 +151,8 @@ const Dashboard: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div className="lg:col-span-2 space-y-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <div className="lg:col-span-2 space-y-4">
                             <Card>
                                 <CardContent>
                                     <div className="flex items-center space-x-2 mb-4">
@@ -211,7 +211,7 @@ const Dashboard: React.FC = () => {
                                     )}
                                 </CardContent>
                             </Card>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <Card>
                                     <CardHeader>
                                         <CardTitle>Processos e casos</CardTitle>
@@ -244,7 +244,7 @@ const Dashboard: React.FC = () => {
                             </div>
                         </div>
 
-                        <div className="space-y-6">
+                        <div className="space-y-4">
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Minhas atividades</CardTitle>

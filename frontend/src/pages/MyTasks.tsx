@@ -292,7 +292,7 @@ const MyTasks: React.FC = () => {
     const renderSkeleton = () => (
         <div className="space-y-4">
             <Card>
-                <CardContent className="p-6">
+                <CardContent className="p-3">
                     <Skeleton className="h-6 w-32 mb-4" />
                     <Skeleton className="h-5 w-full mb-2" />
                     <Skeleton className="h-5 w-3/4 mb-2" />
@@ -300,7 +300,7 @@ const MyTasks: React.FC = () => {
                 </CardContent>
             </Card>
             <Card>
-                <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <CardContent className="p-3 grid grid-cols-1 md:grid-cols-2 gap-4">
                     {[...Array(4)].map((_, index) => (
                         <div key={index} className="border border-dashed border-gray-200 dark:border-gray-700 rounded-lg p-4">
                             <Skeleton className="h-4 w-32 mb-3" />
@@ -430,7 +430,7 @@ const MyTasks: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-6 space-y-6">
+            <div className="p-4 space-y-4">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-light text-gray-900 dark:text-gray-100">Minhas tarefas</h1>
@@ -467,32 +467,32 @@ const MyTasks: React.FC = () => {
                     <>
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                             <Card className="border border-gray-200 dark:border-gray-700">
-                                <CardContent className="p-4">
+                                <CardContent className="p-3">
                                     <p className="text-xs uppercase text-gray-500 dark:text-gray-400">Ativas</p>
                                     <p className="mt-2 text-2xl font-light text-gray-900 dark:text-gray-100">{metrics.active}</p>
                                 </CardContent>
                             </Card>
                             <Card className="border border-gray-200 dark:border-gray-700">
-                                <CardContent className="p-4">
+                                <CardContent className="p-3">
                                     <p className="text-xs uppercase text-gray-500 dark:text-gray-400">Em atraso</p>
                                     <p className="mt-2 text-2xl font-light text-red-500">{metrics.overdue}</p>
                                 </CardContent>
                             </Card>
                             <Card className="border border-gray-200 dark:border-gray-700">
-                                <CardContent className="p-4">
+                                <CardContent className="p-3">
                                     <p className="text-xs uppercase text-gray-500 dark:text-gray-400">Concluídas</p>
                                     <p className="mt-2 text-2xl font-light text-emerald-500">{metrics.completed}</p>
                                 </CardContent>
                             </Card>
                             <Card className="border border-gray-200 dark:border-gray-700">
-                                <CardContent className="p-4">
+                                <CardContent className="p-3">
                                     <p className="text-xs uppercase text-gray-500 dark:text-gray-400">Total</p>
                                     <p className="mt-2 text-2xl font-light text-gray-900 dark:text-gray-100">{metrics.total}</p>
                                 </CardContent>
                             </Card>
                         </div>
 
-                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                             {renderTaskList('Próximas tarefas', upcomingTasks, 'Nenhuma tarefa agendada para os próximos dias.', 'warning')}
                             {renderTaskList('Em atraso', overdueTasks, 'Nenhuma tarefa está atrasada. Ótimo trabalho!', 'danger')}
                             {renderTaskList('Sem data definida', undatedTasks, 'Todas as tarefas possuem uma data planejada.')}

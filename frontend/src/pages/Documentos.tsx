@@ -99,7 +99,7 @@ const Documentos: React.FC = () => {
     const renderContent = () => {
         if (loading) {
             return (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {Array.from({ length: 6 }).map((_, i) => (
                         <DocumentCardSkeleton key={i} />
                     ))}
@@ -110,7 +110,7 @@ const Documentos: React.FC = () => {
         if (error) {
             return (
                 <Card>
-                    <CardContent className="p-6 text-center text-sm text-red-500">
+                    <CardContent className="p-3 text-center text-sm text-red-500">
                         {error}
                     </CardContent>
                 </Card>
@@ -128,7 +128,7 @@ const Documentos: React.FC = () => {
         }
 
         return (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredTemplates.map((template: DocumentTemplate) => (
                     <Card key={template.id} className="flex flex-col hover:shadow-md transition-shadow">
                         <CardHeader className="flex-row items-start gap-4 space-y-0">
@@ -161,8 +161,8 @@ const Documentos: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-6">
-                <div className="space-y-6">
+            <div className="p-4">
+                <div className="space-y-4">
                     <div className="flex justify-between items-center">
                         <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Modelos de Documentos</h2>
                         <div className="flex items-center space-x-2">
@@ -174,7 +174,7 @@ const Documentos: React.FC = () => {
                     </div>
 
                     <Card>
-                        <CardContent className="p-4">
+                        <CardContent className="p-3">
                             <div className="flex items-center space-x-2">
                                 <div className="relative flex-grow">
                                     <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />

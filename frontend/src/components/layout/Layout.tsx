@@ -35,7 +35,7 @@ const Layout: React.FC = () => {
               className="absolute inset-0 bg-black/40"
               onClick={closeMobileMenu}
             />
-            <div className="relative ml-auto flex h-full w-72 max-w-[80vw] flex-col bg-white shadow-xl dark:bg-gray-900">
+            <div className="relative ml-auto flex h-full w-64 max-w-[80vw] flex-col bg-white shadow-xl dark:bg-gray-900">
               <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-800">
                 <div className="flex items-center gap-2">
                   <Icons.Layers className="h-5 w-5 text-brand-blue dark:text-blue-300" />
@@ -103,7 +103,7 @@ const Layout: React.FC = () => {
             </button>
           </header>
 
-          <main className="flex-1 px-4 pb-6 pt-4 sm:px-6 lg:px-0 lg:pb-[2mm] lg:pt-[2mm]">
+          <main className="flex-1 px-3 pb-4 pt-3 sm:px-4 sm:pb-5 sm:pt-4 lg:px-0 lg:pb-[1.5mm] lg:pt-[1.5mm]">
             <div className="mx-auto w-full max-w-7xl">
               <Outlet />
             </div>

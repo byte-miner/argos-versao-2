@@ -9,19 +9,19 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', ...props }, ref) => {
-    const baseClasses = 'inline-flex items-center justify-center rounded-md font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none';
+    const baseClasses = 'inline-flex items-center justify-center gap-1.5 rounded-md font-medium leading-tight transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:pointer-events-none disabled:opacity-50';
 
     const variantClasses = {
-      primary: 'bg-brand-blue text-white hover:bg-brand-blue/90 focus:ring-brand-blue',
-      secondary: 'bg-gray-200 text-gray-800 hover:bg-gray-300 focus:ring-gray-400',
-      ghost: 'hover:bg-gray-100 text-gray-600',
-      destructive: 'bg-brand-red text-white hover:bg-brand-red/90 focus:ring-brand-red',
+      primary: 'bg-brand-blue text-white hover:bg-brand-blue/90 focus:ring-brand-blue/30',
+      secondary: 'bg-gray-100 text-gray-800 hover:bg-gray-200 focus:ring-gray-300/60',
+      ghost: 'text-gray-600 hover:bg-gray-100 focus:ring-gray-200/70',
+      destructive: 'bg-brand-red text-white hover:bg-brand-red/90 focus:ring-brand-red/30',
     };
 
     const sizeClasses = {
-      sm: 'h-8 px-3 text-xs',
-      md: 'h-10 px-4 text-sm',
-      lg: 'h-12 px-6 text-base',
+      sm: 'h-7 px-2.5 text-xs',
+      md: 'h-9 px-3.5 text-sm',
+      lg: 'h-10 px-5 text-base',
     } as const;
 
     return (

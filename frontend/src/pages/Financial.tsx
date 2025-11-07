@@ -77,11 +77,11 @@ const FluxoDeCaixaView: React.FC<FluxoDeCaixaViewProps> = ({ financials }) => {
     ];
 
     return (
-        <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {kpiCards.map(kpi => (
                     <Card key={kpi.title}>
-                        <CardContent className="p-4 flex items-center">
+                        <CardContent className="p-3 flex items-center">
                             <div className="p-3 bg-gray-100 dark:bg-gray-700 rounded-lg mr-4">
                                 <kpi.icon className={cn('w-6 h-6 text-brand-blue', kpi.color)} />
                             </div>
@@ -95,7 +95,7 @@ const FluxoDeCaixaView: React.FC<FluxoDeCaixaViewProps> = ({ financials }) => {
                     </Card>
                 ))}
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <Card>
                     <CardHeader>
                         <CardTitle>Receitas por Categoria</CardTitle>
@@ -171,7 +171,7 @@ const FluxoDeCaixaView: React.FC<FluxoDeCaixaViewProps> = ({ financials }) => {
 
 const FinancialSkeleton = () => (
     <Card>
-        <CardContent className="p-4">
+        <CardContent className="p-3">
             <div className="flex justify-between py-4 border-b dark:border-gray-700">
                 <Skeleton className="h-9 w-80" />
                 <Skeleton className="h-9 w-48" />
@@ -323,7 +323,7 @@ const Financial: React.FC = () => {
         if (error && financials.length === 0) {
             return (
                 <Card>
-                    <CardContent className="p-6 text-center text-sm text-red-500">{error}</CardContent>
+                    <CardContent className="p-3 text-center text-sm text-red-500">{error}</CardContent>
                 </Card>
             );
         }
@@ -344,8 +344,8 @@ const Financial: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-6">
-                <div className="space-y-6">
+            <div className="p-4">
+                <div className="space-y-4">
                     <div className="flex justify-between items-center">
                         <h2 className="text-2xl font-light text-gray-800 dark:text-gray-200">Financeiro</h2>
                         <Button variant="primary" className="px-4 py-2">ADICIONAR LANÇAMENTO</Button>
