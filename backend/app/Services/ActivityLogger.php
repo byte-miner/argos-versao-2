@@ -106,37 +106,37 @@ class ActivityLogger
         $data = match (true) {
             $model instanceof LegalCase => [
                 'type' => 'Processo',
-                'label' => $label,
+                'label' => $this->formatLabel($label, $model->getKey()),
                 'url' => sprintf('/app/processos/%s', $model->getKey()),
             ],
             $model instanceof Task => [
                 'type' => 'Tarefa',
-                'label' => $label,
+                'label' => $this->formatLabel($label, $model->getKey()),
                 'url' => sprintf('/app/tarefas/%s', $model->getKey()),
             ],
             $model instanceof Contact => [
                 'type' => 'Contato',
-                'label' => $label,
+                'label' => $this->formatLabel($label, $model->getKey()),
                 'url' => sprintf('/app/contatos/%s', $model->getKey()),
             ],
             $model instanceof Atendimento => [
                 'type' => 'Atendimento',
-                'label' => $label,
+                'label' => $this->formatLabel($label, $model->getKey()),
                 'url' => sprintf('/app/atendimentos/%s', $model->getKey()),
             ],
             $model instanceof DocumentTemplate => [
                 'type' => 'Modelo de documento',
-                'label' => $label,
+                'label' => $this->formatLabel($label, $model->getKey()),
                 'url' => sprintf('/app/documentos/%s', $model->getKey()),
             ],
             $model instanceof User => [
                 'type' => 'Usuário',
-                'label' => $label,
+                'label' => $this->formatLabel($label, $model->getKey()),
                 'url' => null,
             ],
             default => [
                 'type' => class_basename($model),
-                'label' => $label,
+                'label' => $this->formatLabel($label, $model->getKey()),
                 'url' => null,
             ],
         };
@@ -144,5 +144,16 @@ class ActivityLogger
         $data['id'] = (string) $model->getKey();
 
         return $data;
+    }
+
+    private function formatLabel(string $label, $id): string
+    {
+        $trimmed = trim($label);
+
+        if ($trimmed === '' || strcasecmp($trimmed, (string) $id) === 0) {
+            return sprintf('#%s', substr((string) $id, 0, 8));
+        }
+
+        return $trimmed;
     }
 }

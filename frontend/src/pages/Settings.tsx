@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import ContentWrapper from '../components/layout/ContentWrapper';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -65,6 +66,7 @@ const Settings: React.FC = () => {
     const { user, isLoading: authLoading } = useAuth();
     const isAdminUser = user?.role === 'administrador';
     const currentTenantId = user?.tenant?.id ?? null;
+    const navigate = useNavigate();
 
     const [users, setUsers] = useState<ApiUser[]>([]);
     const [loading, setLoading] = useState(true);
@@ -420,6 +422,23 @@ const Settings: React.FC = () => {
                     </CardHeader>
                     <CardContent className="text-sm text-gray-600 dark:text-gray-300">
                         <p>Somente administradores podem acessar esta página para gerenciar usuários, perfis de acesso e tenants.</p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <CardTitle>Auditoria</CardTitle>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                Consulte o log completo de acessos, visualizações, criações e alterações executadas por cada usuário.
+                            </p>
+                        </div>
+                        <Button type="button" variant="secondary" onClick={() => navigate('/app/auditoria')}>
+                            Abrir auditoria
+                        </Button>
+                    </CardHeader>
+                    <CardContent className="text-sm text-gray-600 dark:text-gray-300">
+                        Use a auditoria para acompanhar quem fez cada ação, com filtros por usuário, recurso, tipo de evento e intervalo de datas.
                     </CardContent>
                 </Card>
 

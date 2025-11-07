@@ -192,7 +192,19 @@ const NotificationsPanel = ({
     );
 };
 
-const UserMenu = ({ onClose, onOpenSettings, canAccessSettings }: { onClose: () => void; onOpenSettings: () => void; canAccessSettings: boolean }) => {
+const UserMenu = ({
+    onClose,
+    onOpenSettings,
+    onOpenAudit,
+    canAccessSettings,
+    canAccessAudit,
+}: {
+    onClose: () => void;
+    onOpenSettings: () => void;
+    onOpenAudit: () => void;
+    canAccessSettings: boolean;
+    canAccessAudit: boolean;
+}) => {
     const { setTheme } = useTheme();
     const { logout } = useAuth();
     const menuRef = useRef<HTMLDivElement>(null);
@@ -227,6 +239,18 @@ const UserMenu = ({ onClose, onOpenSettings, canAccessSettings }: { onClose: () 
                 >
                     <Icons.Settings className="w-4 h-4" />
                     Configurações
+                </button>
+            )}
+            {canAccessAudit && (
+                <button
+                    onClick={() => {
+                        onOpenAudit();
+                        onClose();
+                    }}
+                    className="w-full text-left px-2 py-1.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md flex items-center gap-2"
+                >
+                    <Icons.FolderSearch className="w-4 h-4" />
+                    Auditoria
                 </button>
             )}
             <button onClick={logout} className="w-full text-left px-2 py-1.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md">
@@ -372,23 +396,6 @@ const Sidebar: React.FC = () => {
 
     const unreadCount = notifications.filter(n => !n.read).length;
 
-    const adminNavGroups = useMemo(() => {
-        if (user?.role !== 'administrador') {
-            return [];
-        }
-
-        return [
-            {
-                title: 'Administração',
-                items: [
-                    { path: '/app/auditoria', label: 'Auditoria', icon: Icons.FolderSearch },
-                ],
-            },
-        ];
-    }, [user?.role]);
-
-    const navigationGroups = useMemo(() => [...navGroups, ...adminNavGroups], [adminNavGroups]);
-
 
   return (
     <>
@@ -446,7 +453,7 @@ const Sidebar: React.FC = () => {
         </div>
 
         <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
-            {navigationGroups.map((group, groupIndex) => (
+            {navGroups.map((group, groupIndex) => (
                 <div key={group.title}>
                     {groupIndex > 0 && <div className={cn("my-2 border-t border-gray-200/60 dark:border-gray-700/60", isCollapsed && "mx-2")} />}
                     
@@ -511,6 +518,8 @@ const Sidebar: React.FC = () => {
                         onClose={() => setIsUserMenuOpen(false)}
                         canAccessSettings={user?.role === 'administrador'}
                         onOpenSettings={() => navigate('/app/configuracoes')}
+                        canAccessAudit={user?.role === 'administrador'}
+                        onOpenAudit={() => navigate('/app/auditoria')}
                     />
                 )}
             </div>

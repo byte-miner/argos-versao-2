@@ -31,7 +31,7 @@ class AuditLogController extends Controller
         $perPage = min(max((int) $request->query('per_page', 20), 1), 100);
         $tenantId = $request->user()->tenant_id;
 
-        $query = ActivityLog::with('user')
+        $query = ActivityLog::with(['user', 'loggable'])
             ->where('tenant_id', $tenantId)
             ->orderByDesc('created_at');
 
@@ -84,7 +84,7 @@ class AuditLogController extends Controller
         $logs = $query->paginate($perPage)->appends($request->query());
 
         $data = $logs->getCollection()->map(function (ActivityLog $log) {
-            $resource = Arr::get($log->context, 'resource', []);
+            $resource = $this->resolveResourceMeta($log);
             $changes = $log->changes ?? [];
             $user = $log->user ? [
                 'id' => $log->user->id,
@@ -101,12 +101,7 @@ class AuditLogController extends Controller
                 'summary' => $this->summarize($log, $resource, $user),
                 'timestamp' => optional($log->created_at)->toIso8601String(),
                 'user' => $user,
-                'resource' => [
-                    'type' => $resource['type'] ?? class_basename($log->loggable_type),
-                    'label' => $resource['label'] ?? (string) $log->loggable_id,
-                    'id' => $resource['id'] ?? (string) $log->loggable_id,
-                    'url' => $resource['url'] ?? null,
-                ],
+                'resource' => $resource,
                 'changes' => $changes,
                 'context' => [
                     'ip' => $contextExtras['ip'] ?? null,
@@ -131,31 +126,35 @@ class AuditLogController extends Controller
     private function summarize(ActivityLog $log, array $resource, ?array $user): string
     {
         $actor = $user['name'] ?? 'Sistema';
-        $label = $resource['label'] ?? (string) $log->loggable_id;
-        $type = $resource['type'] ?? class_basename($log->loggable_type);
+        $label = $resource['label'];
+        $type = $resource['type'];
+        $typeLower = mb_strtolower($type);
+        $target = $label ? sprintf('%s "%s"', $typeLower, $label) : $typeLower;
 
         $changes = $log->changes ?? [];
         $fields = collect($changes)->pluck('label')->filter()->all();
 
         return match ($log->action) {
-            'created' => sprintf('%s criou %s %s', $actor, mb_strtolower($type), $label),
-            'deleted' => sprintf('%s excluiu %s %s', $actor, mb_strtolower($type), $label),
-            'viewed' => sprintf('%s visualizou %s %s', $actor, mb_strtolower($type), $label),
+            'created' => sprintf('%s criou %s', $actor, $target),
+            'deleted' => sprintf('%s excluiu %s', $actor, $target),
+            'viewed' => sprintf('%s visualizou %s', $actor, $target),
             'login' => sprintf('%s realizou login', $label ?: $actor),
             'logout' => sprintf('%s realizou logout', $label ?: $actor),
-            'updated' => $this->formatUpdateSummary($actor, $type, $label, $fields),
-            default => sprintf('%s executou %s em %s %s', $actor, $log->action, mb_strtolower($type), $label),
+            'updated' => $this->formatUpdateSummary($actor, $typeLower, $label, $fields),
+            default => sprintf('%s executou %s em %s', $actor, $log->action, $target),
         };
     }
 
-    private function formatUpdateSummary(string $actor, string $type, string $label, array $fields): string
+    private function formatUpdateSummary(string $actor, string $typeLower, ?string $label, array $fields): string
     {
+        $target = $label ? sprintf('%s "%s"', $typeLower, $label) : $typeLower;
+
         if (empty($fields)) {
-            return sprintf('%s atualizou %s %s', $actor, mb_strtolower($type), $label);
+            return sprintf('%s atualizou %s', $actor, $target);
         }
 
         if (count($fields) === 1) {
-            return sprintf('%s atualizou %s %s (%s)', $actor, mb_strtolower($type), $label, $fields[0]);
+            return sprintf('%s atualizou %s (%s)', $actor, $target, $fields[0]);
         }
 
         $preview = implode(', ', array_slice($fields, 0, 3));
@@ -163,7 +162,7 @@ class AuditLogController extends Controller
             $preview .= sprintf(' e mais %d campos', count($fields) - 3);
         }
 
-        return sprintf('%s atualizou %s %s (%s)', $actor, mb_strtolower($type), $label, $preview);
+        return sprintf('%s atualizou %s (%s)', $actor, $target, $preview);
     }
 
     private function normalizeArray($value): array
@@ -177,5 +176,79 @@ class AuditLogController extends Controller
         }
 
         return array_values(array_filter(array_map(fn ($item) => trim($item), explode(',', (string) $value))));
+    }
+
+    private function resolveResourceMeta(ActivityLog $log): array
+    {
+        $contextResource = Arr::get($log->context, 'resource', []);
+        $loggable = $this->resolveLoggable($log);
+
+        $type = $contextResource['type'] ?? $this->friendlyType($log->loggable_type);
+        $label = $contextResource['label'] ?? $this->resolveLabelFromLoggable($loggable, $log->loggable_id);
+        $url = $contextResource['url'] ?? $this->resolveUrlFromLoggable($loggable, $log->loggable_id);
+
+        return [
+            'type' => $type,
+            'label' => $label,
+            'id' => $contextResource['id'] ?? (string) $log->loggable_id,
+            'url' => $url,
+        ];
+    }
+
+    private function resolveLoggable(ActivityLog $log): ?object
+    {
+        if ($log->relationLoaded('loggable') && $log->loggable) {
+            return $log->loggable;
+        }
+
+        $class = $log->loggable_type;
+        if (! class_exists($class)) {
+            return null;
+        }
+
+        return $class::find($log->loggable_id);
+    }
+
+    private function resolveLabelFromLoggable(?object $loggable, $id): string
+    {
+        $candidates = [
+            $loggable->title ?? null,
+            $loggable->name ?? null,
+            $loggable->label ?? null,
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (is_string($candidate) && trim($candidate) !== '') {
+                return trim($candidate);
+            }
+        }
+
+        return sprintf('#%s', substr((string) $id, 0, 8));
+    }
+
+    private function resolveUrlFromLoggable(?object $loggable, $id): ?string
+    {
+        return match (true) {
+            $loggable instanceof LegalCase => sprintf('/app/processos/%s', $id),
+            $loggable instanceof Task => sprintf('/app/tarefas/%s', $id),
+            $loggable instanceof Contact => sprintf('/app/contatos/%s', $id),
+            $loggable instanceof Atendimento => sprintf('/app/atendimentos/%s', $id),
+            $loggable instanceof DocumentTemplate => sprintf('/app/documentos/%s', $id),
+            $loggable instanceof User => null,
+            default => null,
+        };
+    }
+
+    private function friendlyType(string $class): string
+    {
+        return match (class_basename($class)) {
+            'LegalCase' => 'Processo',
+            'Task' => 'Tarefa',
+            'Contact' => 'Contato',
+            'Atendimento' => 'Atendimento',
+            'User' => 'Usuário',
+            'DocumentTemplate' => 'Documento',
+            default => class_basename($class),
+        };
     }
 }
