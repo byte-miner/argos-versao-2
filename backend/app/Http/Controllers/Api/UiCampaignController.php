@@ -18,10 +18,7 @@ class UiCampaignController extends Controller
     public function index(Request $request)
     {
         $query = UiCampaign::query()
-            ->withCount([
-                'impressions as impressions_count',
-                'clicks as clicks_count',
-            ])
+            ->withCount(['impressions', 'clicks'])
             ->orderByDesc('updated_at');
 
         if ($slot = $request->string('slot')->lower()->toString()) {
@@ -51,10 +48,7 @@ class UiCampaignController extends Controller
 
     public function show(UiCampaign $uiCampaign)
     {
-        $uiCampaign->loadCount([
-            'impressions as impressions_count',
-            'clicks as clicks_count',
-        ]);
+        $uiCampaign->loadCount(['impressions', 'clicks']);
 
         return new UiCampaignResource($uiCampaign);
     }

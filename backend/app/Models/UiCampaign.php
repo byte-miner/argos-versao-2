@@ -14,6 +14,10 @@ class UiCampaign extends Model
     use HasFactory;
     use SoftDeletes;
 
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
     public const SLOT_HEADER = 'header';
     public const SLOT_FOOTER = 'footer';
     public const SLOT_MODAL = 'modal';

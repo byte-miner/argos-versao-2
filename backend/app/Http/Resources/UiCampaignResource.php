@@ -13,8 +13,8 @@ class UiCampaignResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $impressions = $this->whenCounted('impressions');
-        $clicks = $this->whenCounted('clicks');
+        $impressions = $this->impressions_count ?? null;
+        $clicks = $this->clicks_count ?? null;
 
         return [
             'id' => $this->id,
@@ -33,7 +33,7 @@ class UiCampaignResource extends JsonResource
             'targetTenants' => $this->target_tenants ?? [],
             'createdAt' => optional($this->created_at)->toIso8601String(),
             'updatedAt' => optional($this->updated_at)->toIso8601String(),
-            'metrics' => $this->when($impressions !== null || $clicks !== null, [
+            'metrics' => $this->when(! is_null($impressions) || ! is_null($clicks), [
                 'impressions' => $impressions ?? 0,
                 'clicks' => $clicks ?? 0,
             ]),
