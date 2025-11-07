@@ -33,6 +33,7 @@ class AuditLogController extends Controller
 
         $query = ActivityLog::with(['user', 'loggable'])
             ->where('tenant_id', $tenantId)
+            ->whereIn('action', ['created', 'updated', 'deleted'])
             ->orderByDesc('created_at');
 
         if ($request->filled('user_id')) {
@@ -137,9 +138,6 @@ class AuditLogController extends Controller
         return match ($log->action) {
             'created' => sprintf('%s criou %s', $actor, $target),
             'deleted' => sprintf('%s excluiu %s', $actor, $target),
-            'viewed' => sprintf('%s visualizou %s', $actor, $target),
-            'login' => sprintf('%s realizou login', $label ?: $actor),
-            'logout' => sprintf('%s realizou logout', $label ?: $actor),
             'updated' => $this->formatUpdateSummary($actor, $typeLower, $label, $fields),
             default => sprintf('%s executou %s em %s', $actor, $log->action, $target),
         };

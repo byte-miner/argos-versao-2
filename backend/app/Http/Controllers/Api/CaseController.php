@@ -101,18 +101,6 @@ class CaseController extends Controller
         $case = $this->findForTenant($request->user()->tenant_id, $id)
             ->load(['contact', 'responsibleUser']);
 
-        $this->activityLogger->logAction(
-            $request->user(),
-            $case,
-            'viewed',
-            null,
-            [
-                'ip' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'path' => $request->path(),
-            ]
-        );
-
         return response()->json($this->transform($case));
     }
 

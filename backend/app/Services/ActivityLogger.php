@@ -15,6 +15,8 @@ use Illuminate\Support\Str;
 
 class ActivityLogger
 {
+    private const ALLOWED_ACTIONS = ['created', 'updated', 'deleted'];
+
     /**
      * Registra alterações campo a campo em um recurso.
      *
@@ -61,6 +63,10 @@ class ActivityLogger
      */
     public function logAction(?User $actor, Model $model, string $action, ?array $changes = null, array $context = []): void
     {
+        if (! in_array($action, self::ALLOWED_ACTIONS, true)) {
+            return;
+        }
+
         $tenantId = $actor?->tenant_id ?? $this->extractTenantId($model);
 
         if (! $tenantId) {

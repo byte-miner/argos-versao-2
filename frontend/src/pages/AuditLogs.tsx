@@ -23,9 +23,6 @@ const ACTION_OPTIONS = [
     { value: 'created', label: 'Criações' },
     { value: 'updated', label: 'Atualizações' },
     { value: 'deleted', label: 'Exclusões' },
-    { value: 'viewed', label: 'Visualizações' },
-    { value: 'login', label: 'Logins' },
-    { value: 'logout', label: 'Logouts' },
 ];
 
 const RESOURCE_OPTIONS = [
@@ -48,12 +45,6 @@ const actionIcon = (action: string): React.ReactElement => {
             return <Icons.Edit {...baseProps} />;
         case 'deleted':
             return <Icons.Trash {...baseProps} />;
-        case 'viewed':
-            return <Icons.Eye {...baseProps} />;
-        case 'login':
-            return <Icons.Laptop {...baseProps} />;
-        case 'logout':
-            return <Icons.Cloud {...baseProps} />;
         default:
             return <Icons.Layers {...baseProps} />;
     }
@@ -239,7 +230,7 @@ const AuditLogs: React.FC = () => {
                     <div>
                         <h1 className="text-2xl font-light text-gray-800 dark:text-gray-100">Auditoria</h1>
                         <p className="text-sm text-gray-500 dark:text-gray-400">
-                            Acompanhe logins, visualizações, criações e alterações realizadas pela equipe.
+                            Acompanhe criações, atualizações e exclusões realizadas pela equipe.
                         </p>
                     </div>
                     {hasFiltersApplied && (

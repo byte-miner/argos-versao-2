@@ -50,6 +50,7 @@ class CommentController extends Controller
             ->where('tenant_id', $request->user()->tenant_id)
             ->where('loggable_type', $model->getMorphClass())
             ->where('loggable_id', $model->getKey())
+            ->whereIn('action', ['created', 'updated', 'deleted'])
             ->orderByDesc('created_at')
             ->limit(100)
             ->get()

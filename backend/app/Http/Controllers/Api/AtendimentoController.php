@@ -83,18 +83,6 @@ class AtendimentoController extends Controller
         $record = $this->findForTenant($request->user()->tenant_id, $id)
             ->load(['contact', 'tasks', 'responsibleUser']);
 
-        $this->activityLogger->logAction(
-            $request->user(),
-            $record,
-            'viewed',
-            null,
-            [
-                'ip' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'path' => $request->path(),
-            ]
-        );
-
         return response()->json($this->transform($record));
     }
 

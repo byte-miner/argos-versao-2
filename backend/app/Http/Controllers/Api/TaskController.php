@@ -119,18 +119,6 @@ class TaskController extends Controller
         $task = $this->findForUser($request->user(), $id)
             ->load(['legalCase', 'contact', 'atendimento', 'assigneeUser']);
 
-        $this->activityLogger->logAction(
-            $request->user(),
-            $task,
-            'viewed',
-            null,
-            [
-                'ip' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'path' => $request->path(),
-            ]
-        );
-
         return response()->json($this->transform($task));
     }
 

@@ -92,18 +92,6 @@ class ContactController extends Controller
         $contact = $this->findForTenant($request->user()->tenant_id, $id)
             ->load(['notes.user', 'attendimentos.tasks', 'tasks', 'responsibleUser']);
 
-        $this->activityLogger->logAction(
-            $request->user(),
-            $contact,
-            'viewed',
-            null,
-            [
-                'ip' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'path' => $request->path(),
-            ]
-        );
-
         return response()->json($this->transform($contact, true));
     }
 
