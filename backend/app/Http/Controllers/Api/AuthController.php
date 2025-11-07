@@ -12,6 +12,8 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    private const REMEMBER_COOKIE = 'argos_remember_token';
+
     public function __construct(private ActivityLogger $activityLogger)
     {
     }
@@ -26,6 +28,7 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
+            'remember' => ['sometimes', 'boolean'],
         ]);
 
         $user = User::where('email', $credentials['email'])->first();
@@ -35,6 +38,7 @@ class AuthController extends Controller
         }
 
         $plainToken = Str::random(60);
+        $remember = $request->boolean('remember');
 
         $user->forceFill([
             'api_token' => hash('sha256', $plainToken),
@@ -52,11 +56,32 @@ class AuthController extends Controller
             ]
         );
 
-        return response()->json([
+        $response = response()->json([
             'access_token' => $plainToken,
             'token_type' => 'Bearer',
+            'remember' => $remember,
             'user' => $this->transformUser($user),
         ]);
+
+        if ($remember) {
+            $response->cookie(
+                cookie(
+                    self::REMEMBER_COOKIE,
+                    $plainToken,
+                    60 * 24 * 30,
+                    '/',
+                    null,
+                    true,
+                    true,
+                    false,
+                    'Strict'
+                )
+            );
+        } else {
+            $response->withCookie(cookie()->forget(self::REMEMBER_COOKIE));
+        }
+
+        return $response;
     }
 
     public function profile(Request $request): JsonResponse
@@ -88,7 +113,9 @@ class AuthController extends Controller
             );
         }
 
-        return response()->json(['message' => 'Logout efetuado com sucesso.']);
+        return response()
+            ->json(['message' => 'Logout efetuado com sucesso.'])
+            ->withCookie(cookie()->forget(self::REMEMBER_COOKIE));
     }
 
     private function transformUser(User $user): array

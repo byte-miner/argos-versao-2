@@ -10,6 +10,7 @@ const Login: React.FC = () => {
     const [email, setEmail] = useState('fernando.kerber@example.com');
     const [password, setPassword] = useState('senha123');
     const [error, setError] = useState('');
+    const [rememberMe, setRememberMe] = useState<boolean>(true);
     const [loading, setLoading] = useState(false);
     
     const navigate = useNavigate();
@@ -20,7 +21,7 @@ const Login: React.FC = () => {
         setLoading(true);
         setError('');
         try {
-            await login(email, password);
+            await login(email, password, rememberMe);
             navigate('/app');
         } catch (err) {
             setError('Falha ao autenticar. Verifique suas credenciais.');
@@ -101,7 +102,14 @@ const Login: React.FC = () => {
 
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center">
-                                    <input id="remember-me" name="remember-me" type="checkbox" className="h-4 w-4 text-brand-blue focus:ring-brand-blue border-gray-300 dark:border-gray-600 rounded" />
+                                    <input
+                                        id="remember-me"
+                                        name="remember-me"
+                                        type="checkbox"
+                                        checked={rememberMe}
+                                        onChange={(e) => setRememberMe(e.target.checked)}
+                                        className="h-4 w-4 text-brand-blue focus:ring-brand-blue border-gray-300 dark:border-gray-600 rounded"
+                                    />
                                     <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900 dark:text-gray-300">
                                         Lembrar de mim
                                     </label>

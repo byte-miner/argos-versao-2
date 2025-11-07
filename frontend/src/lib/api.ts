@@ -27,7 +27,7 @@ const api = axios.create({
 
 // Interceptor para adicionar o token de autenticação em cada requisição
 api.interceptors.request.use(config => {
-    const token = localStorage.getItem('AUTH_TOKEN');
+    const token = localStorage.getItem('AUTH_TOKEN') ?? sessionStorage.getItem('AUTH_TOKEN');
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
     }
@@ -41,6 +41,7 @@ api.interceptors.response.use(
   error => {
     if (error.response?.status === 401) {
       localStorage.removeItem('AUTH_TOKEN');
+      sessionStorage.removeItem('AUTH_TOKEN');
       // Redireciona para a página de login
       window.location.href = '/login';
     }
