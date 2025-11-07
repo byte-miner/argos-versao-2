@@ -43,18 +43,21 @@ const DashboardSkeleton: React.FC = () => (
 );
 
 const Dashboard: React.FC = () => {
-    const { user } = useAuth();
+    const { user, isLoading: authLoading } = useAuth();
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
 
     const filterVisibleTasks = useCallback(
         (items: Task[]) => {
+            if (authLoading) {
+                return items;
+            }
             if (!user) {
                 return items.filter(task => task.isPublic);
             }
             return items.filter(task => task.isPublic || task.assigneeId === user.id);
         },
-        [user]
+        [user, authLoading]
     );
 
     useEffect(() => {

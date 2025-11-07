@@ -147,7 +147,7 @@ const buildContextChips = (task: Task) => {
 };
 
 const MyTasks: React.FC = () => {
-    const { user } = useAuth();
+    const { user, isLoading: authLoading } = useAuth();
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -157,12 +157,15 @@ const MyTasks: React.FC = () => {
 
     const filterVisibleTasks = useCallback(
         (items: Task[]) => {
+            if (authLoading) {
+                return items;
+            }
             if (!user) {
                 return items.filter(task => task.isPublic);
             }
             return items.filter(task => task.isPublic || task.assigneeId === user.id);
         },
-        [user]
+        [user, authLoading]
     );
 
     const fetchTasks = useCallback(async ({ silent = false }: FetchOptions = {}) => {
