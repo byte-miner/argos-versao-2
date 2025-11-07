@@ -40,10 +40,15 @@ api.interceptors.response.use(
   response => response,
   error => {
     if (error.response?.status === 401) {
+      const requestUrl = error.config?.url ?? '';
+      const bypassRedirect = requestUrl.includes('/remember');
+
       localStorage.removeItem('AUTH_TOKEN');
       sessionStorage.removeItem('AUTH_TOKEN');
-      // Redireciona para a página de login
-      window.location.href = '/login';
+
+      if (!bypassRedirect) {
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }

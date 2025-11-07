@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\AuditLogController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/remember', [AuthController::class, 'remember']);
 
 Route::middleware('auth:api')->group(function () {
     Route::get('/user', [AuthController::class, 'profile']);

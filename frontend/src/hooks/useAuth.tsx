@@ -31,6 +31,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     const [user, setUser] = useState<User | null>(null);
     const [token, setToken] = useState<string | null>(getStoredToken());
     const [isLoading, setIsLoading] = useState(true);
+    const [attemptedRemember, setAttemptedRemember] = useState(false);
 
     useEffect(() => {
         if (token) {
@@ -42,10 +43,33 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
 
     useEffect(() => {
         if (!token) {
+            if (!attemptedRemember) {
+                setAttemptedRemember(true);
+                setIsLoading(true);
+                api
+                    .post('/remember')
+                    .then(response => {
+                        const { access_token, user: userData } = response.data;
+                        sessionStorage.setItem(STORAGE_KEY, access_token);
+                        localStorage.removeItem(STORAGE_KEY);
+                        setToken(access_token);
+                        setUser(userData);
+                    })
+                    .catch(() => {
+                        setIsLoading(false);
+                    });
+            } else {
+                setIsLoading(false);
+            }
+            return;
+        }
+
+        if (user) {
             setIsLoading(false);
             return;
         }
 
+        setIsLoading(true);
         api.get('/user')
             .then(response => setUser(response.data))
             .catch(() => {
@@ -53,12 +77,12 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
                 sessionStorage.removeItem(STORAGE_KEY);
                 setToken(null);
                 setUser(null);
+                setIsLoading(false);
             })
             .finally(() => setIsLoading(false));
-    }, [token]);
+    }, [token, user, attemptedRemember]);
 
     const login = async (email: string, password: string, remember = false) => {
-        await api.get('/sanctum/csrf-cookie');
         const response = await api.post('/login', { email, password, remember });
         const { access_token, user: userData } = response.data;
 
@@ -72,6 +96,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
 
         setToken(access_token);
         setUser(userData);
+        setIsLoading(false);
     };
 
     const logout = async () => {
@@ -84,6 +109,8 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
             sessionStorage.removeItem(STORAGE_KEY);
             setToken(null);
             setUser(null);
+            setAttemptedRemember(false);
+            setIsLoading(false);
         }
     };
 
