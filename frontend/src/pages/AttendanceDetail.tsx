@@ -237,21 +237,54 @@ const AttendanceDetail: React.FC = () => {
     return (
         <ContentWrapper>
             <div className="p-6 space-y-6">
-                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                    <div>
+                <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div className="space-y-2">
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
-                            className="inline-flex items-center text-sm text-brand-blue hover:text-brand-blue/90"
+                            className="inline-flex items-center text-sm text-brand-blue transition-colors hover:text-brand-blue/90"
                         >
                             <Icons.ArrowLeft className="w-4 h-4 mr-2" /> Voltar
                         </button>
-                        <h1 className="text-2xl font-light text-gray-800 dark:text-gray-200">Detalhes do atendimento</h1>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">{attendance?.title ?? 'Atendimento'}</h1>
+                            {attendance && (
+                                <span
+                                    className={cn(
+                                        'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide',
+                                        attendance.status === 'Concluído'
+                                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200'
+                                            : attendance.status === 'Cancelado'
+                                                ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-200'
+                                                : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200'
+                                    )}
+                                >
+                                    <Icons.Atendimentos className="w-3 h-3" />
+                                    {attendance.status}
+                                </span>
+                            )}
+                        </div>
                         <p className="text-sm text-gray-500 dark:text-gray-400">
                             Consulte o histórico, registre notas e gere tarefas vinculadas a este atendimento.
                         </p>
+                        {attendance && (
+                            <dl className="grid grid-cols-1 gap-3 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-3">
+                                <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Responsável</dt>
+                                    <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{attendance.responsible || 'Não informado'}</dd>
+                                </div>
+                                <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Canal</dt>
+                                    <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{attendance.channel}</dd>
+                                </div>
+                                <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Iniciado em</dt>
+                                    <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{formatDate(attendance.startDate)}</dd>
+                                </div>
+                            </dl>
+                        )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                         <Button variant="primary" size="sm" onClick={handleSave} disabled={saving || loading || !isEditingInfo}>
                             {saving ? 'Salvando...' : 'Salvar alterações'}
                         </Button>
@@ -280,7 +313,7 @@ const AttendanceDetail: React.FC = () => {
                             <Icons.Trash className="w-4 h-4 mr-2" /> {deleting ? 'Excluindo...' : 'Excluir atendimento'}
                         </Button>
                     </div>
-                </div>
+                </header>
 
                 {error && (
                     <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-200">
@@ -297,15 +330,25 @@ const AttendanceDetail: React.FC = () => {
                 {loading || !attendance ? (
                     renderSkeleton()
                 ) : (
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                        <div className="space-y-6 lg:col-span-2">
+                    <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+                        <div className="space-y-6 xl:col-span-2">
                             <Card>
-                                <CardHeader>
-                                    <CardTitle>Informações do atendimento</CardTitle>
+                                <CardHeader className="flex items-center justify-between">
+                                    <div>
+                                        <CardTitle>Informações do atendimento</CardTitle>
+                                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                            Resumo dos dados principais. Expanda para editar os campos detalhados.
+                                        </p>
+                                    </div>
+                                    {!isEditingInfo && (
+                                        <Button size="sm" variant="ghost" onClick={() => setIsEditingInfo(true)}>
+                                            <Icons.Edit className="w-4 h-4 mr-2" /> Editar
+                                        </Button>
+                                    )}
                                 </CardHeader>
                                 <CardContent>
                                     {isEditingInfo ? (
-                                        <div className="space-y-5">
+                                        <div className="space-y-5 rounded-lg border border-gray-200 bg-gray-50/70 p-4 dark:border-gray-700 dark:bg-gray-900/40">
                                             <div>
                                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Assunto</label>
                                                 <input
@@ -382,9 +425,21 @@ const AttendanceDetail: React.FC = () => {
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="rounded-md border border-dashed border-gray-300 bg-gray-50 px-4 py-5 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-300">
-                                            Clique em <span className="font-semibold text-brand-blue">“Editar informações”</span> para expandir e atualizar os dados deste atendimento.
-                                        </div>
+                                        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                            {[
+                                                { label: 'Assunto', value: attendance.title },
+                                                { label: 'Status', value: attendance.status },
+                                                { label: 'Canal', value: attendance.channel },
+                                                { label: 'Data de início', value: formatDate(attendance.startDate) },
+                                                { label: 'Responsável', value: attendance.responsible || 'Não informado' },
+                                                { label: 'Valor', value: formatCurrency(attendance.value) },
+                                            ].map(item => (
+                                                <div key={item.label} className="rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
+                                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">{item.label}</dt>
+                                                    <dd className="mt-1 text-sm font-medium text-gray-800 dark:text-gray-100">{item.value}</dd>
+                                                </div>
+                                            ))}
+                                        </dl>
                                     )}
                                 </CardContent>
                             </Card>
@@ -440,7 +495,7 @@ const AttendanceDetail: React.FC = () => {
                                 </CardContent>
                             </Card>
                         </div>
-                        <div className="space-y-6">
+                        <div className="space-y-6 xl:sticky xl:top-6">
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Contato</CardTitle>

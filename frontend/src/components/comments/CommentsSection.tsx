@@ -247,13 +247,13 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
     };
 
     const renderReactionBar = (commentId: string) => (
-        <div className="flex items-center gap-2 mt-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-500 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:text-gray-400">
             {REACTION_OPTIONS.map(emoji => (
                 <button
                     key={`${commentId}-${emoji}`}
                     type="button"
                     onClick={() => handleReact(commentId, emoji)}
-                    className="rounded-full border border-gray-200 px-2 py-1 text-sm hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+                    className="rounded-full border border-dashed border-gray-300 px-2 py-1 transition-colors hover:border-brand-blue hover:text-brand-blue dark:border-gray-600 dark:hover:border-blue-400 dark:hover:text-blue-200"
                 >
                     {emoji}
                 </button>
@@ -261,114 +261,132 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
         </div>
     );
 
-    const renderComment = (comment: CommentItem) => {
+    const renderComment = (comment: CommentItem, depth = 0): React.ReactElement => {
         const isOwnComment = comment.user.id === user?.id;
         const isEditingThis = editingCommentId === comment.id;
         const isReplying = replyTo === comment.id;
+        const initials = comment.user.name
+            .split(' ')
+            .filter(Boolean)
+            .map(part => part[0])
+            .join('')
+            .slice(0, 2)
+            .toUpperCase();
+
+        const containerClasses = cn(
+            'group relative rounded-xl border border-gray-200 bg-white/95 p-4 shadow-sm transition-all dark:border-gray-700 dark:bg-gray-900',
+            depth > 0 &&
+                'mt-4 ml-10 border-gray-200/80 bg-white/75 before:absolute before:-left-6 before:top-5 before:h-[calc(100%-1.5rem)] before:w-px before:bg-gray-200 dark:border-gray-700/70 dark:bg-gray-900/60 dark:before:bg-gray-700'
+        );
 
         return (
-            <div key={comment.id} className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm">
-                <div className="flex items-start justify-between gap-3">
-                    <div>
-                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{comment.user.name}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                            {comment.createdAt ? `${formatRelativeTime(comment.createdAt)} • ${formatDateTime(comment.createdAt)}` : '—'}
-                            {comment.editedAt && <span className="ml-2 italic text-gray-400 dark:text-gray-500">(editado)</span>}
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setReplyTo(comment.id);
-                                setReplyText('');
-                                setReplyQuery(null);
-                            }}
-                            className="text-xs text-brand-blue hover:underline"
-                        >
-                            Responder
-                        </button>
-                        {isOwnComment && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setEditingCommentId(comment.id);
-                                    setEditingText(comment.body);
-                                    setEditingQuery(extractMentionQuery(comment.body));
-                                }}
-                                className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                            >
-                                Editar
-                            </button>
-                        )}
+            <div key={comment.id} className={cn('space-y-3', depth === 0 ? 'mt-0' : '')}>
+                <div className={containerClasses}>
+                    <div className="flex items-start gap-3">
+                        <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-500 dark:bg-gray-800 dark:text-gray-300 lg:flex">
+                            {initials}
+                        </div>
+                        <div className="flex-1">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{comment.user.name}</p>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        {comment.createdAt ? `${formatRelativeTime(comment.createdAt)} • ${formatDateTime(comment.createdAt)}` : '—'}
+                                        {comment.editedAt && <span className="ml-2 italic text-gray-400 dark:text-gray-500">(editado)</span>}
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-2 text-xs">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setReplyTo(comment.id);
+                                            setReplyText('');
+                                            setReplyQuery(null);
+                                        }}
+                                        className="rounded-full border border-transparent px-2 py-1 text-brand-blue transition-colors hover:bg-blue-50 dark:hover:bg-blue-900/40"
+                                    >
+                                        Responder
+                                    </button>
+                                    {isOwnComment && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setEditingCommentId(comment.id);
+                                                setEditingText(comment.body);
+                                                setEditingQuery(extractMentionQuery(comment.body));
+                                            }}
+                                            className="rounded-full border border-transparent px-2 py-1 text-gray-500 transition-colors hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                                        >
+                                            Editar
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+
+                            {isEditingThis ? (
+                                <div className="mt-3 space-y-3">
+                                    <textarea
+                                        value={editingText}
+                                        onChange={event => {
+                                            const value = event.target.value;
+                                            setEditingText(value);
+                                            setEditingQuery(extractMentionQuery(value));
+                                        }}
+                                        rows={3}
+                                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                                    />
+                                    {!usersLoading && (
+                                        <MentionHelper users={users} onInsert={mention => setEditingText(prev => `${prev}${mention} `)} query={editingQuery} />
+                                    )}
+                                    <div className="flex items-center gap-2">
+                                        <Button type="button" disabled={editingSubmitting} onClick={handleUpdateComment}>
+                                            {editingSubmitting ? 'Salvando...' : 'Salvar'}
+                                        </Button>
+                                        <Button type="button" variant="ghost" onClick={resetEditing}>
+                                            Cancelar
+                                        </Button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <p className="mt-3 text-sm text-gray-700 dark:text-gray-200 whitespace-pre-wrap">{comment.body}</p>
+                            )}
+
+                            {renderReactions(comment)}
+                            {renderReactionBar(comment.id)}
+
+                            {isReplying && (
+                                <div className="mt-4 space-y-3 rounded-md border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900">
+                                    <textarea
+                                        value={replyText}
+                                        onChange={event => {
+                                            const value = event.target.value;
+                                            setReplyText(value);
+                                            setReplyQuery(extractMentionQuery(value));
+                                        }}
+                                        rows={3}
+                                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                        placeholder="Escreva sua resposta..."
+                                    />
+                                    {!usersLoading && (
+                                        <MentionHelper users={users} onInsert={mention => setReplyText(prev => `${prev}${mention} `)} query={replyQuery} />
+                                    )}
+                                    <div className="flex items-center gap-2">
+                                        <Button type="button" onClick={handleCreateReply} disabled={replySubmitting || !replyText.trim()}>
+                                            {replySubmitting ? 'Enviando...' : 'Responder'}
+                                        </Button>
+                                        <Button type="button" variant="ghost" onClick={resetReply}>
+                                            Cancelar
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
 
-                {isEditingThis ? (
-                    <div className="mt-3 space-y-3">
-                        <textarea
-                            value={editingText}
-                            onChange={event => {
-                                const value = event.target.value;
-                                setEditingText(value);
-                                setEditingQuery(extractMentionQuery(value));
-                            }}
-                            rows={3}
-                            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
-                        />
-                        {!usersLoading && (
-                            <MentionHelper users={users} onInsert={mention => setEditingText(prev => `${prev}${mention} `)} query={editingQuery} />
-                        )}
-                        <div className="flex items-center gap-2">
-                            <Button type="button" disabled={editingSubmitting} onClick={handleUpdateComment}>
-                                {editingSubmitting ? 'Salvando...' : 'Salvar'}
-                            </Button>
-                            <Button type="button" variant="ghost" onClick={resetEditing}>
-                                Cancelar
-                            </Button>
-                        </div>
-                    </div>
-                ) : (
-                    <p className="mt-3 text-sm text-gray-700 dark:text-gray-200 whitespace-pre-wrap">{comment.body}</p>
-                )}
-
-                {renderReactions(comment)}
-                {renderReactionBar(comment.id)}
-
-                {isReplying && (
-                    <div className="mt-4 space-y-3 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-3">
-                        <textarea
-                            value={replyText}
-                            onChange={event => {
-                                const value = event.target.value;
-                                setReplyText(value);
-                                setReplyQuery(extractMentionQuery(value));
-                            }}
-                            rows={3}
-                            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                            placeholder="Escreva sua resposta..."
-                        />
-                        {!usersLoading && (
-                            <MentionHelper users={users} onInsert={mention => setReplyText(prev => `${prev}${mention} `)} query={replyQuery} />
-                        )}
-                        <div className="flex items-center gap-2">
-                            <Button type="button" disabled={replySubmitting} onClick={handleCreateReply}>
-                                {replySubmitting ? 'Enviando...' : 'Responder'}
-                            </Button>
-                            <Button type="button" variant="ghost" onClick={resetReply}>
-                                Cancelar
-                            </Button>
-                        </div>
-                    </div>
-                )}
-
                 {comment.replies.length > 0 && (
-                    <div className="mt-4 space-y-3 border-t border-gray-200 dark:border-gray-700 pt-3">
-                        {comment.replies.map(reply => (
-                            <div key={reply.id} className="rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-3">
-                                {renderComment(reply)}
-                            </div>
-                        ))}
+                    <div className="space-y-3">
+                        {comment.replies.map(reply => renderComment(reply, depth + 1))}
                     </div>
                 )}
             </div>
@@ -379,27 +397,19 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
         const author = activity.user ? activity.user.name : 'Sistema';
 
         return (
-            <div key={activity.id} className="rounded-lg border border-dashed border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-4">
-                <div className="flex items-start justify-between gap-3">
-                    <div>
-                        <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">{author}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                            {activity.createdAt ? `${formatRelativeTime(activity.createdAt)} • ${formatDateTime(activity.createdAt)}` : '—'}
+            <div key={activity.id} className="rounded-xl border border-dashed border-gray-200 bg-white/85 p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900/70">
+                <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">{author}</p>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    {activity.createdAt ? `${formatRelativeTime(activity.createdAt)} • ${formatDateTime(activity.createdAt)}` : '—'}
+                </p>
+                <div className="mt-3 space-y-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+                    {activity.changes.map(change => (
+                        <p key={`${activity.id}-${change.field}`}>
+                            <span className="font-medium text-gray-700 dark:text-gray-100">{change.label}:</span>{' '}
+                            <span className="text-gray-500 dark:text-gray-400">{change.from ?? '—'}</span> →{' '}
+                            <span className="text-brand-blue dark:text-blue-300">{change.to ?? '—'}</span>
                         </p>
-                    </div>
-                </div>
-                <div className="mt-3 space-y-1 text-sm text-gray-600 dark:text-gray-300">
-                    {activity.changes.map(change => {
-                        const from = change.from ?? '—';
-                        const to = change.to ?? '—';
-                        const message = `${author} alterou ${change.label} de ${from} para ${to}`;
-
-                        return (
-                            <p key={`${activity.id}-${change.field}`} className="leading-relaxed">
-                                {message}
-                            </p>
-                        );
-                    })}
+                    ))}
                 </div>
             </div>
         );
@@ -459,11 +469,14 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
                     Nenhum comentário ou histórico registrado ainda.
                 </div>
             ) : (
-                <div className="space-y-4">
-                    {timeline.map(entry =>
-                        entry.type === 'comment' ? renderComment(entry.item) : renderActivity(entry.item)
-                    )}
-                </div>
+                <ol className="relative space-y-6 border-l border-gray-200 pl-6 dark:border-gray-700">
+                    {timeline.map(entry => (
+                        <li key={`${entry.type}-${entry.item.id}`} className="relative">
+                            <span className="absolute -left-[11px] top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand-blue dark:border-gray-900" />
+                            {entry.type === 'comment' ? renderComment(entry.item) : renderActivity(entry.item)}
+                        </li>
+                    ))}
+                </ol>
             )}
         </div>
     );

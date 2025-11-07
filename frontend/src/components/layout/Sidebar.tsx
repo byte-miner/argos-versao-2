@@ -10,6 +10,7 @@ import api from '../../lib/api';
 import NewTaskModal from '../modals/NewTaskModal';
 import NewContactModal from '../modals/NewContactModal';
 import NewAttendanceModal from '../modals/NewAttendanceModal';
+import { formatDateTime, formatRelativeTime } from '../../lib/datetime';
 
 const CommandPalette = ({
     onClose,
@@ -142,6 +143,15 @@ const NotificationsPanel = ({
     onNotificationClick: (notification: Notification) => void;
 }) => {
     const panelRef = useRef<HTMLDivElement>(null);
+    const [view, setView] = React.useState<'all' | 'unread'>('all');
+    const unreadCount = React.useMemo(
+        () => notifications.filter(notification => !notification.read).length,
+        [notifications]
+    );
+    const visibleNotifications = React.useMemo(
+        () => (view === 'all' ? notifications : notifications.filter(notification => !notification.read)),
+        [notifications, view]
+    );
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -154,39 +164,116 @@ const NotificationsPanel = ({
     }, [onClose]);
 
     return (
-         <div ref={panelRef} className="absolute top-0 left-full ml-2 w-80 md:w-96 bg-white dark:bg-gray-800 rounded-lg shadow-2xl border dark:border-gray-700 z-50 animate-fade-in-down">
-            <div className="p-3 border-b dark:border-gray-700 flex justify-between items-center">
-                <h3 className="text-base font-semibold text-gray-800 dark:text-gray-200">Notificações</h3>
-                <button onClick={onMarkAllRead} className="text-xs text-brand-blue hover:underline">Marcar todas como lidas</button>
-            </div>
-            <ul className="divide-y dark:divide-gray-700 max-h-96 overflow-y-auto">
-                {notifications.length > 0 ? notifications.map(n => (
-                    <li key={n.id}>
-                        <button onClick={() => onNotificationClick(n)} className="w-full flex items-start p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700">
-                            {!n.read && <div className="w-2 h-2 bg-brand-blue rounded-full mt-2.5 mr-3 flex-shrink-0"></div>}
-                            <div className={cn("flex-shrink-0", n.read && "ml-5")}><NotificationIcon type={n.type} /></div>
-                            <div className="ml-3 flex-1">
-                                <p className="text-sm text-gray-700 dark:text-gray-300">
-                                    {n.message} {n.relatedCase && <span className="font-semibold">{n.relatedCase}</span>}
-                                </p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{new Date(n.timestamp).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
-                                {n.actionUrl && (
-                                    <span className="mt-1 inline-flex items-center text-xs font-medium text-brand-blue">
-                                        Clique para ver detalhes
-                                    </span>
-                                )}
-                            </div>
+        <div
+            ref={panelRef}
+            className="absolute top-0 left-full ml-2 w-80 md:w-[26rem] rounded-xl border border-gray-200 bg-white/95 shadow-2xl backdrop-blur-sm dark:border-gray-700 dark:bg-gray-800 z-50 animate-fade-in-down"
+        >
+            <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+                <div className="flex items-start justify-between gap-2">
+                    <div>
+                        <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100">Notificações</h3>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Atualizadas automaticamente a cada 10 segundos.
+                        </p>
+                    </div>
+                    <button
+                        onClick={onMarkAllRead}
+                        disabled={unreadCount === 0}
+                        className={cn(
+                            'text-xs font-medium transition-colors',
+                            unreadCount === 0
+                                ? 'cursor-not-allowed text-gray-400 dark:text-gray-500'
+                                : 'text-brand-blue hover:text-brand-blue/80'
+                        )}
+                    >
+                        Marcar todas lidas
+                    </button>
+                </div>
+                <div className="mt-3 flex items-center gap-2">
+                    {([
+                        { key: 'all' as const, label: 'Todas' },
+                        { key: 'unread' as const, label: `Não lidas (${unreadCount})` },
+                    ]).map(option => (
+                        <button
+                            key={option.key}
+                            type="button"
+                            onClick={() => setView(option.key)}
+                            disabled={option.key === 'unread' && unreadCount === 0}
+                            className={cn(
+                                'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                                view === option.key
+                                    ? 'bg-brand-blue text-white hover:bg-brand-blue/90'
+                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600',
+                                option.key === 'unread' && unreadCount === 0 && 'opacity-60'
+                            )}
+                        >
+                            {option.label}
                         </button>
-                    </li>
-                )) : (
-                    <li className="text-center text-sm text-gray-500 dark:text-gray-400 p-8">
-                        <Icons.Alertas className="w-8 h-8 mx-auto text-gray-300 dark:text-gray-600 mb-2"/>
-                        Nenhuma notificação nova.
-                    </li>
+                    ))}
+                </div>
+            </div>
+
+            <div className="max-h-96 space-y-2 overflow-y-auto px-3 py-3">
+                {visibleNotifications.length > 0 ? (
+                    visibleNotifications.map(notification => {
+                        const relativeTime = formatRelativeTime(notification.timestamp);
+                        const absoluteTime = formatDateTime(notification.timestamp);
+
+                        return (
+                            <button
+                                key={notification.id}
+                                type="button"
+                                onClick={() => onNotificationClick(notification)}
+                                className={cn(
+                                    'flex w-full items-start gap-3 rounded-lg border px-3 py-3 text-left transition-shadow',
+                                    notification.read
+                                        ? 'border-gray-200 hover:border-brand-blue/40 hover:shadow-sm dark:border-gray-700 dark:hover:border-blue-400/40'
+                                        : 'border-brand-blue/30 bg-blue-50/60 shadow-sm hover:border-brand-blue/60 hover:shadow dark:border-blue-500/40 dark:bg-blue-900/30'
+                                )}
+                                title={absoluteTime}
+                            >
+                                <div className="mt-0.5 flex-shrink-0">
+                                    <NotificationIcon type={notification.type} />
+                                </div>
+                                <div className="flex-1 space-y-1">
+                                    <p className="text-sm font-medium text-gray-800 dark:text-gray-100">
+                                        {notification.message}{' '}
+                                        {notification.relatedCase && (
+                                            <span className="font-semibold text-brand-blue dark:text-blue-300">
+                                                {notification.relatedCase}
+                                            </span>
+                                        )}
+                                    </p>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">{relativeTime}</p>
+                                    {notification.actionUrl && (
+                                        <span className="inline-flex items-center text-xs font-medium text-brand-blue dark:text-blue-300">
+                                            Clique para abrir detalhes
+                                            <Icons.ChevronsRight className="ml-1 h-3 w-3" />
+                                        </span>
+                                    )}
+                                </div>
+                                {!notification.read && <span className="mt-1 h-2 w-2 rounded-full bg-brand-blue" />}
+                            </button>
+                        );
+                    })
+                ) : (
+                    <div className="rounded-lg border border-dashed border-gray-300 px-4 py-10 text-center text-sm text-gray-500 dark:border-gray-600 dark:text-gray-400">
+                        <Icons.Alertas className="mx-auto mb-2 h-7 w-7 text-gray-300 dark:text-gray-600" />
+                        {view === 'unread'
+                            ? 'Você está em dia! Nenhuma notificação pendente.'
+                            : 'Nenhuma notificação encontrada.'}
+                    </div>
                 )}
-            </ul>
-            <div className="p-2 border-t dark:border-gray-700 text-center">
-                <button onClick={onViewAll} className="text-sm font-medium text-brand-blue hover:underline w-full p-1">Ver todas as notificações</button>
+            </div>
+
+            <div className="border-t border-gray-200 px-3 py-2 text-center dark:border-gray-700">
+                <button
+                    type="button"
+                    onClick={onViewAll}
+                    className="inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-semibold text-brand-blue transition-colors hover:text-brand-blue/80"
+                >
+                    Ver todas as notificações
+                </button>
             </div>
         </div>
     );
@@ -399,7 +486,12 @@ const Sidebar: React.FC = () => {
 
   return (
     <>
-        <aside className={cn("bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900 flex flex-col rounded-lg border border-gray-200 dark:border-gray-700 h-full shrink-0 transition-all duration-300 ease-in-out relative", isCollapsed ? 'w-20' : 'w-72')}>
+        <aside
+            className={cn(
+                'bg-gradient-to-b from-white via-gray-50 to-gray-100 dark:from-gray-800 dark:via-gray-800 dark:to-gray-900 flex flex-col rounded-lg border border-gray-200 dark:border-gray-700 h-full shrink-0 transition-all duration-300 ease-in-out relative',
+                isCollapsed ? 'w-20' : 'w-72'
+            )}
+        >
         <button 
             onClick={() => setIsCollapsed(!isCollapsed)}
             className="absolute top-5 -right-3 z-10 p-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-full shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300"
@@ -416,10 +508,13 @@ const Sidebar: React.FC = () => {
                 </div>
             </button>
             <div ref={notificationsContainerRef} className="relative flex items-center space-x-1 mr-2">
-                <button onClick={() => setIsNotificationsOpen(prev => !prev)} className="p-1 rounded-md hover:bg-white dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 relative">
+                <button
+                    onClick={() => setIsNotificationsOpen(prev => !prev)}
+                    className="relative rounded-full border border-gray-200 bg-white/90 p-2 text-gray-500 transition-colors hover:border-brand-blue/50 hover:text-brand-blue dark:border-gray-600 dark:bg-gray-800/70 dark:text-gray-400 dark:hover:border-blue-400/50 dark:hover:text-blue-300"
+                >
                     <Icons.Alertas className="w-5 h-5" />
                     {unreadCount > 0 && (
-                        <span className="absolute top-0.5 right-0.5 block h-2.5 w-2.5 rounded-full bg-brand-red ring-2 ring-gray-50 dark:ring-gray-800" />
+                        <span className="absolute -top-0.5 -right-0.5 block h-2.5 w-2.5 rounded-full bg-brand-red ring-2 ring-white dark:ring-gray-900" />
                     )}
                 </button>
                 {isNotificationsOpen && (
@@ -438,7 +533,7 @@ const Sidebar: React.FC = () => {
              <button
                 onClick={() => setIsCommandPaletteOpen(true)}
                 className={cn(
-                    "w-full text-left px-3 py-2 bg-white dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-md flex items-center justify-between transition-colors hover:border-brand-blue/50",
+                    'w-full text-left px-3 py-2 bg-white/90 dark:bg-gray-700/60 border border-gray-200 dark:border-gray-600 rounded-md flex items-center justify-between transition-all hover:border-brand-blue/50 hover:shadow-sm',
                     isCollapsed && "justify-center"
                 )}
             >

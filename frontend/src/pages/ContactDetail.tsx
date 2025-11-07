@@ -272,21 +272,51 @@ const ContactDetail: React.FC = () => {
     return (
         <ContentWrapper>
             <div className="p-6 space-y-6">
-                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                    <div>
+                <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div className="space-y-2">
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
-                            className="inline-flex items-center text-sm text-brand-blue hover:text-brand-blue/90"
+                            className="inline-flex items-center text-sm text-brand-blue transition-colors hover:text-brand-blue/90"
                         >
                             <Icons.ArrowLeft className="w-4 h-4 mr-2" /> Voltar
                         </button>
-                        <h1 className="text-2xl font-light text-gray-800 dark:text-gray-200">Detalhes do contato</h1>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">{contact?.name ?? 'Contato'}</h1>
+                            {contact && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700 dark:bg-blue-900/40 dark:text-blue-200">
+                                    <Icons.Contact className="w-3 h-3" />
+                                    {contact.type}
+                                </span>
+                            )}
+                        </div>
                         <p className="text-sm text-gray-500 dark:text-gray-400">
                             Visualize e gerencie todas as informações deste contato.
                         </p>
+                        {contact && (
+                            <dl className="grid grid-cols-1 gap-3 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2 lg:grid-cols-4">
+                                <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">E-mail</dt>
+                                    <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{contact.email || '—'}</dd>
+                                </div>
+                                <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Telefone</dt>
+                                    <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{contact.phone || '—'}</dd>
+                                </div>
+                                <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Responsável</dt>
+                                    <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{contact.responsible || 'Não informado'}</dd>
+                                </div>
+                                <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                    <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Tags</dt>
+                                    <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">
+                                        {contact.tags.length > 0 ? contact.tags.join(', ') : '—'}
+                                    </dd>
+                                </div>
+                            </dl>
+                        )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                         <Button variant="ghost" size="sm" onClick={() => setAttendanceModalOpen(true)}>
                             <Icons.Atendimentos className="w-4 h-4 mr-2" /> Novo atendimento
                         </Button>
@@ -297,10 +327,10 @@ const ContactDetail: React.FC = () => {
                             <Icons.Trash className="w-4 h-4 mr-2" /> Excluir contato
                         </Button>
                     </div>
-                </div>
+                </header>
 
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                    <div className="space-y-6 lg:col-span-2">
+                <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+                    <div className="space-y-6 xl:col-span-2">
                         <Card>
                             <CardHeader className="flex items-center justify-between">
                                 <CardTitle>Informações principais</CardTitle>
@@ -318,7 +348,7 @@ const ContactDetail: React.FC = () => {
                                 )}
 
                                 {isEditingInfo ? (
-                                    <form onSubmit={handleSaveInfo} className="space-y-4">
+                                    <form onSubmit={handleSaveInfo} className="space-y-4 rounded-lg border border-gray-200 bg-gray-50/70 p-4 dark:border-gray-700 dark:bg-gray-900/40">
                                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                             <div>
                                                 <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -438,51 +468,38 @@ const ContactDetail: React.FC = () => {
                                         </div>
                                     </form>
                                 ) : (
-                                    <div className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
-                                        <div>
-                                            <p className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                                                {contact.name}
-                                            </p>
-                                            <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500 mt-1">
-                                                {contact.type}
-                                            </p>
-                                        </div>
-                                        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                                            <p>
-                                                <span className="font-medium">E-mail:</span> {contact.email ?? 'Não informado'}
-                                            </p>
-                                            <p>
-                                                <span className="font-medium">Telefone:</span> {contact.phone ?? 'Não informado'}
-                                            </p>
-                                            <p>
-                                                <span className="font-medium">CPF/CNPJ:</span> {contact.cpf ?? 'Não informado'}
-                                            </p>
-                                            <p>
-                                                <span className="font-medium">Endereço:</span> {contact.address ?? 'Não informado'}
-                                            </p>
-                                            <p>
-                                                <span className="font-medium">Estado civil:</span> {contact.civilStatus ?? 'Não informado'}
-                                            </p>
-                                            <p>
-                                                <span className="font-medium">Profissão:</span> {contact.profession ?? 'Não informado'}
-                                            </p>
-                                            <p>
-                                                <span className="font-medium">Responsável:</span> {contact.responsible ?? 'Não informado'}
-                                            </p>
-                                        </div>
+                                    <dl className="grid grid-cols-1 gap-4 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2">
+                                        {[
+                                            { label: 'Nome completo', value: contact.name },
+                                            { label: 'E-mail', value: contact.email ?? 'Não informado' },
+                                            { label: 'Telefone', value: contact.phone ?? 'Não informado' },
+                                            { label: 'CPF / CNPJ', value: contact.cpf ?? 'Não informado' },
+                                            { label: 'Endereço', value: contact.address ?? 'Não informado' },
+                                            { label: 'Estado civil', value: contact.civilStatus ?? 'Não informado' },
+                                            { label: 'Profissão', value: contact.profession ?? 'Não informado' },
+                                            { label: 'Responsável', value: contact.responsible ?? 'Não informado' },
+                                        ].map(item => (
+                                            <div key={item.label} className="rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
+                                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">{item.label}</dt>
+                                                <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{item.value}</dd>
+                                            </div>
+                                        ))}
                                         {contact.tags.length > 0 && (
-                                            <div className="flex flex-wrap gap-2">
-                                                {contact.tags.map(tag => (
-                                                    <span
-                                                        key={tag}
-                                                        className="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-1 text-xs font-medium text-purple-700 dark:bg-purple-900/40 dark:text-purple-200"
-                                                    >
-                                                        {tag}
-                                                    </span>
-                                                ))}
+                                            <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800 sm:col-span-2">
+                                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Tags</dt>
+                                                <dd className="mt-2 flex flex-wrap gap-2">
+                                                    {contact.tags.map(tag => (
+                                                        <span
+                                                            key={tag}
+                                                            className="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-1 text-xs font-medium text-purple-700 dark:bg-purple-900/40 dark:text-purple-200"
+                                                        >
+                                                            {tag}
+                                                        </span>
+                                                    ))}
+                                                </dd>
                                             </div>
                                         )}
-                                    </div>
+                                    </dl>
                                 )}
                             </CardContent>
                         </Card>
@@ -576,7 +593,7 @@ const ContactDetail: React.FC = () => {
                             </CardContent>
                         </Card>
                     </div>
-                    <div className="space-y-6">
+                    <div className="space-y-6 xl:sticky xl:top-6">
                         <Card>
                             <CardHeader>
                                 <CardTitle>Processos vinculados</CardTitle>

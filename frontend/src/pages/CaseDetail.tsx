@@ -325,19 +325,36 @@ const CaseDetail: React.FC = () => {
     return (
         <ContentWrapper>
             <div className="p-6 space-y-6">
-                <div className="flex justify-between items-start gap-4">
-                    <div>
+                <header className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                    <div className="space-y-3">
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
-                            className="inline-flex items-center text-sm text-brand-blue hover:text-brand-blue/90"
+                            className="inline-flex items-center text-sm text-brand-blue transition-colors hover:text-brand-blue/90"
                         >
                             <Icons.ArrowLeft className="w-4 h-4 mr-2" /> Voltar
                         </button>
-                        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{caseData.caseNumber}</p>
-                        <h1 className="text-3xl font-semibold text-gray-800 dark:text-gray-100">{caseData.title}</h1>
-                        <p className="text-sm text-gray-600 dark:text-gray-300">
-                            Cliente:{' '}
+                        <div className="flex flex-wrap items-center gap-3">
+                            <div>
+                                <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">{caseData.caseNumber}</p>
+                                <h1 className="mt-1 text-3xl font-semibold text-gray-800 dark:text-gray-100">{caseData.title}</h1>
+                            </div>
+                            <span
+                                className={cn(
+                                    'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide',
+                                    caseData.status === 'Arquivado'
+                                        ? 'bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-200'
+                                        : caseData.status === 'Suspenso'
+                                            ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200'
+                                            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200'
+                                )}
+                            >
+                                <Icons.Case className="w-3 h-3" />
+                                {caseData.status}
+                            </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                            <span>Cliente:</span>
                             {caseData.contact?.id ? (
                                 <Link to={`/app/contatos/${caseData.contact.id}`} className="font-medium text-brand-blue hover:underline">
                                     {caseData.client}
@@ -345,9 +362,27 @@ const CaseDetail: React.FC = () => {
                             ) : (
                                 <span className="font-medium">{caseData.client}</span>
                             )}
-                        </p>
+                        </div>
+                        <dl className="grid grid-cols-1 gap-3 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Juízo</dt>
+                                <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{caseData.court || '—'}</dd>
+                            </div>
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Responsável</dt>
+                                <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{caseData.responsible || 'Não informado'}</dd>
+                            </div>
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Valor da causa</dt>
+                                <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{formatCurrency(caseData.value)}</dd>
+                            </div>
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                <dt className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">Distribuído em</dt>
+                                <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{formatDate(caseData.distributedDate)}</dd>
+                            </div>
+                        </dl>
                     </div>
-                    <div className="flex flex-wrap items-center space-x-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                         <Button variant="ghost" className="p-2"><Icons.FilePlus className="w-5 h-5" /></Button>
                         <Button variant="ghost" className="p-2"><Icons.Printer className="w-5 h-5" /></Button>
                         <Button variant="ghost" className="p-2"><Icons.Cloud className="w-5 h-5" /></Button>
@@ -357,13 +392,13 @@ const CaseDetail: React.FC = () => {
                             onClick={() => setTaskModalOpen(true)}
                             disabled={!caseData}
                         >
-                            NOVA TAREFA
+                            Nova tarefa
                         </Button>
                     </div>
-                </div>
+                </header>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2 space-y-4">
+                <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+                    <div className="space-y-4 xl:col-span-2">
                         <div className="border-b border-gray-200 dark:border-gray-700">
                             <nav className="-mb-px flex space-x-6" aria-label="Tabs">
                                 {['Resumo', 'Atividades', 'Histórico'].map(tab => (
@@ -385,7 +420,7 @@ const CaseDetail: React.FC = () => {
                         {renderTabContent()}
                     </div>
 
-                    <div className="space-y-6">
+                    <div className="space-y-6 xl:sticky xl:top-6">
                         <Card>
                             <CardHeader className="py-3 px-4 flex items-center justify-between">
                                 <CardTitle className="text-base font-medium">Atendimentos relacionados</CardTitle>
