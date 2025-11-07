@@ -27,7 +27,7 @@ const Breadcrumb: React.FC = () => {
 
     return (
         <nav className="mb-4 text-sm" aria-label="Breadcrumb">
-            <ol className="inline-flex list-none items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-xs font-medium text-gray-500 shadow-sm backdrop-blur dark:bg-gray-900/70 dark:text-gray-400">
+            <ol className="list-none p-0 inline-flex items-center text-gray-500 dark:text-gray-400">
                 {pathnames.map((value, index) => {
                     const to = `/app/${pathnames.slice(0, index + 1).join('/')}`;
                     const isLast = index === pathnames.length - 1;
@@ -35,14 +35,12 @@ const Breadcrumb: React.FC = () => {
                     const displayValue = breadcrumbNameMap[value] || (value.match(/^[0-9]+$/) && pathnames[index-1] === 'processos' ? 'Detalhe do Processo' : capitalize(value.replace(/-/g, ' ')));
 
                     return (
-                        <li key={to} className="flex items-center gap-2">
-                            {index > 0 && <Icons.ChevronsRight className="h-3 w-3 opacity-60" />}
+                        <li key={to} className="flex items-center">
+                            {index > 0 && <Icons.ChevronsRight className="w-4 h-4 mx-1" />}
                             {isLast ? (
-                                <span className="text-brand-ink dark:text-gray-300">{displayValue}</span>
+                                <span className="text-gray-700 dark:text-gray-300 font-medium">{displayValue}</span>
                             ) : (
-                                <Link to={to} className="text-gray-500 transition-colors hover:text-brand-blue dark:hover:text-blue-300">
-                                    {displayValue}
-                                </Link>
+                                <Link to={to} className="hover:text-brand-blue">{displayValue}</Link>
                             )}
                         </li>
                     );
@@ -54,10 +52,12 @@ const Breadcrumb: React.FC = () => {
 
 const ContentWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     return (
-        <div className="space-y-4">
+        <div>
             <Breadcrumb />
-            <div className="rounded-3xl border border-white/70 bg-white/80 p-6 shadow-xl shadow-gray-200/40 backdrop-blur dark:border-gray-700/70 dark:bg-gray-900/70 dark:shadow-none">
-                {children}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 border border-gray-300 dark:border-gray-700">
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-100 dark:border-gray-700/50">
+                    {children}
+                </div>
             </div>
         </div>
     );

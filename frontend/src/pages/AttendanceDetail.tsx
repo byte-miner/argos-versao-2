@@ -237,7 +237,7 @@ const AttendanceDetail: React.FC = () => {
     return (
         <ContentWrapper>
             <div className="p-6 space-y-6">
-                <header className="flex flex-col gap-4 rounded-3xl border border-white/70 bg-gradient-to-br from-brand-blue/10 via-white to-white/90 px-6 py-6 shadow-inner shadow-brand-blue/10 md:flex-row md:items-center md:justify-between dark:border-gray-700/60 dark:from-blue-500/10 dark:via-gray-900/80 dark:to-gray-900">
+                <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div className="space-y-2">
                         <button
                             type="button"

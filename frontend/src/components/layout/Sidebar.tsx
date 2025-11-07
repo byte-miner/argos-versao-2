@@ -65,55 +65,35 @@ const CommandPalette = ({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex justify-center bg-slate-900/40 backdrop-blur-sm">
-            <div
-                ref={modalRef}
-                className="mt-24 w-full max-w-2xl rounded-2xl border border-white/40 bg-white/85 shadow-2xl shadow-gray-200/60 backdrop-blur-md dark:border-gray-700/60 dark:bg-gray-900/85 animate-fade-in-down"
-            >
-                <div className="flex items-center gap-3 border-b border-white/70 px-4 py-3 dark:border-gray-700/70">
-                    <div className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-blue/10 text-brand-blue dark:bg-blue-500/10 dark:text-blue-300">
-                        <Icons.Search className="h-5 w-5" />
-                    </div>
+        <div className="fixed inset-0 bg-black bg-opacity-40 dark:bg-opacity-60 z-50 flex justify-center pt-20 backdrop-blur-sm">
+            <div ref={modalRef} className="w-full max-w-xl bg-white dark:bg-gray-800 rounded-lg shadow-2xl overflow-hidden animate-fade-in-down">
+                <div className="flex items-center border-b dark:border-gray-700 p-3">
+                    <Icons.Search className="w-5 h-5 text-gray-400" />
                     <input
                         type="text"
                         autoFocus
                         placeholder="Pesquisar ou iniciar uma ação..."
-                        className="w-full border-0 bg-transparent text-base text-brand-ink placeholder:text-gray-400 focus:outline-none dark:text-gray-100"
+                        className="w-full bg-transparent border-0 pl-3 text-base text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-0"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                    <kbd className="hidden rounded-md bg-gray-100 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:bg-gray-800 dark:text-gray-400 sm:block">
-                        Esc
-                    </kbd>
                 </div>
-                <div className="space-y-2 px-3 py-3">
-                    <div className="flex items-center justify-between px-2">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
-                            Ações rápidas
-                        </p>
-                        <span className="text-[11px] text-gray-400 dark:text-gray-500">Digite para filtrar</span>
-                    </div>
-                    <ul className="space-y-1">
-                        {filteredItems.length > 0 ? (
-                            filteredItems.map((item, index) => (
-                                <li key={index}>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleItemClick(item.action)}
-                                        className="group flex w-full items-center gap-3 rounded-xl border border-transparent bg-white/70 px-3 py-2 text-sm text-brand-ink transition-all hover:-translate-y-0.5 hover:border-brand-blue/30 hover:bg-brand-blue/10 dark:bg-gray-900/60 dark:text-gray-100 dark:hover:border-blue-400/30 dark:hover:bg-blue-500/10"
-                                    >
-                                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-blue/10 text-brand-blue dark:bg-blue-500/20 dark:text-blue-200">
-                                            <item.icon className="h-4 w-4" />
-                                        </span>
-                                        <span className="flex-1 text-left font-medium">{item.label}</span>
-                                        <Icons.ChevronsRight className="h-4 w-4 text-gray-400 transition-colors group-hover:text-brand-blue dark:group-hover:text-blue-200" />
-                                    </button>
-                                </li>
-                            ))
-                        ) : (
-                            <li className="rounded-xl border border-dashed border-gray-300 px-3 py-5 text-center text-sm text-gray-500 dark:border-gray-600 dark:text-gray-400">
-                                Nenhuma ação encontrada.
+                <div className="p-2">
+                    <p className="px-2 py-1 text-xs font-semibold text-gray-500 dark:text-gray-400">AÇÕES RÁPIDAS</p>
+                    <ul>
+                        {filteredItems.length > 0 ? filteredItems.map((item, index) => (
+                            <li key={index}>
+                                <button
+                                    type="button"
+                                    onClick={() => handleItemClick(item.action)}
+                                    className="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md"
+                                >
+                                    <item.icon className="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400" />
+                                    {item.label}
+                                </button>
                             </li>
+                        )) : (
+                            <li className="text-center text-sm text-gray-500 dark:text-gray-400 py-4">Nenhuma ação encontrada.</li>
                         )}
                     </ul>
                 </div>
@@ -415,12 +395,6 @@ const Sidebar: React.FC = () => {
     useEffect(() => {
         fetchNotifications();
     }, [fetchNotifications]);
-
-    useEffect(() => {
-        const handleOpenCommandPalette = () => setIsCommandPaletteOpen(true);
-        window.addEventListener('open-command-palette', handleOpenCommandPalette);
-        return () => window.removeEventListener('open-command-palette', handleOpenCommandPalette);
-    }, []);
 
     useEffect(() => {
         const interval = setInterval(() => {

@@ -5,13 +5,7 @@ import { cn } from '../../lib/utils';
 type CardProps = React.ComponentProps<'div'>;
 
 const Card = ({ className, children, ...props }: CardProps) => (
-    <div
-        className={cn(
-            'rounded-2xl border border-white/70 bg-white/80 shadow-xl shadow-gray-200/40 backdrop-blur-sm transition-shadow dark:border-gray-700/70 dark:bg-gray-900/70 dark:shadow-none',
-            className
-        )}
-        {...props}
-    >
+    <div className={cn('bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700/50 shadow-md', className)} {...props}>
         {children}
     </div>
 );
@@ -20,13 +14,7 @@ const Card = ({ className, children, ...props }: CardProps) => (
 type CardHeaderProps = React.ComponentProps<'div'>;
 
 const CardHeader = ({ className, children, ...props }: CardHeaderProps) => (
-    <div
-        className={cn(
-            'flex items-center justify-between gap-3 rounded-t-2xl border-b border-white/60 bg-white/40 px-6 py-4 backdrop-blur-sm dark:border-gray-700/60 dark:bg-gray-900/40',
-            className
-        )}
-        {...props}
-    >
+    <div className={cn('p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center', className)} {...props}>
         {children}
     </div>
 );
@@ -35,7 +23,7 @@ const CardHeader = ({ className, children, ...props }: CardHeaderProps) => (
 type CardTitleProps = React.ComponentProps<'h3'>;
 
 const CardTitle = ({ className, children, ...props }: CardTitleProps) => (
-    <h3 className={cn('text-lg font-semibold tracking-tight text-brand-ink dark:text-gray-100', className)} {...props}>
+    <h3 className={cn('text-lg font-medium text-gray-800 dark:text-gray-200', className)} {...props}>
         {children}
     </h3>
 );
@@ -44,7 +32,7 @@ const CardTitle = ({ className, children, ...props }: CardTitleProps) => (
 type CardContentProps = React.ComponentProps<'div'>;
 
 const CardContent = ({ className, children, ...props }: CardContentProps) => (
-    <div className={cn('px-6 py-5', className)} {...props}>
+    <div className={cn('p-4', className)} {...props}>
         {children}
     </div>
 );

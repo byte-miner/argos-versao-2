@@ -7,7 +7,7 @@ function Skeleton({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('animate-shimmer rounded-lg bg-gradient-to-r from-gray-200/80 via-gray-100/80 to-gray-200/80', className)}
+      className={cn('animate-pulse rounded-md bg-gray-200', className)}
       {...props}
     />
   );
