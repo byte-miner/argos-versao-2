@@ -699,27 +699,27 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
                                             type="button"
                                             onClick={toggleNotifications}
                                             className={cn(
-                                                'group relative flex w-full items-center rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-200',
-                                                isCollapsed && 'justify-center',
+                                                'group relative flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-200',
+                                                isCollapsed ? 'justify-center' : 'justify-end',
                                                 isNotificationsOpen
                                                     ? 'bg-blue-50 text-brand-blue dark:bg-brand-blue/10 dark:text-blue-300'
                                                     : 'text-gray-700 hover:bg-gray-100 hover:translate-x-1 dark:text-gray-300 dark:hover:bg-gray-700'
                                             )}
                                         >
+                                            <span className={cn('flex-1 whitespace-nowrap text-right', isCollapsed && 'hidden')}>
+                                                {item.label}
+                                            </span>
                                             <item.icon
                                                 className={cn(
                                                     'h-5 w-5 shrink-0 transition-colors',
-                                                    isCollapsed ? 'mr-0' : 'mr-3',
+                                                    !isCollapsed && 'order-2',
                                                     isNotificationsOpen
                                                         ? 'text-brand-blue dark:text-blue-300'
                                                         : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300'
                                                 )}
                                             />
-                                            <span className={cn('flex-1 whitespace-nowrap', isCollapsed && 'hidden')}>
-                                                {item.label}
-                                            </span>
                                             {!isCollapsed && unreadCount > 0 && (
-                                                <span className="ml-auto rounded-full bg-brand-red px-2 py-0.5 text-xs font-semibold text-white">
+                                                <span className="ml-2 rounded-full bg-brand-red px-2 py-0.5 text-xs font-semibold text-white">
                                                     {unreadCount > 99 ? '99+' : unreadCount}
                                                 </span>
                                             )}

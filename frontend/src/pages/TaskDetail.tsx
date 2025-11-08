@@ -114,9 +114,14 @@ const TaskDetail: React.FC = () => {
         try {
             const response = await api.get<AccessRequest[]>(`/tasks/${id}/access-requests`);
             setAccessRequests(response.data);
-        } catch (err) {
-            console.error('Falha ao carregar solicitações de acesso', err);
-            setAccessRequestsError('Não foi possível carregar as solicitações de acesso.');
+        } catch (err: any) {
+            if (err?.response?.status === 404) {
+                setAccessRequests([]);
+                setAccessRequestsError(null);
+            } else {
+                console.error('Falha ao carregar solicitações de acesso', err);
+                setAccessRequestsError('Não foi possível carregar as solicitações de acesso.');
+            }
         } finally {
             setAccessRequestsLoading(false);
         }
