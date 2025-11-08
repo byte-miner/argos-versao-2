@@ -206,14 +206,6 @@ const Dashboard: React.FC = () => {
 
     const reminders = remindersSections;
 
-    const getStatusClasses = (status: 'Pendente' | 'Concluída' | 'Atrasada') => {
-        switch (status) {
-            case 'Atrasada': return 'text-red-500';
-            case 'Concluída': return 'text-green-500';
-            default: return 'text-yellow-600';
-        }
-    };
-
     const buildContextBadges = (task: Task) => {
         const badges: Array<{
             id: string;
