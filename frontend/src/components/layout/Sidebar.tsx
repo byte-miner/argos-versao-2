@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Icons } from '../icons/Icons';
 import { cn } from '../../lib/utils';
@@ -169,7 +170,7 @@ const NotificationsPanel = ({
     return (
         <div
             ref={panelRef}
-            className="absolute top-0 left-full ml-2 w-80 md:w-[26rem] rounded-xl border border-gray-200 bg-white/95 shadow-2xl backdrop-blur-sm dark:border-gray-700 dark:bg-gray-800 z-50 animate-fade-in-down"
+            className="w-full max-w-[26rem] rounded-xl border border-gray-200 bg-white/95 shadow-2xl backdrop-blur-sm dark:border-gray-700 dark:bg-gray-800 z-50 animate-fade-in-down"
         >
             <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
                 <div className="flex items-start justify-between gap-2">
@@ -279,6 +280,65 @@ const NotificationsPanel = ({
                 </button>
             </div>
         </div>
+    );
+};
+
+const NotificationsOverlay = ({
+    anchorRect,
+    onClose,
+    children,
+}: {
+    anchorRect: DOMRect | null;
+    onClose: () => void;
+    children: React.ReactNode;
+}) => {
+    const position = useMemo(() => {
+        const horizontalPadding = 16;
+        const verticalPadding = 16;
+        const baseWidth = 416;
+        const baseHeight = 520;
+        const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : baseWidth + horizontalPadding * 2;
+        const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : baseHeight + verticalPadding * 2;
+        const panelWidth = Math.min(baseWidth, viewportWidth - horizontalPadding * 2);
+
+        if (!anchorRect || viewportWidth < 768) {
+            return {
+                top: 72,
+                left: horizontalPadding,
+                width: panelWidth,
+            };
+        }
+
+        const preferredLeft = anchorRect.right + 12;
+        const maxLeft = viewportWidth - panelWidth - horizontalPadding;
+        const left = Math.max(horizontalPadding, Math.min(preferredLeft, maxLeft));
+
+        const maxTop = viewportHeight - baseHeight - verticalPadding;
+        const preferredTop = anchorRect.top;
+        const top = Math.max(verticalPadding, Math.min(preferredTop, maxTop));
+
+        return {
+            top,
+            left,
+            width: panelWidth,
+        };
+    }, [anchorRect]);
+
+    if (typeof document === 'undefined') {
+        return null;
+    }
+
+    return createPortal(
+        <div className="fixed inset-0 z-[100]" role="dialog" aria-modal="true">
+            <div className="absolute inset-0 bg-black/20 backdrop-blur-sm dark:bg-black/40" onClick={onClose} />
+            <div
+                className="absolute pointer-events-none"
+                style={{ top: position.top, left: position.left, width: position.width }}
+            >
+                <div className="pointer-events-auto">{children}</div>
+            </div>
+        </div>,
+        document.body
     );
 };
 
@@ -415,15 +475,22 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [notificationsAnchor, setNotificationsAnchor] = useState<DOMRect | null>(null);
     const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
     const [isNewContactModalOpen, setIsNewContactModalOpen] = useState(false);
     const [isNewAttendanceModalOpen, setIsNewAttendanceModalOpen] = useState(false);
-    const notificationsContainerRef = useRef<HTMLDivElement>(null);
+    const notificationsButtonRef = useRef<HTMLButtonElement>(null);
     const userMenuContainerRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
     const { user } = useAuth();
 
     const groups = useMemo(() => navGroups, []);
+
+    const updateNotificationsAnchor = useCallback(() => {
+        if (notificationsButtonRef.current) {
+            setNotificationsAnchor(notificationsButtonRef.current.getBoundingClientRect());
+        }
+    }, []);
 
     const fetchNotifications = useCallback(async () => {
         try {
@@ -453,6 +520,23 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
     }, [fetchNotifications]);
 
     useEffect(() => {
+        if (!isNotificationsOpen) {
+            setNotificationsAnchor(null);
+            return;
+        }
+
+        updateNotificationsAnchor();
+        const handleReposition = () => updateNotificationsAnchor();
+        window.addEventListener('resize', handleReposition);
+        window.addEventListener('scroll', handleReposition, true);
+
+        return () => {
+            window.removeEventListener('resize', handleReposition);
+            window.removeEventListener('scroll', handleReposition, true);
+        };
+    }, [isNotificationsOpen, updateNotificationsAnchor]);
+
+    useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
                 event.preventDefault();
@@ -461,16 +545,6 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
-
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (notificationsContainerRef.current && !notificationsContainerRef.current.contains(event.target as Node)) {
-                setIsNotificationsOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
     const openNewTaskModal = () => {
@@ -512,17 +586,29 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
         }
     };
 
+    const closeNotifications = () => setIsNotificationsOpen(false);
+
+    const toggleNotifications = () => {
+        setIsNotificationsOpen(prev => {
+            const willOpen = !prev;
+            if (willOpen) {
+                updateNotificationsAnchor();
+            }
+            return willOpen;
+        });
+    };
+
     const handleOpenNotification = async (notification: Notification) => {
         await handleMarkOneRead(notification.id);
         if (notification.actionUrl) {
-            setIsNotificationsOpen(false);
+            closeNotifications();
             navigate(notification.actionUrl);
         }
     };
 
     const handleViewAll = () => {
       navigate('/app/notificacoes');
-      setIsNotificationsOpen(false);
+      closeNotifications();
     }
     
     const getInitials = (name: string) => {
@@ -608,56 +694,46 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
                             if (isNotificationItem(item)) {
                                 return (
                                     <li key="notifications">
-                                        <div ref={notificationsContainerRef} className="relative">
-                                            <button
-                                                type="button"
-                                                onClick={() => setIsNotificationsOpen(prev => !prev)}
-                                                className={cn(
-                                                    'group relative flex w-full items-center rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-200',
-                                                    isCollapsed && 'justify-center',
-                                                    isNotificationsOpen
-                                                        ? 'bg-blue-50 text-brand-blue dark:bg-brand-blue/10 dark:text-blue-300'
-                                                        : 'text-gray-700 hover:bg-gray-100 hover:translate-x-1 dark:text-gray-300 dark:hover:bg-gray-700'
-                                                )}
-                                            >
-                                                <item.icon
-                                                    className={cn(
-                                                        'h-5 w-5 shrink-0 transition-colors',
-                                                        isCollapsed ? 'mr-0' : 'mr-3',
-                                                        isNotificationsOpen
-                                                            ? 'text-brand-blue dark:text-blue-300'
-                                                            : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300'
-                                                    )}
-                                                />
-                                                <span className={cn('flex-1 whitespace-nowrap', isCollapsed && 'hidden')}>
-                                                    {item.label}
-                                                </span>
-                                                {!isCollapsed && unreadCount > 0 && (
-                                                    <span className="ml-auto rounded-full bg-brand-red px-2 py-0.5 text-xs font-semibold text-white">
-                                                        {unreadCount > 99 ? '99+' : unreadCount}
-                                                    </span>
-                                                )}
-                                                {isCollapsed && (
-                                                    <>
-                                                        {unreadCount > 0 && (
-                                                            <span className="absolute right-1.5 top-1.5 block h-2.5 w-2.5 rounded-full bg-brand-red ring-2 ring-white dark:ring-gray-900" />
-                                                        )}
-                                                        <span className="absolute left-full ml-4 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-sm text-white transition-transform origin-left scale-0 group-hover:scale-100">
-                                                            {item.label}
-                                                        </span>
-                                                    </>
-                                                )}
-                                            </button>
-                                            {isNotificationsOpen && (
-                                                <NotificationsPanel
-                                                    notifications={sortedNotifications}
-                                                    onClose={() => setIsNotificationsOpen(false)}
-                                                    onMarkAllRead={handleMarkAllRead}
-                                                    onViewAll={handleViewAll}
-                                                    onNotificationClick={handleOpenNotification}
-                                                />
+                                        <button
+                                            ref={notificationsButtonRef}
+                                            type="button"
+                                            onClick={toggleNotifications}
+                                            className={cn(
+                                                'group relative flex w-full items-center rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-200',
+                                                isCollapsed && 'justify-center',
+                                                isNotificationsOpen
+                                                    ? 'bg-blue-50 text-brand-blue dark:bg-brand-blue/10 dark:text-blue-300'
+                                                    : 'text-gray-700 hover:bg-gray-100 hover:translate-x-1 dark:text-gray-300 dark:hover:bg-gray-700'
                                             )}
-                                        </div>
+                                        >
+                                            <item.icon
+                                                className={cn(
+                                                    'h-5 w-5 shrink-0 transition-colors',
+                                                    isCollapsed ? 'mr-0' : 'mr-3',
+                                                    isNotificationsOpen
+                                                        ? 'text-brand-blue dark:text-blue-300'
+                                                        : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300'
+                                                )}
+                                            />
+                                            <span className={cn('flex-1 whitespace-nowrap', isCollapsed && 'hidden')}>
+                                                {item.label}
+                                            </span>
+                                            {!isCollapsed && unreadCount > 0 && (
+                                                <span className="ml-auto rounded-full bg-brand-red px-2 py-0.5 text-xs font-semibold text-white">
+                                                    {unreadCount > 99 ? '99+' : unreadCount}
+                                                </span>
+                                            )}
+                                            {isCollapsed && (
+                                                <>
+                                                    {unreadCount > 0 && (
+                                                        <span className="absolute right-1.5 top-1.5 block h-2.5 w-2.5 rounded-full bg-brand-red ring-2 ring-white dark:ring-gray-900" />
+                                                    )}
+                                                    <span className="absolute left-full ml-4 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-sm text-white transition-transform origin-left scale-0 group-hover:scale-100">
+                                                        {item.label}
+                                                    </span>
+                                                </>
+                                            )}
+                                        </button>
                                     </li>
                                 );
                             }
@@ -756,6 +832,17 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
         </div>
         </div>
         </aside>
+        {isNotificationsOpen && (
+            <NotificationsOverlay anchorRect={notificationsAnchor} onClose={closeNotifications}>
+                <NotificationsPanel
+                    notifications={sortedNotifications}
+                    onClose={closeNotifications}
+                    onMarkAllRead={handleMarkAllRead}
+                    onViewAll={handleViewAll}
+                    onNotificationClick={handleOpenNotification}
+                />
+            </NotificationsOverlay>
+        )}
         {isCommandPaletteOpen && (
             <CommandPalette
                 onClose={() => setIsCommandPaletteOpen(false)}
