@@ -9,6 +9,7 @@ import useUsers from '../../hooks/useUsers';
 import MentionHelper from '../MentionHelper';
 import { cn } from '../../lib/utils';
 import { formatRelativeTime, formatDateTime } from '../../lib/datetime';
+import { Icons } from '../icons/Icons';
 
 const REACTION_OPTIONS = ['👍', '🎉', '❤️', '👏', '👀'];
 
@@ -349,9 +350,14 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
                                         <Button type="button" disabled={editingSubmitting} onClick={handleUpdateComment}>
                                             {editingSubmitting ? 'Salvando...' : 'Salvar'}
                                         </Button>
-                                        <Button type="button" variant="ghost" onClick={resetEditing}>
-                                            Cancelar
-                                        </Button>
+                                        <button
+                                            type="button"
+                                            onClick={resetEditing}
+                                            aria-label="Fechar edição"
+                                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                                        >
+                                            <Icons.X className="h-4 w-4" />
+                                        </button>
                                     </div>
                                 </div>
                             ) : (
@@ -388,9 +394,14 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
                                     {!usersLoading && (
                                         <MentionHelper users={users} onInsert={mention => setReplyText(prev => `${prev}${mention} `)} query={replyQuery} />
                                     )}
-                                    <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={resetReply}>
-                                        Cancelar
-                                    </Button>
+                                    <button
+                                        type="button"
+                                        aria-label="Descartar resposta"
+                                        onClick={resetReply}
+                                        className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                                    >
+                                        <Icons.X className="h-4 w-4" />
+                                    </button>
                                 </div>
                             )}
                         </div>
@@ -458,19 +469,6 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
                     {!usersLoading && (
                         <MentionHelper users={users} onInsert={mention => setNewComment(prev => `${prev}${mention} `)} query={newCommentQuery} />
                     )}
-                    <div className="flex justify-end">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                                setNewComment('');
-                                setNewCommentQuery(null);
-                            }}
-                        >
-                            Cancelar
-                        </Button>
-                    </div>
                 </div>
             </div>
 

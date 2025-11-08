@@ -338,9 +338,9 @@ const CaseDetail: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-4 space-y-4">
-                <header className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-                    <div className="space-y-3">
+            <div className="p-3 space-y-3 sm:p-4 sm:space-y-4">
+                <header className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+                    <div className="space-y-2.5">
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
@@ -348,10 +348,10 @@ const CaseDetail: React.FC = () => {
                         >
                             <Icons.ArrowLeft className="w-4 h-4 mr-2" /> Voltar
                         </button>
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2.5">
                             <div>
-                                <p className="eyebrow">{caseData.caseNumber}</p>
-                                <h1 className="mt-1 text-3xl font-semibold text-gray-800 dark:text-gray-100">{caseData.title}</h1>
+                                <p className="eyebrow text-xs text-gray-500">{caseData.caseNumber}</p>
+                                <h1 className="mt-1 text-[1.9rem] font-semibold leading-tight text-gray-800 dark:text-gray-100">{caseData.title}</h1>
                             </div>
                             <span
                                 className={cn(
@@ -377,29 +377,29 @@ const CaseDetail: React.FC = () => {
                                 <span className="font-medium">{caseData.client}</span>
                             )}
                         </div>
-                        <dl className="grid grid-cols-1 gap-3 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2 lg:grid-cols-4">
-                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                        <dl className="grid grid-cols-1 gap-2.5 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
                                 <dt className="eyebrow">Juízo</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{caseData.court || '—'}</dd>
                             </div>
-                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
                                 <dt className="eyebrow">Responsável</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{caseData.responsible || 'Não informado'}</dd>
                             </div>
-                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
                                 <dt className="eyebrow">Valor da causa</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{formatCurrency(caseData.value)}</dd>
                             </div>
-                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
                                 <dt className="eyebrow">Distribuído em</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{formatDate(caseData.distributedDate)}</dd>
                             </div>
                         </dl>
                         {caseData.description && (
-                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
                                 <p className="eyebrow">Descrição</p>
                                 <p
-                                    className="mt-1 text-sm text-gray-600 dark:text-gray-300"
+                                    className="mt-0.5 text-sm text-gray-600 dark:text-gray-300"
                                     style={{
                                         display: '-webkit-box',
                                         WebkitLineClamp: 2,
@@ -412,41 +412,33 @@ const CaseDetail: React.FC = () => {
                             </div>
                         )}
                     </div>
-                    <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[280px]">
-                        <div className="rounded-2xl border border-gray-200 bg-white/80 p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
-                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                                <Button
-                                    variant="primary"
-                                    className="w-full px-4 py-2 sm:flex-1"
-                                    onClick={() => setTaskModalOpen(true)}
-                                    disabled={!caseData}
-                                >
-                                    Nova tarefa
-                                </Button>
-                                <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white/80 p-1 sm:justify-end dark:border-gray-700 dark:bg-gray-900/60">
-                                    {quickActions.map(action => (
-                                        <button
-                                            key={action.label}
-                                            type="button"
-                                            title={action.label}
-                                            aria-label={action.label}
-                                            onClick={action.action}
-                                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 transition hover:bg-brand-blue/10 hover:text-brand-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/60 dark:text-gray-300"
-                                        >
-                                            <action.icon className="h-5 w-5" />
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                                Passe o mouse sobre os ícones para ver as ações rápidas.
+                    <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:min-w-[260px]">
+                        <div className="rounded-2xl border border-gray-200 bg-white/90 p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
+                                Ações rápidas
                             </p>
+                            <div className="mt-2 flex items-center justify-between gap-1.5">
+                                {quickActions.map(action => (
+                                    <button
+                                        key={action.label}
+                                        type="button"
+                                        aria-label={action.label}
+                                        onClick={action.action}
+                                        className="group relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 transition hover:bg-brand-blue/10 hover:text-brand-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/60 dark:text-gray-200"
+                                    >
+                                        <action.icon className="h-5 w-5" />
+                                        <span className="pointer-events-none absolute bottom-full mb-1.5 hidden min-w-[110px] -translate-y-1 rounded-md bg-gray-900 px-2 py-1 text-[11px] font-medium text-white shadow-lg group-hover:flex">
+                                            {action.label}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                     </div>
                 </header>
 
-                <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-                    <div className="space-y-4 xl:col-span-2">
+                <div className="grid grid-cols-1 gap-3 xl:grid-cols-3 xl:gap-4">
+                    <div className="space-y-3 xl:col-span-2">
                         <div className="border-b border-gray-200 dark:border-gray-700">
                             <nav className="-mb-px flex space-x-6" aria-label="Tabs">
                                 {['Resumo', 'Atividades', 'Histórico'].map(tab => (
@@ -468,7 +460,7 @@ const CaseDetail: React.FC = () => {
                         {renderTabContent()}
                     </div>
 
-                    <div className="space-y-4 xl:sticky xl:top-6">
+                    <div className="space-y-3 xl:sticky xl:top-6">
                         <ContactInsightCard
                             contactId={caseData.contactId ?? caseData.contact?.id ?? null}
                             initialContact={
@@ -481,12 +473,12 @@ const CaseDetail: React.FC = () => {
                                     : null
                             }
                         />
-                        <Card>
-                            <CardHeader className="py-3 px-4 flex items-center justify-between">
+                        <Card className="bg-[#f9fafc] dark:bg-gray-900/70 border-gray-100/80">
+                            <CardHeader className="flex items-center justify-between px-3 py-2.5">
                                 <CardTitle className="text-base font-medium">Atendimentos relacionados</CardTitle>
                                 <Icons.Atendimentos className="w-5 h-5 text-gray-400" />
                             </CardHeader>
-                            <CardContent className="py-3 px-4 text-sm text-gray-600 dark:text-gray-300 space-y-3">
+                            <CardContent className="space-y-3 px-3 py-2.5 text-sm text-gray-600 dark:text-gray-300">
                                 {relatedAttendancesLoading ? (
                                     <div className="space-y-2">
                                         {Array.from({ length: 3 }).map((_, index) => (
@@ -527,12 +519,12 @@ const CaseDetail: React.FC = () => {
                             </CardContent>
                         </Card>
 
-                        <Card>
-                            <CardHeader className="py-3 px-4 flex items-center justify-between">
+                        <Card className="bg-[#f9fafc] dark:bg-gray-900/70 border-gray-100/80">
+                            <CardHeader className="flex items-center justify-between px-3 py-2.5">
                                 <CardTitle className="text-base font-medium">Outros processos do cliente</CardTitle>
                                 <Icons.Case className="w-5 h-5 text-gray-400" />
                             </CardHeader>
-                            <CardContent className="py-3 px-4 text-sm text-gray-600 dark:text-gray-300 space-y-3">
+                            <CardContent className="space-y-3 px-3 py-2.5 text-sm text-gray-600 dark:text-gray-300">
                                 {relatedCasesLoading ? (
                                     <div className="space-y-2">
                                         {Array.from({ length: 3 }).map((_, index) => (
@@ -565,66 +557,6 @@ const CaseDetail: React.FC = () => {
                                                 </div>
                                             </li>
                                         ))}
-                                    </ul>
-                                )}
-                            </CardContent>
-                        </Card>
-
-                        <Card>
-                            <CardHeader className="py-3 px-4 flex items-center justify-between">
-                                <CardTitle className="text-base font-medium">Tarefas relacionadas ao processo</CardTitle>
-                                <Icons.Task className="w-5 h-5 text-gray-400" />
-                            </CardHeader>
-                            <CardContent className="py-3 px-4 text-sm text-gray-600 dark:text-gray-300 space-y-3">
-                                {tasksLoading ? (
-                                    <div className="space-y-2">
-                                        {Array.from({ length: 3 }).map((_, index) => (
-                                            <Skeleton key={index} className="h-12 w-full" />
-                                        ))}
-                                    </div>
-                                ) : tasksError ? (
-                                    <p className="text-sm text-red-500">{tasksError}</p>
-                                ) : caseTasks.length === 0 ? (
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                                        Nenhuma tarefa vinculada ao processo.
-                                    </p>
-                                ) : (
-                                    <ul className="space-y-3">
-                                        {caseTasks.slice(0, 5).map(task => (
-                                            <li key={task.id} className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-                                                <div className="flex items-start justify-between gap-3">
-                                                    <div>
-                                                        <Link to={`/app/tarefas/${task.id}`} className="text-sm font-semibold text-brand-blue hover:underline">
-                                                            {task.title}
-                                                        </Link>
-                                                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                                            <span>{task.assignee}</span>
-                                                            {task.dueDate && <span>Vence em {new Date(task.dueDate).toLocaleDateString('pt-BR')}</span>}
-                                                            <span
-                                                                className={cn(
-                                                                    'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium',
-                                                                    task.status === 'Concluída'
-                                                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200'
-                                                                        : task.status === 'Atrasada'
-                                                                            ? 'bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-200'
-                                                                            : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200'
-                                                                )}
-                                                            >
-                                                                {task.status}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                    <Link to={`/app/tarefas/${task.id}`} className="text-xs font-medium text-brand-blue hover:underline">
-                                                        Detalhes
-                                                    </Link>
-                                                </div>
-                                            </li>
-                                        ))}
-                                        {caseTasks.length > 5 && (
-                                            <Link to="/app/tarefas" className="block text-xs font-medium text-brand-blue hover:underline">
-                                                Ver todas as tarefas
-                                            </Link>
-                                        )}
                                     </ul>
                                 )}
                             </CardContent>

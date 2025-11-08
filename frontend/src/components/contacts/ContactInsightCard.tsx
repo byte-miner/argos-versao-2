@@ -59,7 +59,7 @@ const ContactInsightCard: React.FC<ContactInsightCardProps> = ({ contactId, init
     const contactLinkId = contact?.id ?? contactId ?? null;
 
     return (
-        <Card className="border border-gray-200 shadow-sm dark:border-gray-700">
+        <Card className="border border-gray-200 bg-[#f9fafc] shadow-sm dark:border-gray-700 dark:bg-gray-900/70">
             <CardContent className="space-y-4 px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
                 {loading ? (
                     <div className="space-y-3">
