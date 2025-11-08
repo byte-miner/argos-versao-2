@@ -154,7 +154,7 @@ const TaskDetail: React.FC = () => {
             });
         } catch (err: any) {
             console.error('Falha ao carregar a tarefa', err);
-            if (err?.response?.status === 403) {
+            if (err?.response?.status === 403 || err?.response?.status === 404) {
                 setPermissionDenied(true);
                 await fetchOwnAccessRequestStatus();
             } else {
