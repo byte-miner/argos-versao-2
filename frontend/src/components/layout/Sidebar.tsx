@@ -373,7 +373,16 @@ type SidebarProps = {
     onClose?: () => void;
 };
 
-const navGroups = [
+type SidebarIcon = typeof Icons[keyof typeof Icons];
+type NavigationItem =
+    | { path: string; label: string; icon: SidebarIcon; new?: boolean }
+    | { type: 'notifications'; label: string; icon: SidebarIcon };
+type NavigationGroup = {
+    title: string;
+    items: NavigationItem[];
+};
+
+const navGroups: NavigationGroup[] = [
   {
     title: 'Home',
     items: [
