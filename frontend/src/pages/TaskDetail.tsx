@@ -9,8 +9,23 @@ import { Task } from '../types';
 import api from '../lib/api';
 import { cn, formatDate } from '../lib/utils';
 import useUsers from '../hooks/useUsers';
+import { useAuth } from '../hooks/useAuth';
 import MentionHelper from '../components/MentionHelper';
 import CommentsSection from '../components/comments/CommentsSection';
+
+type AccessRequestStatus = 'not_requested' | 'pending' | 'approved' | 'denied';
+
+type AccessRequest = {
+    id: string;
+    status: AccessRequestStatus;
+    requester: {
+        id: number;
+        name: string;
+        email?: string | null;
+    };
+    justification?: string | null;
+    requestedAt: string;
+};
 
 type FormState = {
     title: string;
@@ -30,6 +45,7 @@ const STATUS_OPTIONS: Task['status'][] = ['Pendente', 'Atrasada', 'Concluída'];
 const TaskDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     const { users, loading: usersLoading, error: usersError } = useUsers();
 
@@ -51,6 +67,60 @@ const TaskDetail: React.FC = () => {
     const [deleting, setDeleting] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
+    const [permissionDenied, setPermissionDenied] = useState(false);
+    const [ownAccessRequestStatus, setOwnAccessRequestStatus] = useState<AccessRequestStatus>('not_requested');
+    const [accessRequestJustification, setAccessRequestJustification] = useState('');
+    const [accessRequestSubmitting, setAccessRequestSubmitting] = useState(false);
+    const [accessRequestError, setAccessRequestError] = useState<string | null>(null);
+    const [accessRequestInfo, setAccessRequestInfo] = useState<string | null>(null);
+    const [accessRequests, setAccessRequests] = useState<AccessRequest[]>([]);
+    const [accessRequestsLoading, setAccessRequestsLoading] = useState(false);
+    const [accessRequestsError, setAccessRequestsError] = useState<string | null>(null);
+    const [accessRequestActionId, setAccessRequestActionId] = useState<string | null>(null);
+
+    const canManageAccess = useMemo(() => {
+        if (!task || !user) {
+            return false;
+        }
+        if (user.role === 'administrador') {
+            return true;
+        }
+        return task.assigneeId !== null && Number(task.assigneeId) === user.id;
+    }, [task, user]);
+
+    const pendingAccessRequests = useMemo(
+        () => accessRequests.filter(request => request.status === 'pending'),
+        [accessRequests]
+    );
+
+    const fetchOwnAccessRequestStatus = useCallback(async () => {
+        if (!id) {
+            return;
+        }
+        try {
+            const response = await api.get<{ status: AccessRequestStatus }>(`/tasks/${id}/access-requests/status`);
+            setOwnAccessRequestStatus(response.data?.status ?? 'not_requested');
+        } catch {
+            setOwnAccessRequestStatus('not_requested');
+        }
+    }, [id]);
+
+    const loadAccessRequests = useCallback(async () => {
+        if (!id || !canManageAccess) {
+            return;
+        }
+        setAccessRequestsLoading(true);
+        setAccessRequestsError(null);
+        try {
+            const response = await api.get<AccessRequest[]>(`/tasks/${id}/access-requests`);
+            setAccessRequests(response.data);
+        } catch (err) {
+            console.error('Falha ao carregar solicitações de acesso', err);
+            setAccessRequestsError('Não foi possível carregar as solicitações de acesso.');
+        } finally {
+            setAccessRequestsLoading(false);
+        }
+    }, [id, canManageAccess]);
 
     const loadTask = useCallback(async () => {
         if (!id) {
@@ -59,6 +129,7 @@ const TaskDetail: React.FC = () => {
 
         setLoading(true);
         setError(null);
+        setPermissionDenied(false);
 
         try {
             const response = await api.get<Task>(`/tasks/${id}`);
@@ -76,17 +147,28 @@ const TaskDetail: React.FC = () => {
                 notes: data.notes ?? '',
                 isPublic: data.isPublic,
             });
-        } catch (err) {
+        } catch (err: any) {
             console.error('Falha ao carregar a tarefa', err);
-            setError('Não foi possível carregar os dados da tarefa.');
+            if (err?.response?.status === 403) {
+                setPermissionDenied(true);
+                await fetchOwnAccessRequestStatus();
+            } else {
+                setError('Não foi possível carregar os dados da tarefa.');
+            }
         } finally {
             setLoading(false);
         }
-    }, [id]);
+    }, [id, fetchOwnAccessRequestStatus]);
 
     useEffect(() => {
         loadTask();
     }, [loadTask]);
+
+    useEffect(() => {
+        if (task && canManageAccess) {
+            void loadAccessRequests();
+        }
+    }, [task, canManageAccess, loadAccessRequests]);
 
     useEffect(() => {
         if (!usersLoading && users.length > 0 && form.assigneeId === null) {
@@ -111,6 +193,17 @@ const TaskDetail: React.FC = () => {
         const needsSpace = value !== '' && !value.endsWith(' ');
         return `${needsSpace ? value + ' ' : value}${alias} `;
     }, []);
+
+    const formatRequestTimestamp = (value: string) => {
+        try {
+            return new Date(value).toLocaleString('pt-BR', {
+                dateStyle: 'short',
+                timeStyle: 'short',
+            });
+        } catch {
+            return value;
+        }
+    };
 
     const handleChange = (field: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const value = event.target.value;
@@ -192,6 +285,47 @@ const TaskDetail: React.FC = () => {
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         await submitUpdate();
+    };
+
+    const handleRequestAccess = async () => {
+        if (!id) {
+            return;
+        }
+        setAccessRequestSubmitting(true);
+        setAccessRequestError(null);
+        setAccessRequestInfo(null);
+
+        try {
+            await api.post(`/tasks/${id}/access-requests`, {
+                justification: accessRequestJustification?.trim() || undefined,
+            });
+            setOwnAccessRequestStatus('pending');
+            setAccessRequestInfo('Solicitação enviada. Você será notificado quando houver uma decisão.');
+        } catch (err) {
+            console.error('Falha ao solicitar acesso à tarefa', err);
+            setAccessRequestError('Não foi possível enviar sua solicitação. Tente novamente em instantes.');
+        } finally {
+            setAccessRequestSubmitting(false);
+        }
+    };
+
+    const handleAccessRequestDecision = async (requestId: string, decision: 'approve' | 'deny') => {
+        if (!id) {
+            return;
+        }
+        setAccessRequestActionId(`${requestId}-${decision}`);
+        setError(null);
+
+        try {
+            await api.post(`/tasks/${id}/access-requests/${requestId}/${decision}`);
+            setSuccess(decision === 'approve' ? 'Acesso concedido com sucesso.' : 'Solicitação negada.');
+            await loadAccessRequests();
+        } catch (err) {
+            console.error('Falha ao atualizar a solicitação de acesso', err);
+            setError('Não foi possível atualizar a solicitação de acesso.');
+        } finally {
+            setAccessRequestActionId(null);
+        }
     };
 
     const handleComplete = async () => {
@@ -317,6 +451,67 @@ const TaskDetail: React.FC = () => {
             </div>
         </div>
     );
+
+    if (permissionDenied && !loading) {
+        return (
+            <ContentWrapper>
+                <div className="mx-auto max-w-2xl p-6 font-['Plus Jakarta Sans','Inter',sans-serif] tracking-[0.01em]">
+                    <div className="space-y-6 rounded-[14px] border border-amber-200 bg-white/95 p-6 shadow-[0_6px_18px_rgba(15,23,42,0.08)] dark:border-amber-500/40 dark:bg-gray-900/80">
+                        <div className="flex items-start gap-4">
+                            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-200">
+                                <Icons.ShieldAlert className="h-5 w-5" />
+                            </span>
+                            <div className="space-y-3">
+                                <div>
+                                    <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-50">Solicitar acesso</h1>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                        Você não possui permissão para visualizar esta tarefa. Envie uma solicitação para o responsável e a administração.
+                                    </p>
+                                </div>
+                                {ownAccessRequestStatus === 'pending' ? (
+                                    <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700 dark:border-amber-500/40 dark:bg-amber-900/30 dark:text-amber-100">
+                                        Sua solicitação já foi enviada. Você será notificado quando houver uma decisão.
+                                    </div>
+                                ) : (
+                                    <>
+                                        <div className="space-y-2">
+                                            <label className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
+                                                Mensagem ao responsável (opcional)
+                                            </label>
+                                            <textarea
+                                                value={accessRequestJustification}
+                                                onChange={(event) => setAccessRequestJustification(event.target.value)}
+                                                className="w-full min-h-[100px] resize-y rounded-[8px] border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-100"
+                                                placeholder="Explique por que você precisa acessar esta tarefa."
+                                            />
+                                        </div>
+                                        {accessRequestError && (
+                                            <p className="text-sm text-red-500">{accessRequestError}</p>
+                                        )}
+                                        {accessRequestInfo && (
+                                            <p className="text-sm text-emerald-600 dark:text-emerald-300">{accessRequestInfo}</p>
+                                        )}
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <Button
+                                                type="button"
+                                                onClick={handleRequestAccess}
+                                                disabled={accessRequestSubmitting}
+                                            >
+                                                {accessRequestSubmitting ? 'Enviando...' : 'Solicitar acesso'}
+                                            </Button>
+                                            <Button variant="ghost" type="button" onClick={() => navigate('/app/tarefas')}>
+                                                Voltar para minhas tarefas
+                                            </Button>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ContentWrapper>
+        );
+    }
 
     return (
         <ContentWrapper>
@@ -458,6 +653,71 @@ const TaskDetail: React.FC = () => {
                     <div className="flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700 dark:border-blue-800/60 dark:bg-blue-900/20 dark:text-blue-200">
                         <Icons.Info className="w-4 h-4" />
                         Esta tarefa é visível para todos os colaboradores.
+                    </div>
+                )}
+
+                {canManageAccess && (pendingAccessRequests.length > 0 || accessRequestsLoading || accessRequestsError) && (
+                    <div className="rounded-[10px] border border-gray-200 bg-white/95 p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] dark:border-gray-700 dark:bg-gray-900/80">
+                        <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
+                            <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
+                                Solicitações de acesso
+                            </h3>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                Aprove ou recuse pedidos pendentes dos colaboradores.
+                            </p>
+                        </div>
+                        <div className="space-y-3 pt-4 text-sm text-gray-700 dark:text-gray-200">
+                            {accessRequestsLoading ? (
+                                <Skeleton className="h-16 w-full rounded-md" />
+                            ) : accessRequestsError ? (
+                                <p className="text-sm text-red-500">{accessRequestsError}</p>
+                            ) : pendingAccessRequests.length === 0 ? (
+                                <p className="text-xs text-gray-500 dark:text-gray-400">Nenhuma solicitação pendente.</p>
+                            ) : (
+                                pendingAccessRequests.map(request => {
+                                    const approveBusy = accessRequestActionId === `${request.id}-approve`;
+                                    const denyBusy = accessRequestActionId === `${request.id}-deny`;
+                                    return (
+                                        <div key={request.id} className="rounded-[8px] border border-gray-200 px-3 py-3 dark:border-gray-700">
+                                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                                <div>
+                                                    <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                                        {request.requester.name}
+                                                    </p>
+                                                    <p className="text-xs text-gray-500 dark:text-gray-400">{request.requester.email}</p>
+                                                    <p className="text-xs text-gray-400 dark:text-gray-500">
+                                                        Solicitado em {formatRequestTimestamp(request.requestedAt)}
+                                                    </p>
+                                                    {request.justification && (
+                                                        <p className="mt-2 text-xs text-gray-600 dark:text-gray-300 italic">
+                                                            “{request.justification}”
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                                                    <Button
+                                                        size="sm"
+                                                        onClick={() => handleAccessRequestDecision(request.id, 'approve')}
+                                                        disabled={approveBusy}
+                                                    >
+                                                        {approveBusy ? 'Concedendo...' : 'Conceder acesso'}
+                                                    </Button>
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        className="text-red-500 hover:text-red-600"
+                                                        onClick={() => handleAccessRequestDecision(request.id, 'deny')}
+                                                        disabled={denyBusy}
+                                                    >
+                                                        {denyBusy ? 'Negando...' : 'Negar'}
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            )}
+                        </div>
                     </div>
                 )}
 
