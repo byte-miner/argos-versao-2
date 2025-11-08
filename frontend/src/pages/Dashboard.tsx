@@ -12,6 +12,7 @@ import api from '../lib/api';
 import { useAuth } from '../hooks/useAuth';
 import useUsers from '../hooks/useUsers';
 import NewTaskModal from '../components/modals/NewTaskModal';
+import { Toaster, useToastState } from '../components/ui/Toast';
 
 type TaskGroupKey = 'Próximas' | 'Hoje' | 'Amanhã' | 'Sem data';
 
@@ -276,6 +277,7 @@ const Dashboard: React.FC = () => {
     const navigate = useNavigate();
     const { user, isLoading: authLoading } = useAuth();
     const { users: teamUsers, loading: usersLoading, error: usersError } = useUsers();
+    const { toasts, addToast, removeToast } = useToastState();
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
@@ -363,8 +365,18 @@ const Dashboard: React.FC = () => {
             await api.put(`/tasks/${task.id}`, payload);
             setTasks(prev => prev.map(current => current.id === task.id ? { ...current, status: 'Concluída' } : current));
             setCompletedHighlights(prev => ({ ...prev, [task.id]: true }));
+            addToast({
+                title: 'Tarefa concluída',
+                description: `${task.title} foi marcada como finalizada.`,
+                variant: 'success',
+            });
         } catch (error) {
             console.error('Failed to conclude task', error);
+            addToast({
+                title: 'Falha ao concluir tarefa',
+                description: 'Tente novamente em instantes.',
+                variant: 'error',
+            });
         } finally {
             setCompletingTaskId(null);
         }
@@ -392,8 +404,18 @@ const Dashboard: React.FC = () => {
             await api.put(`/tasks/${taskId}`, payload);
             setTasks(prev => prev.map(task => task.id === taskId ? { ...task, assigneeId: newOwner.id, assignee: newOwner.name } : task));
             setReassignedHighlights(prev => ({ ...prev, [taskId]: true }));
+            addToast({
+                title: 'Tarefa reatribuída',
+                description: `${selectedTask.title} agora está com ${newOwner.name}.`,
+                variant: 'info',
+            });
         } catch (error) {
             console.error('Failed to reassign task', error);
+            addToast({
+                title: 'Falha ao reatribuir tarefa',
+                description: 'Tente novamente em instantes.',
+                variant: 'error',
+            });
         } finally {
             setReassigningTaskId(null);
         }
@@ -515,6 +537,8 @@ const Dashboard: React.FC = () => {
                                                         isTaskReassignedHighlight && 'task-flash-reassign'
                                                     );
 
+                                                    const disableActions = isTaskReassignedHighlight || isTaskCompleting;
+
                                                     return (
                                                         <div key={task.id} className={cardClasses}>
                                                             <div className="flex-1 space-y-3">
@@ -575,7 +599,7 @@ const Dashboard: React.FC = () => {
                                                                     type="button"
                                                                     title="Concluir tarefa"
                                                                     aria-label="Concluir tarefa"
-                                                                    disabled={isTaskCompleting || isTaskReassignedHighlight}
+                                                                    disabled={disableActions}
                                                                     onClick={() => handleCompleteTask(task)}
                                                                     className={cn(
                                                                         'rounded-full border border-gray-200 bg-white/90 p-2 text-emerald-500 transition hover:border-emerald-200 hover:text-emerald-600 dark:border-gray-700 dark:bg-gray-900',
@@ -588,7 +612,7 @@ const Dashboard: React.FC = () => {
                                                                     type="button"
                                                                     title="Editar tarefa"
                                                                     aria-label="Editar tarefa"
-                                                                    disabled={isTaskReassignedHighlight}
+                                                                    disabled={disableActions}
                                                                     onClick={() => navigate(`/app/tarefas/${task.id}`)}
                                                                     className={cn(
                                                                         'rounded-full border border-gray-200 bg-white/90 p-2 text-gray-500 transition hover:border-gray-300 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-900',
@@ -601,7 +625,7 @@ const Dashboard: React.FC = () => {
                                                                     type="button"
                                                                     title="Reatribuir tarefa"
                                                                     aria-label="Reatribuir tarefa"
-                                                                    disabled={isTaskReassigning}
+                                                                    disabled={disableActions || isTaskReassigning}
                                                                     onClick={() => handleOpenReassignModal(task)}
                                                                     className={cn(
                                                                         'rounded-full border border-gray-200 bg-white/90 p-2 text-sky-500 transition hover:border-sky-200 hover:text-sky-600 dark:border-gray-700 dark:bg-gray-900',
@@ -805,7 +829,7 @@ const Dashboard: React.FC = () => {
                 animation: task-flash-reassign 1.2s ease forwards;
             }
         `}</style>
-        <NewTaskModal
+            <NewTaskModal
                 open={isNewTaskModalOpen}
                 onClose={handleTaskModalClose}
                 onCreated={handleTaskCreated}
@@ -820,6 +844,7 @@ const Dashboard: React.FC = () => {
                 onSelect={handleReassignSelection}
                 isSubmitting={Boolean(reassigningTaskId)}
             />
+            <Toaster toasts={toasts} onDismiss={removeToast} />
         </ContentWrapper>
     );
 };
