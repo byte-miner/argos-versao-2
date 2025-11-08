@@ -15,6 +15,19 @@ import NewTaskModal from '../components/modals/NewTaskModal';
 
 type TaskGroupKey = 'Próximas' | 'Hoje' | 'Amanhã' | 'Sem data';
 
+type TaskUpdatePayload = {
+    title: string;
+    due_date: string | null;
+    assignee_id: number | null;
+    status: Task['status'];
+    related_case: string | null;
+    case_id: string | null | undefined;
+    contact_id: string | null | undefined;
+    atendimento_id: string | null | undefined;
+    notes: string | null;
+    is_public: boolean;
+};
+
 const normalizeDate = (value: Date) => {
     const normalized = new Date(value);
     normalized.setHours(0, 0, 0, 0);
@@ -77,6 +90,23 @@ const formatTaskDate = (value: string | null) => {
         month: 'short',
     });
 };
+
+const buildTaskUpdatePayload = (
+    task: Task,
+    overrides: Partial<TaskUpdatePayload> = {}
+): TaskUpdatePayload => ({
+    title: task.title,
+    due_date: task.dueDate,
+    assignee_id: task.assigneeId ?? null,
+    status: task.status,
+    related_case: task.relatedCase ?? 'Sem vínculo',
+    case_id: task.caseId ?? null,
+    contact_id: task.contactId ?? null,
+    atendimento_id: task.atendimentoId ?? null,
+    notes: task.notes ?? null,
+    is_public: task.isPublic,
+    ...overrides,
+});
 
 const statsHighlights = [
     {
@@ -323,9 +353,14 @@ const Dashboard: React.FC = () => {
     };
 
     const handleCompleteTask = async (task: Task) => {
+        if (!task.assigneeId) {
+            console.warn('Não é possível concluir uma tarefa sem responsável definido.');
+            return;
+        }
         setCompletingTaskId(task.id);
         try {
-            await api.patch(`/tasks/${task.id}`, { status: 'Concluída' });
+            const payload = buildTaskUpdatePayload(task, { status: 'Concluída' });
+            await api.put(`/tasks/${task.id}`, payload);
             setTasks(prev => prev.map(current => current.id === task.id ? { ...current, status: 'Concluída' } : current));
             setCompletedHighlights(prev => ({ ...prev, [task.id]: true }));
         } catch (error) {
@@ -353,7 +388,8 @@ const Dashboard: React.FC = () => {
         setReassigningTaskId(taskId);
         handleCloseReassignModal();
         try {
-            await api.patch(`/tasks/${taskId}`, { assigneeId: newOwner.id });
+            const payload = buildTaskUpdatePayload(selectedTask, { assignee_id: newOwner.id });
+            await api.put(`/tasks/${taskId}`, payload);
             setTasks(prev => prev.map(task => task.id === taskId ? { ...task, assigneeId: newOwner.id, assignee: newOwner.name } : task));
             setReassignedHighlights(prev => ({ ...prev, [taskId]: true }));
         } catch (error) {
