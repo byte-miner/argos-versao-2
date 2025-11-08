@@ -12,6 +12,8 @@ import api from '../lib/api';
 import CommentsSection from '../components/comments/CommentsSection';
 import NewTaskModal from '../components/modals/NewTaskModal';
 import ContactInsightCard from '../components/contacts/ContactInsightCard';
+import { NewAttendanceModal } from '../components/modals/NewAttendanceModal';
+import NewContactModal from '../components/modals/NewContactModal';
 
 const CaseDetailSkeleton: React.FC = () => (
     <div className="space-y-4">
@@ -63,6 +65,8 @@ const CaseDetail: React.FC = () => {
     const [tasksLoading, setTasksLoading] = useState(true);
     const [tasksError, setTasksError] = useState<string | null>(null);
     const [taskModalOpen, setTaskModalOpen] = useState(false);
+    const [attendanceModalOpen, setAttendanceModalOpen] = useState(false);
+    const [contactModalOpen, setContactModalOpen] = useState(false);
     const [relatedAttendances, setRelatedAttendances] = useState<Atendimento[]>([]);
     const [relatedAttendancesLoading, setRelatedAttendancesLoading] = useState(false);
     const [relatedAttendancesError, setRelatedAttendancesError] = useState<string | null>(null);
@@ -207,6 +211,15 @@ const CaseDetail: React.FC = () => {
             </ContentWrapper>
         );
     }
+
+    const linkedContactId = caseData.contactId ?? caseData.contact?.id ?? null;
+    const processCreationUrl = linkedContactId ? `/app/processos/novo?contactId=${linkedContactId}` : '/app/processos/novo';
+    const quickActions = [
+        { label: 'Criar tarefa', icon: Icons.Task, action: () => setTaskModalOpen(true) },
+        { label: 'Criar processo', icon: Icons.Case, action: () => navigate(processCreationUrl) },
+        { label: 'Criar atendimento', icon: Icons.Atendimentos, action: () => setAttendanceModalOpen(true) },
+        { label: 'Novo contato', icon: Icons.Contact, action: () => setContactModalOpen(true) },
+    ];
 
     const renderTabContent = () => {
         switch (activeTab) {
@@ -382,19 +395,53 @@ const CaseDetail: React.FC = () => {
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{formatDate(caseData.distributedDate)}</dd>
                             </div>
                         </dl>
+                        {caseData.description && (
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/50">
+                                <p className="eyebrow">Descrição</p>
+                                <p
+                                    className="mt-1 text-sm text-gray-600 dark:text-gray-300"
+                                    style={{
+                                        display: '-webkit-box',
+                                        WebkitLineClamp: 2,
+                                        WebkitBoxOrient: 'vertical',
+                                        overflow: 'hidden',
+                                    }}
+                                >
+                                    {caseData.description}
+                                </p>
+                            </div>
+                        )}
                     </div>
-                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-                        <Button variant="ghost" className="p-2 sm:w-auto w-full"><Icons.FilePlus className="w-5 h-5" /></Button>
-                        <Button variant="ghost" className="p-2 sm:w-auto w-full"><Icons.Printer className="w-5 h-5" /></Button>
-                        <Button variant="ghost" className="p-2 sm:w-auto w-full"><Icons.Cloud className="w-5 h-5" /></Button>
-                        <Button
-                            variant="primary"
-                            className="w-full px-4 py-2 sm:w-auto"
-                            onClick={() => setTaskModalOpen(true)}
-                            disabled={!caseData}
-                        >
-                            Nova tarefa
-                        </Button>
+                    <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[280px]">
+                        <div className="rounded-2xl border border-gray-200 bg-white/80 p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
+                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                                <Button
+                                    variant="primary"
+                                    className="w-full px-4 py-2 sm:flex-1"
+                                    onClick={() => setTaskModalOpen(true)}
+                                    disabled={!caseData}
+                                >
+                                    Nova tarefa
+                                </Button>
+                                <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white/80 p-1 sm:justify-end dark:border-gray-700 dark:bg-gray-900/60">
+                                    {quickActions.map(action => (
+                                        <button
+                                            key={action.label}
+                                            type="button"
+                                            title={action.label}
+                                            aria-label={action.label}
+                                            onClick={action.action}
+                                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 transition hover:bg-brand-blue/10 hover:text-brand-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/60 dark:text-gray-300"
+                                        >
+                                            <action.icon className="h-5 w-5" />
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                                Passe o mouse sobre os ícones para ver as ações rápidas.
+                            </p>
+                        </div>
                     </div>
                 </header>
 
@@ -433,7 +480,6 @@ const CaseDetail: React.FC = () => {
                                     }
                                     : null
                             }
-                            title="Cliente do processo"
                         />
                         <Card>
                             <CardHeader className="py-3 px-4 flex items-center justify-between">
@@ -587,25 +633,41 @@ const CaseDetail: React.FC = () => {
                 </div>
             </div>
             {caseData && (
-                <NewTaskModal
-                    open={taskModalOpen}
-                    onClose={() => setTaskModalOpen(false)}
-                    onCreated={() => {
-                        setTaskModalOpen(false);
-                        loadCaseTasks();
-                    }}
-                    defaultLink={{
-                        id: caseData.id,
-                        type: 'case',
-                        label: caseData.title,
-                        description: caseData.client,
-                    }}
-                    defaults={{
-                        status: 'Pendente',
-                    }}
-                    fixedContactId={caseData.contactId ?? caseData.contact?.id ?? undefined}
-                />
+                <>
+                    <NewTaskModal
+                        open={taskModalOpen}
+                        onClose={() => setTaskModalOpen(false)}
+                        onCreated={() => {
+                            setTaskModalOpen(false);
+                            loadCaseTasks();
+                        }}
+                        defaultLink={{
+                            id: caseData.id,
+                            type: 'case',
+                            label: caseData.title,
+                            description: caseData.client,
+                        }}
+                        defaults={{
+                            status: 'Pendente',
+                        }}
+                        fixedContactId={linkedContactId ?? undefined}
+                    />
+                    <NewAttendanceModal
+                        open={attendanceModalOpen}
+                        onClose={() => setAttendanceModalOpen(false)}
+                        onCreated={() => {
+                            setAttendanceModalOpen(false);
+                            loadRelatedAttendances(linkedContactId, caseData.client ?? null);
+                        }}
+                        defaultContactId={linkedContactId ?? undefined}
+                    />
+                </>
             )}
+            <NewContactModal
+                open={contactModalOpen}
+                onClose={() => setContactModalOpen(false)}
+                onCreated={() => setContactModalOpen(false)}
+            />
         </ContentWrapper>
     );
 };
