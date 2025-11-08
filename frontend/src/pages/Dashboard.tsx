@@ -1,15 +1,17 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import Button from '../components/ui/Button';
-import { Task } from '../types';
+import { Task, User } from '../types';
 import { Icons } from '../components/icons/Icons';
 import { cn } from '../lib/utils';
 import { Skeleton } from '../components/ui/Skeleton';
 import ContentWrapper from '../components/layout/ContentWrapper';
 import api from '../lib/api';
 import { useAuth } from '../hooks/useAuth';
+import useUsers from '../hooks/useUsers';
+import NewTaskModal from '../components/modals/NewTaskModal';
 
 type TaskGroupKey = 'Próximas' | 'Hoje' | 'Amanhã' | 'Sem data';
 
@@ -145,10 +147,114 @@ const DashboardSkeleton: React.FC = () => (
     </div>
 );
 
+type ReassignModalProps = {
+    open: boolean;
+    task: Task | null;
+    users: User[];
+    isLoading: boolean;
+    error: string | null;
+    onClose: () => void;
+    onSelect: (user: User) => void;
+    isSubmitting: boolean;
+};
+
+const ReassignModal: React.FC<ReassignModalProps> = ({
+    open,
+    task,
+    users,
+    isLoading,
+    error,
+    onClose,
+    onSelect,
+    isSubmitting,
+}) => {
+    if (!open || !task) {
+        return null;
+    }
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+            <div className="absolute inset-0" onClick={onClose} />
+            <div className="relative z-10 w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-gray-700 dark:bg-gray-900">
+                <div className="flex items-start justify-between gap-4">
+                    <div>
+                        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">
+                            Reatribuir
+                        </p>
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{task.title}</h3>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                            Escolha um responsável para esta tarefa.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="rounded-full p-1 text-gray-400 transition hover:text-gray-600 dark:hover:text-gray-200"
+                        aria-label="Fechar modal"
+                    >
+                        <Icons.X className="h-5 w-5" />
+                    </button>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                    {isLoading && (
+                        <div className="space-y-2">
+                            {[...Array(3)].map((_, index) => (
+                                <Skeleton key={index} className="h-11 w-full rounded-xl" />
+                            ))}
+                        </div>
+                    )}
+
+                    {!isLoading && error && (
+                        <p className="rounded-lg bg-rose-50/80 p-3 text-sm text-rose-600 dark:bg-rose-900/30 dark:text-rose-200">
+                            {error}
+                        </p>
+                    )}
+
+                    {!isLoading && !error && users.length === 0 && (
+                        <p className="rounded-lg bg-gray-50/80 p-3 text-sm text-gray-500 dark:bg-gray-900/60 dark:text-gray-300">
+                            Nenhum usuário disponível para reatribuição.
+                        </p>
+                    )}
+
+                    {!isLoading && users.length > 0 && (
+                        <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
+                            {users.map(user => (
+                                <button
+                                    key={user.id}
+                                    type="button"
+                                    disabled={isSubmitting}
+                                    onClick={() => onSelect(user)}
+                                    className={cn(
+                                        'w-full rounded-xl border border-gray-200 px-3 py-2 text-left transition hover:border-brand-blue/40 hover:bg-blue-50/60 dark:border-gray-700 dark:hover:border-brand-blue/60 dark:hover:bg-blue-900/20',
+                                        isSubmitting && 'opacity-70'
+                                    )}
+                                >
+                                    <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{user.name}</p>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">{user.email}</p>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
 const Dashboard: React.FC = () => {
+    const navigate = useNavigate();
     const { user, isLoading: authLoading } = useAuth();
+    const { users: teamUsers, loading: usersLoading, error: usersError } = useUsers();
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
+    const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
+    const [isReassignModalOpen, setIsReassignModalOpen] = useState(false);
+    const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+    const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
+    const [reassigningTaskId, setReassigningTaskId] = useState<string | null>(null);
+    const [completedHighlights, setCompletedHighlights] = useState<Record<string, boolean>>({});
+    const [reassignedHighlights, setReassignedHighlights] = useState<Record<string, boolean>>({});
 
     const filterVisibleTasks = useCallback(
         (items: Task[]) => {
@@ -163,22 +269,25 @@ const Dashboard: React.FC = () => {
         [user, authLoading]
     );
 
-    useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true);
-            try {
-                const tasksResponse = await api.get('/tasks');
-                setTasks(filterVisibleTasks(tasksResponse.data));
-            } catch (error) {
-                console.error("Failed to fetch dashboard data", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchData();
+    const fetchTasks = useCallback(async () => {
+        setLoading(true);
+        try {
+            const tasksResponse = await api.get('/tasks');
+            setTasks(filterVisibleTasks(tasksResponse.data));
+        } catch (error) {
+            console.error('Failed to fetch dashboard data', error);
+        } finally {
+            setLoading(false);
+        }
     }, [filterVisibleTasks]);
 
-    const pendingTasks = tasks.filter(t => t.status === 'Pendente' || t.status === 'Atrasada');
+    useEffect(() => {
+        void fetchTasks();
+    }, [fetchTasks]);
+
+    const pendingTasks = tasks.filter(
+        t => t.status === 'Pendente' || t.status === 'Atrasada' || completedHighlights[t.id]
+    );
     const taskGroups = useMemo(() => groupTasksByDueDate(pendingTasks), [pendingTasks]);
     const taskGroupOrder: TaskGroupKey[] = ['Hoje', 'Amanhã', 'Próximas', 'Sem data'];
 
@@ -205,6 +314,54 @@ const Dashboard: React.FC = () => {
     };
 
     const reminders = remindersSections;
+
+    const handleOpenNewTaskModal = () => setIsNewTaskModalOpen(true);
+    const handleTaskModalClose = () => setIsNewTaskModalOpen(false);
+    const handleTaskCreated = () => {
+        setIsNewTaskModalOpen(false);
+        void fetchTasks();
+    };
+
+    const handleCompleteTask = async (task: Task) => {
+        setCompletingTaskId(task.id);
+        try {
+            await api.patch(`/tasks/${task.id}`, { status: 'Concluída' });
+            setTasks(prev => prev.map(current => current.id === task.id ? { ...current, status: 'Concluída' } : current));
+            setCompletedHighlights(prev => ({ ...prev, [task.id]: true }));
+        } catch (error) {
+            console.error('Failed to conclude task', error);
+        } finally {
+            setCompletingTaskId(null);
+        }
+    };
+
+    const handleOpenReassignModal = (task: Task) => {
+        setSelectedTask(task);
+        setIsReassignModalOpen(true);
+    };
+
+    const handleCloseReassignModal = () => {
+        setIsReassignModalOpen(false);
+        setSelectedTask(null);
+    };
+
+    const handleReassignSelection = async (newOwner: User) => {
+        if (!selectedTask) {
+            return;
+        }
+        const taskId = selectedTask.id;
+        setReassigningTaskId(taskId);
+        handleCloseReassignModal();
+        try {
+            await api.patch(`/tasks/${taskId}`, { assigneeId: newOwner.id });
+            setTasks(prev => prev.map(task => task.id === taskId ? { ...task, assigneeId: newOwner.id, assignee: newOwner.name } : task));
+            setReassignedHighlights(prev => ({ ...prev, [taskId]: true }));
+        } catch (error) {
+            console.error('Failed to reassign task', error);
+        } finally {
+            setReassigningTaskId(null);
+        }
+    };
 
     const buildContextBadges = (task: Task) => {
         const badges: Array<{
@@ -274,26 +431,10 @@ const Dashboard: React.FC = () => {
                                 Acompanhe suas prioridades e contextualize o dia em segundos.
                             </p>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <Button
-                                variant="ghost"
-                                className="rounded-full border border-gray-200 bg-white/80 p-3 text-gray-500 hover:text-brand-blue dark:border-gray-700 dark:bg-gray-900/70"
-                                aria-label="Imprimir painel"
-                            >
-                                <Icons.Printer className="h-5 w-5" />
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                className="rounded-full border border-gray-200 bg-white/80 p-3 text-gray-500 hover:text-brand-blue dark:border-gray-700 dark:bg-gray-900/70"
-                                aria-label="Anexar relatório"
-                            >
-                                <Icons.Paperclip className="h-5 w-5" />
-                            </Button>
-                        </div>
                     </div>
 
                     <div className="space-y-6">
-                        <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900/90">
+                        <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm dark:border-gray-700 dark:bg-gray-900/90">
                             <CardHeader className="flex flex-wrap items-start gap-4 border-b-0 p-6 pb-0">
                                 <div>
                                     <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">
@@ -305,11 +446,13 @@ const Dashboard: React.FC = () => {
                                     </p>
                                 </div>
                                 <div className="ml-auto flex flex-wrap gap-2">
-                                    <Button variant="secondary" size="sm" className="rounded-full bg-white/90 px-4 text-sm font-medium dark:bg-gray-800">
+                                    <Button
+                                        variant="secondary"
+                                        size="sm"
+                                        onClick={handleOpenNewTaskModal}
+                                        className="rounded-full bg-white/90 px-4 text-sm font-medium dark:bg-gray-800"
+                                    >
                                         Nova tarefa
-                                    </Button>
-                                    <Button variant="ghost" size="sm" className="rounded-full border border-gray-200 bg-white/60 px-4 text-sm font-medium text-gray-600 hover:text-brand-blue dark:border-gray-700 dark:bg-gray-900/60">
-                                        Gerenciar listas
                                     </Button>
                                 </div>
                             </CardHeader>
@@ -336,87 +479,110 @@ const Dashboard: React.FC = () => {
                                                 </span>
                                             </div>
                                             <div className="space-y-3">
-                                                {currentTasks.map(task => (
-                                                    <div
-                                                        key={task.id}
-                                                        className="group flex items-start gap-4 rounded-2xl border border-gray-200/80 bg-white/80 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-md dark:border-gray-700/80 dark:bg-gray-900/70"
-                                                    >
-                                                        <div className="flex-1 space-y-2">
-                                                            <div className="flex flex-wrap items-center gap-2">
-                                                                <Link
-                                                                    to={`/app/tarefas/${task.id}`}
-                                                                    className="text-base font-semibold text-gray-900 transition-colors hover:text-brand-blue dark:text-gray-100"
-                                                                >
-                                                                    {task.title}
-                                                                </Link>
-                                                                <span className={cn(
-                                                                    'rounded-full px-2 py-0.5 text-[11px] font-medium',
-                                                                    task.status === 'Atrasada'
-                                                                        ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-200'
-                                                                        : task.status === 'Concluída'
-                                                                        ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-200'
-                                                                        : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200'
-                                                                )}>
-                                                                    {task.status}
-                                                                </span>
-                                                            </div>
-                                                            <p className="text-sm text-gray-500 dark:text-gray-400">
-                                                                Responsável: <span className="font-medium text-gray-700 dark:text-gray-200">{task.assignee}</span>
-                                                                {' • '}
-                                                                {formatTaskDate(task.dueDate)}
-                                                            </p>
-                                                            <div className="flex flex-wrap gap-2">
-                                                                {buildContextBadges(task).map(badge => {
-                                                                    const badgeContent = (
-                                                                        <span className={cn(
-                                                                            'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium',
-                                                                            badge.tone
-                                                                        )}>
-                                                                            {badge.icon}
-                                                                            {badge.label}
-                                                                        </span>
-                                                                    );
-                                                                    return badge.to ? (
-                                                                        <Link key={badge.id} to={badge.to} className="transition-opacity hover:opacity-80">
-                                                                            {badgeContent}
-                                                                        </Link>
-                                                                    ) : (
-                                                                        <span key={badge.id}>{badgeContent}</span>
-                                                                    );
-                                                                })}
-                                                            </div>
-                                                            {task.isPublic && (
-                                                                <div className="flex items-center gap-1 text-xs text-brand-blue dark:text-blue-300">
-                                                                    <Icons.Info className="h-3 w-3" />
-                                                                    <span>Tarefa visível para todos os colaboradores.</span>
+                                                {currentTasks.map(task => {
+                                                    const isTaskCompleting = completingTaskId === task.id;
+                                                    const isTaskReassigning = reassigningTaskId === task.id;
+                                                    const isTaskCompletedHighlight = completedHighlights[task.id];
+                                                    const isTaskReassignedHighlight = reassignedHighlights[task.id] && !isTaskCompletedHighlight;
+                                                    const cardClasses = cn(
+                                                        'group flex items-start gap-4 rounded-2xl border border-gray-200/80 bg-white/80 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-md dark:border-gray-700/80 dark:bg-gray-900/70',
+                                                        isTaskCompletedHighlight && 'border-emerald-200 bg-emerald-50/80 dark:border-emerald-500/40 dark:bg-emerald-900/30',
+                                                        isTaskReassignedHighlight && 'border-sky-200 bg-sky-50/80 dark:border-sky-500/40 dark:bg-sky-900/30'
+                                                    );
+
+                                                    return (
+                                                        <div key={task.id} className={cardClasses}>
+                                                            <div className="flex-1 space-y-2">
+                                                                <div className="flex flex-wrap items-center gap-2">
+                                                                    <Link
+                                                                        to={`/app/tarefas/${task.id}`}
+                                                                        className="text-base font-semibold text-gray-900 transition-colors hover:text-brand-blue dark:text-gray-100"
+                                                                    >
+                                                                        {task.title}
+                                                                    </Link>
+                                                                    <span className={cn(
+                                                                        'rounded-full px-2 py-0.5 text-[11px] font-medium',
+                                                                        task.status === 'Atrasada'
+                                                                            ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-200'
+                                                                            : task.status === 'Concluída'
+                                                                            ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-200'
+                                                                            : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200'
+                                                                    )}>
+                                                                        {task.status}
+                                                                    </span>
                                                                 </div>
-                                                            )}
+                                                                <p className="text-sm text-gray-500 dark:text-gray-400">
+                                                                    Responsável: <span className="font-medium text-gray-700 dark:text-gray-200">{task.assignee}</span>
+                                                                    {' • '}
+                                                                    {formatTaskDate(task.dueDate)}
+                                                                </p>
+                                                                <div className="flex flex-wrap gap-2">
+                                                                    {buildContextBadges(task).map(badge => {
+                                                                        const badgeContent = (
+                                                                            <span className={cn(
+                                                                                'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium',
+                                                                                badge.tone
+                                                                            )}>
+                                                                                {badge.icon}
+                                                                                {badge.label}
+                                                                            </span>
+                                                                        );
+                                                                        return badge.to ? (
+                                                                            <Link key={badge.id} to={badge.to} className="transition-opacity hover:opacity-80">
+                                                                                {badgeContent}
+                                                                            </Link>
+                                                                        ) : (
+                                                                            <span key={badge.id}>{badgeContent}</span>
+                                                                        );
+                                                                    })}
+                                                                </div>
+                                                                {task.isPublic && (
+                                                                    <div className="flex items-center gap-1 text-xs text-brand-blue dark:text-blue-300">
+                                                                        <Icons.Info className="h-3 w-3" />
+                                                                        <span>Tarefa visível para todos os colaboradores.</span>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                            <div className="flex items-center gap-2 self-start">
+                                                                <button
+                                                                    type="button"
+                                                                    title="Concluir tarefa"
+                                                                    aria-label="Concluir tarefa"
+                                                                    disabled={isTaskCompleting}
+                                                                    onClick={() => handleCompleteTask(task)}
+                                                                    className={cn(
+                                                                        'rounded-full border border-gray-200 bg-white/90 p-2 text-emerald-500 transition hover:border-emerald-200 hover:text-emerald-600 dark:border-gray-700 dark:bg-gray-900',
+                                                                        isTaskCompleting && 'opacity-70'
+                                                                    )}
+                                                                >
+                                                                    <Icons.CheckCircle className={cn('h-4 w-4', isTaskCompleting && 'animate-pulse')} />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    title="Editar tarefa"
+                                                                    aria-label="Editar tarefa"
+                                                                    onClick={() => navigate(`/app/tarefas/${task.id}`)}
+                                                                    className="rounded-full border border-gray-200 bg-white/90 p-2 text-gray-500 transition hover:border-gray-300 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-900"
+                                                                >
+                                                                    <Icons.Edit className="h-4 w-4" />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    title="Reatribuir tarefa"
+                                                                    aria-label="Reatribuir tarefa"
+                                                                    disabled={isTaskReassigning}
+                                                                    onClick={() => handleOpenReassignModal(task)}
+                                                                    className={cn(
+                                                                        'rounded-full border border-gray-200 bg-white/90 p-2 text-sky-500 transition hover:border-sky-200 hover:text-sky-600 dark:border-gray-700 dark:bg-gray-900',
+                                                                        isTaskReassigning && 'opacity-70'
+                                                                    )}
+                                                                >
+                                                                    <Icons.Contatos className={cn('h-4 w-4', isTaskReassigning && 'animate-pulse')} />
+                                                                </button>
+                                                            </div>
                                                         </div>
-                                                        <div className="flex items-center gap-2 self-start">
-                                                            <button
-                                                                type="button"
-                                                                className="rounded-full border border-gray-200 bg-white/90 p-2 text-emerald-500 transition hover:border-emerald-200 hover:text-emerald-600 dark:border-gray-700 dark:bg-gray-900"
-                                                                aria-label="Concluir tarefa"
-                                                            >
-                                                                <Icons.CheckCircle className="h-4 w-4" />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="rounded-full border border-gray-200 bg-white/90 p-2 text-gray-500 transition hover:border-gray-300 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-900"
-                                                                aria-label="Editar tarefa"
-                                                            >
-                                                                <Icons.Edit className="h-4 w-4" />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="rounded-full border border-gray-200 bg-white/90 p-2 text-sky-500 transition hover:border-sky-200 hover:text-sky-600 dark:border-gray-700 dark:bg-gray-900"
-                                                                aria-label="Delegar tarefa"
-                                                            >
-                                                                <Icons.Contatos className="h-4 w-4" />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                ))}
+                                                    );
+                                                })}
                                             </div>
                                         </section>
                                     );
@@ -590,6 +756,21 @@ const Dashboard: React.FC = () => {
                     </div>
                 </div>
             </div>
+            <NewTaskModal
+                open={isNewTaskModalOpen}
+                onClose={handleTaskModalClose}
+                onCreated={handleTaskCreated}
+            />
+            <ReassignModal
+                open={isReassignModalOpen}
+                task={selectedTask}
+                users={teamUsers}
+                isLoading={usersLoading}
+                error={usersError}
+                onClose={handleCloseReassignModal}
+                onSelect={handleReassignSelection}
+                isSubmitting={Boolean(reassigningTaskId)}
+            />
         </ContentWrapper>
     );
 };
