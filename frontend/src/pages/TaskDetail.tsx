@@ -77,6 +77,7 @@ const TaskDetail: React.FC = () => {
     const [accessRequestsLoading, setAccessRequestsLoading] = useState(false);
     const [accessRequestsError, setAccessRequestsError] = useState<string | null>(null);
     const [accessRequestActionId, setAccessRequestActionId] = useState<string | null>(null);
+    const [accessRequestFeatureAvailable, setAccessRequestFeatureAvailable] = useState(true);
 
     const canManageAccess = useMemo(() => {
         if (!task || !user) {
@@ -94,19 +95,25 @@ const TaskDetail: React.FC = () => {
     );
 
     const fetchOwnAccessRequestStatus = useCallback(async () => {
-        if (!id) {
+        if (!id || !accessRequestFeatureAvailable) {
             return;
         }
         try {
             const response = await api.get<{ status: AccessRequestStatus }>(`/tasks/${id}/access-requests/status`);
             setOwnAccessRequestStatus(response.data?.status ?? 'not_requested');
-        } catch {
-            setOwnAccessRequestStatus('not_requested');
+        } catch (err: any) {
+            if (err?.response?.status === 404) {
+                setAccessRequestFeatureAvailable(false);
+                setOwnAccessRequestStatus('not_requested');
+                setAccessRequestInfo('Esta instância ainda não suporta solicitações automáticas. Avise o responsável ou administrador diretamente.');
+            } else {
+                setOwnAccessRequestStatus('not_requested');
+            }
         }
-    }, [id]);
+    }, [id, accessRequestFeatureAvailable]);
 
     const loadAccessRequests = useCallback(async () => {
-        if (!id || !canManageAccess) {
+        if (!id || !canManageAccess || !accessRequestFeatureAvailable) {
             return;
         }
         setAccessRequestsLoading(true);
@@ -116,6 +123,7 @@ const TaskDetail: React.FC = () => {
             setAccessRequests(response.data);
         } catch (err: any) {
             if (err?.response?.status === 404) {
+                setAccessRequestFeatureAvailable(false);
                 setAccessRequests([]);
                 setAccessRequestsError(null);
             } else {
@@ -125,7 +133,7 @@ const TaskDetail: React.FC = () => {
         } finally {
             setAccessRequestsLoading(false);
         }
-    }, [id, canManageAccess]);
+    }, [id, canManageAccess, accessRequestFeatureAvailable]);
 
     const loadTask = useCallback(async () => {
         if (!id) {
@@ -153,7 +161,6 @@ const TaskDetail: React.FC = () => {
                 isPublic: data.isPublic,
             });
         } catch (err: any) {
-            console.error('Falha ao carregar a tarefa', err);
             if (err?.response?.status === 403 || err?.response?.status === 404) {
                 setPermissionDenied(true);
                 await fetchOwnAccessRequestStatus();
@@ -294,6 +301,10 @@ const TaskDetail: React.FC = () => {
 
     const handleRequestAccess = async () => {
         if (!id) {
+            return;
+        }
+        if (!accessRequestFeatureAvailable) {
+            setAccessRequestInfo('Funcionalidade indisponível nesta instância. Entre em contato com o responsável ou administração.');
             return;
         }
         setAccessRequestSubmitting(true);
@@ -480,7 +491,11 @@ const TaskDetail: React.FC = () => {
                                         Você não possui permissão para visualizar esta tarefa. Envie uma solicitação para o responsável e a administração.
                                     </p>
                                 </div>
-                                {ownAccessRequestStatus === 'pending' ? (
+                                {!accessRequestFeatureAvailable ? (
+                                    <div className="rounded-md border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-200">
+                                        Esta instância ainda não suporta solicitações automáticas. Entre em contato com o responsável ou administrador para pedir acesso.
+                                    </div>
+                                ) : ownAccessRequestStatus === 'pending' ? (
                                     <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700 dark:border-amber-500/40 dark:bg-amber-900/30 dark:text-amber-100">
                                         Sua solicitação já foi enviada. Você será notificado quando houver uma decisão.
                                     </div>
@@ -668,7 +683,7 @@ const TaskDetail: React.FC = () => {
                     </div>
                 )}
 
-                {canManageAccess && (pendingAccessRequests.length > 0 || accessRequestsLoading || accessRequestsError) && (
+                {accessRequestFeatureAvailable && canManageAccess && (pendingAccessRequests.length > 0 || accessRequestsLoading || accessRequestsError) && (
                     <div className="rounded-[10px] border border-gray-200 bg-white/95 p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] dark:border-gray-700 dark:bg-gray-900/80">
                         <div className="border-b border-gray-100 pb-3 dark:border-gray-800">
                             <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
