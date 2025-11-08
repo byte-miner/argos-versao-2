@@ -118,9 +118,11 @@ const TaskDetail: React.FC = () => {
         setForm(prev => ({ ...prev, [field]: value }));
     };
 
-    const handlePublicToggle = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const checked = event.target.checked;
-        setForm(prev => ({ ...prev, isPublic: checked }));
+    const togglePublic = () => {
+        if (isReadOnly) {
+            return;
+        }
+        setForm(prev => ({ ...prev, isPublic: !prev.isPublic }));
     };
 
     const submitUpdate = async (overrides?: Partial<FormState>) => {
@@ -319,101 +321,127 @@ const TaskDetail: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-4 space-y-4">
-                <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="space-y-3">
-                        <button
-                            type="button"
-                            onClick={() => navigate(-1)}
-                            className="inline-flex items-center text-sm text-brand-blue transition-colors hover:text-brand-blue/90"
-                        >
-                            <Icons.ArrowLeft className="mr-2 h-4 w-4" />
-                            Voltar
-                        </button>
-                        <div className="flex flex-wrap items-center gap-3">
-                            <h1 className="heading-2">{task?.title ?? 'Detalhes da tarefa'}</h1>
-                            {task && (
-                                <span
-                                    className={cn(
-                                        'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide',
-                                        task.status === 'Concluída'
-                                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200'
-                                            : task.status === 'Atrasada'
-                                                ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-200'
-                                                : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200'
-                                    )}
-                                >
-                                    <Icons.Task className="h-3 w-3" />
-                                    {task.status}
-                                </span>
-                            )}
-                            {task?.isPublic && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-900/40 dark:text-blue-200">
-                                    <Icons.Info className="h-3 w-3" />
-                                    Tarefa pública
-                                </span>
-                            )}
-                        </div>
-                        {task?.relatedCase && (
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
-                                {task.relatedCase}
-                            </p>
-                        )}
-                        <dl className="grid grid-cols-1 gap-3 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2 lg:grid-cols-4">
-                            <div className="rounded-md border border-white/70 bg-white/80 px-3 py-2 backdrop-blur dark:border-gray-700/60 dark:bg-gray-900/50">
-                                <dt className="eyebrow">Data de vencimento</dt>
-                                <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">
-                                    {task?.dueDate ? formatDate(task.dueDate) : 'Sem data'}
-                                </dd>
-                            </div>
-                            <div className="rounded-md border border-white/70 bg-white/80 px-3 py-2 backdrop-blur dark:border-gray-700/60 dark:bg-gray-900/50">
-                                <dt className="eyebrow">Responsável</dt>
-                                <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">
-                                    {task?.assignee || 'Não definido'}
-                                </dd>
-                            </div>
-                            <div className="rounded-md border border-white/70 bg-white/80 px-3 py-2 backdrop-blur dark:border-gray-700/60 dark:bg-gray-900/50">
-                                <dt className="eyebrow">Visibilidade</dt>
-                                <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">
-                                    {task?.isPublic ? 'Disponível para todos' : 'Restrita ao responsável'}
-                                </dd>
-                            </div>
-                            <div className="rounded-md border border-white/70 bg-white/80 px-3 py-2 backdrop-blur dark:border-gray-700/60 dark:bg-gray-900/50">
-                                <dt className="eyebrow">Identificador</dt>
-                                <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">
-                                    {task?.id ?? '—'}
-                                </dd>
-                            </div>
-                        </dl>
-                    </div>
-                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-                        {quickLinks.map(link => (
-                            <Link
-                                key={link.key}
-                                to={link.to!}
-                                className="inline-flex items-center justify-center rounded-md border border-brand-blue/40 px-4 py-2 text-sm font-medium text-brand-blue transition-colors hover:border-brand-blue hover:text-brand-blue/90 dark:border-blue-500/40 dark:text-blue-200 dark:hover:border-blue-400"
+            <div className="p-4 space-y-4 font-['Plus Jakarta Sans','Inter',sans-serif] tracking-[0.01em]">
+                <header className="space-y-4 font-['Plus Jakarta Sans','Inter',sans-serif] tracking-[0.01em]">
+                    <div className="rounded-[10px] border border-gray-200 bg-white/95 p-4 shadow-[0_4px_12px_rgba(0,0,0,0.06)] dark:border-gray-700 dark:bg-gray-900/90 md:p-6">
+                        <div className="flex flex-col gap-4">
+                            <button
+                                type="button"
+                                onClick={() => navigate(-1)}
+                                className="inline-flex items-center text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-gray-500 transition hover:text-brand-blue"
                             >
-                                {link.actionLabel ?? 'Ver detalhes'}
-                            </Link>
-                        ))}
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            onClick={handleComplete}
-                            disabled={saving || deleting || task?.status === 'Concluída'}
-                            className="w-full sm:w-auto"
-                        >
-                            Marcar como concluída
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="destructive"
-                            onClick={handleDelete}
-                            disabled={deleting || saving}
-                            className="w-full sm:w-auto"
-                        >
-                            {deleting ? 'Excluindo...' : 'Excluir tarefa'}
-                        </Button>
+                                <Icons.ArrowLeft className="mr-2 h-4 w-4" />
+                                Voltar
+                            </button>
+                            <div className="flex flex-wrap items-start justify-between gap-4">
+                                <div className="min-w-0 space-y-3">
+                                    <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                                        <span>Criada em {formatDate(task?.createdAt ?? '')}</span>
+                                        <span>•</span>
+                                        <span>ID {task?.id?.slice(0, 8)}</span>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-50">
+                                            {task?.title ?? 'Detalhes da tarefa'}
+                                        </h1>
+                                        {task && (
+                                            <span
+                                                className={cn(
+                                                    'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide',
+                                                    task.status === 'Concluída'
+                                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-500/40 dark:bg-emerald-900/20 dark:text-emerald-200'
+                                                        : task.status === 'Atrasada'
+                                                            ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/40 dark:bg-rose-900/20 dark:text-rose-200'
+                                                            : 'border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-500/40 dark:bg-amber-900/20 dark:text-amber-200'
+                                                )}
+                                            >
+                                                <Icons.Task className="h-3 w-3" />
+                                                {task.status}
+                                            </span>
+                                        )}
+                                        {task?.isPublic && (
+                                            <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600 dark:border-blue-500/40 dark:bg-blue-900/20 dark:text-blue-200">
+                                                <Icons.Info className="h-3 w-3" />
+                                                Tarefa pública
+                                            </span>
+                                        )}
+                                    </div>
+                                    {task?.relatedCase && (
+                                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                                            {task.relatedCase}
+                                        </p>
+                                    )}
+                                    {quickLinks.length > 0 && (
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {quickLinks.map(link => (
+                                                <Link
+                                                    key={link.key}
+                                                    to={link.to!}
+                                                    className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-3 py-1 text-xs font-medium text-gray-600 transition hover:border-brand-blue hover:text-brand-blue dark:border-gray-700 dark:text-gray-300 dark:hover:border-blue-500"
+                                                >
+                                                    <Icons.ChevronRight className="h-3 w-3" />
+                                                    {link.actionLabel ?? 'Ver detalhes'}
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="primary"
+                                        onClick={handleComplete}
+                                        disabled={saving || deleting || task?.status === 'Concluída'}
+                                        className="min-w-[180px]"
+                                    >
+                                        Marcar como concluída
+                                    </Button>
+                                    {task?.caseId && (
+                                        <Link
+                                            to={`/app/processos/${task.caseId}`}
+                                            className="inline-flex min-w-[150px] items-center justify-center rounded-[8px] border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-brand-blue hover:text-brand-blue dark:border-gray-600 dark:text-gray-200"
+                                        >
+                                            Ver processo
+                                        </Link>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={handleDelete}
+                                        disabled={deleting}
+                                        className="inline-flex items-center gap-2 text-sm font-semibold text-red-500 transition hover:text-red-600 disabled:opacity-60"
+                                    >
+                                        <Icons.Trash className="h-4 w-4" />
+                                        {deleting ? 'Excluindo...' : 'Excluir tarefa'}
+                                    </button>
+                                </div>
+                            </div>
+                            <dl className="grid grid-cols-1 gap-3 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2 lg:grid-cols-4">
+                                <div className="rounded-[8px] border border-gray-100 bg-white px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-900/40">
+                                    <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-gray-500">Data de vencimento</dt>
+                                    <dd className="mt-1 font-medium text-gray-900 dark:text-gray-100">
+                                        {task?.dueDate ? formatDate(task.dueDate) : 'Sem data'}
+                                    </dd>
+                                </div>
+                                <div className="rounded-[8px] border border-gray-100 bg-white px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-900/40">
+                                    <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-gray-500">Responsável</dt>
+                                    <dd className="mt-1 font-medium text-gray-900 dark:text-gray-100">
+                                        {task?.assignee || 'Não definido'}
+                                    </dd>
+                                </div>
+                                <div className="rounded-[8px] border border-gray-100 bg-white px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-900/40">
+                                    <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-gray-500">Visibilidade</dt>
+                                    <dd className="mt-1 font-medium text-gray-900 dark:text-gray-100">
+                                        {task?.isPublic ? 'Disponível para todos' : 'Restrita ao responsável'}
+                                    </dd>
+                                </div>
+                                <div className="rounded-[8px] border border-gray-100 bg-white px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-900/40">
+                                    <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-gray-500">Identificador</dt>
+                                    <dd className="mt-1 font-medium text-gray-900 dark:text-gray-100">
+                                        {task?.id ?? '—'}
+                                    </dd>
+                                </div>
+                            </dl>
+                        </div>
                     </div>
                 </header>
 
@@ -441,121 +469,149 @@ const TaskDetail: React.FC = () => {
                 ) : (
                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                         <div className="lg:col-span-2 space-y-4">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Informações gerais</CardTitle>
+                            <Card className="rounded-[10px] border border-gray-200 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.03)] dark:border-gray-700 dark:bg-gray-900/80">
+                                <CardHeader className="border-b border-gray-100/80 pb-3 dark:border-gray-800/70">
+                                    <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                                        Informações gerais
+                                    </CardTitle>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        Campos alinhados para facilitar revisões rápidas da tarefa.
+                                    </p>
                                 </CardHeader>
                                 <CardContent>
-                                    <form onSubmit={handleSubmit} className="space-y-4">
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                    <form onSubmit={handleSubmit} className="space-y-5">
+                                        <div className="space-y-2">
+                                            <label className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
                                                 Descrição <span className="text-red-500">*</span>
                                             </label>
                                             <textarea
                                                 value={form.title}
                                                 onChange={handleChange('title')}
                                                 disabled={isReadOnly}
-                                                className="w-full min-h-[96px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                                placeholder="Descreva a tarefa"
+                                                className={cn(
+                                                    "w-full min-h-[110px] resize-y rounded-[8px] border border-gray-200 bg-white/90 px-4 py-3 text-sm text-gray-900 shadow-inner focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-100",
+                                                    isReadOnly && 'cursor-not-allowed opacity-70'
+                                                )}
+                                                placeholder="Descreva a tarefa com clareza."
                                             />
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div>
-                                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                            <div className="space-y-2">
+                                                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
                                                     Data de vencimento <span className="text-red-500">*</span>
                                                 </label>
-                                                <input
-                                                    type="date"
-                                                    value={form.dueDate}
-                                                    onChange={handleChange('dueDate')}
-                                                    disabled={isReadOnly}
-                                                    className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                                />
+                                                <div className="relative">
+                                                    <Icons.Agenda className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                                    <input
+                                                        type="date"
+                                                        value={form.dueDate}
+                                                        onChange={handleChange('dueDate')}
+                                                        disabled={isReadOnly}
+                                                        className={cn(
+                                                            "w-full rounded-[8px] border border-gray-200 bg-white pl-10 pr-3 py-2.5 text-sm text-gray-900 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-100",
+                                                            isReadOnly && 'cursor-not-allowed opacity-70'
+                                                        )}
+                                                    />
+                                                </div>
                                             </div>
-                                            <div>
-                                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                            <div className="space-y-2">
+                                                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
                                                     Status
                                                 </label>
-                                                <select
-                                                    value={form.status}
-                                                    onChange={handleChange('status')}
-                                                    disabled={isReadOnly}
-                                                    className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                                >
-                                                    {STATUS_OPTIONS.map(option => (
-                                                        <option key={option} value={option}>
-                                                            {option}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                                <div className="relative">
+                                                    <Icons.Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                                    <select
+                                                        value={form.status}
+                                                        onChange={handleChange('status')}
+                                                        disabled={isReadOnly}
+                                                        className={cn(
+                                                            "w-full appearance-none rounded-[8px] border border-gray-200 bg-white pl-10 pr-8 py-2.5 text-sm text-gray-900 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-100",
+                                                            isReadOnly && 'cursor-not-allowed opacity-70'
+                                                        )}
+                                                    >
+                                                        {STATUS_OPTIONS.map(option => (
+                                                            <option key={option} value={option}>
+                                                                {option}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                    <Icons.ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                                </div>
                                             </div>
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div>
-                                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                            <div className="space-y-2">
+                                                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
                                                     Responsável <span className="text-red-500">*</span>
                                                 </label>
-                                                <select
-                                                    value={form.assigneeId !== null ? String(form.assigneeId) : ''}
-                                                    onChange={(event) => {
-                                                        const value = event.target.value;
-                                                        setForm(prev => ({
-                                                            ...prev,
-                                                            assigneeId: value ? Number(value) : null,
-                                                        }));
-                                                    }}
-                                                    disabled={usersLoading || isReadOnly}
-                                                    className={cn(
-                                                        "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200",
-                                                        (usersLoading || isReadOnly) && 'cursor-not-allowed opacity-80'
-                                                    )}
-                                                >
-                                                    <option value="" disabled>
-                                                        {usersLoading ? 'Carregando responsáveis...' : 'Selecione um responsável'}
-                                                    </option>
-                                                    {users.map(option => (
-                                                        <option key={option.id} value={option.id}>
-                                                            {option.name}
+                                                <div className="relative">
+                                                    <Icons.Contact className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                                    <select
+                                                        value={form.assigneeId !== null ? String(form.assigneeId) : ''}
+                                                        onChange={(event) => {
+                                                            const value = event.target.value;
+                                                            setForm(prev => ({
+                                                                ...prev,
+                                                                assigneeId: value ? Number(value) : null,
+                                                            }));
+                                                        }}
+                                                        disabled={usersLoading || isReadOnly}
+                                                        className={cn(
+                                                            "w-full appearance-none rounded-[8px] border border-gray-200 bg-white pl-10 pr-8 py-2.5 text-sm text-gray-900 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-100",
+                                                            (usersLoading || isReadOnly) && 'cursor-not-allowed opacity-70'
+                                                        )}
+                                                    >
+                                                        <option value="" disabled>
+                                                            {usersLoading ? 'Carregando responsáveis...' : 'Selecione um responsável'}
                                                         </option>
-                                                    ))}
-                                                </select>
+                                                        {users.map(option => (
+                                                            <option key={option.id} value={option.id}>
+                                                                {option.name}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                    <Icons.ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                                </div>
                                                 {usersError && (
-                                                    <p className="mt-1 text-xs text-red-500">{usersError}</p>
+                                                    <p className="text-xs text-red-500">{usersError}</p>
                                                 )}
                                             </div>
-                                            <div>
-                                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                            <div className="space-y-2">
+                                                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
                                                     Anotações rápidas
                                                 </label>
-                                                <input
-                                                    type="text"
-                                                    value={form.relatedCase}
-                                                    onChange={handleChange('relatedCase')}
-                                                    disabled={isReadOnly}
-                                                    className={cn(
-                                                        "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200",
-                                                        isReadOnly && 'cursor-not-allowed opacity-80'
-                                                    )}
-                                                    placeholder="Ex: documentos pendentes, protocolo, etc."
-                                                />
+                                                <div className="relative">
+                                                    <Icons.Tag className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                                    <input
+                                                        type="text"
+                                                        value={form.relatedCase}
+                                                        onChange={handleChange('relatedCase')}
+                                                        disabled={isReadOnly}
+                                                        className={cn(
+                                                            "w-full rounded-[8px] border border-gray-200 bg-white pl-10 pr-3 py-2.5 text-sm text-gray-900 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-100",
+                                                            isReadOnly && 'cursor-not-allowed opacity-70'
+                                                        )}
+                                                        placeholder="Ex: documento pendente, etapa crítica..."
+                                                    />
+                                                </div>
                                             </div>
                                         </div>
 
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                                Observações
+                                        <div className="space-y-2">
+                                            <label className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
+                                                Observações internas
                                             </label>
                                             <textarea
                                                 value={form.notes}
                                                 onChange={handleChange('notes')}
                                                 disabled={isReadOnly}
                                                 className={cn(
-                                                    "w-full min-h-[96px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200",
-                                                    isReadOnly && 'cursor-not-allowed opacity-80'
+                                                    "w-full min-h-[90px] resize-y rounded-[8px] border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-100",
+                                                    isReadOnly && 'cursor-not-allowed opacity-70'
                                                 )}
-                                                placeholder="Registre observações internas (opcional)"
+                                                placeholder="Contextualize decisões, riscos ou próximos passos."
                                             />
                                             {!isReadOnly && (
                                                 <MentionHelper
@@ -571,24 +627,37 @@ const TaskDetail: React.FC = () => {
                                             )}
                                         </div>
 
-                                        <div className="flex items-start gap-3 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-800/60">
-                                            <input
-                                                id="task-detail-public"
-                                                type="checkbox"
-                                                checked={form.isPublic}
-                                                onChange={handlePublicToggle}
+                                        <div className="flex items-start gap-3 rounded-[8px] border border-gray-100 bg-gray-50 px-4 py-3 dark:border-gray-700/60 dark:bg-gray-900/40">
+                                            <button
+                                                type="button"
+                                                onClick={togglePublic}
                                                 disabled={isReadOnly}
-                                                className="mt-1 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue dark:border-gray-600 disabled:cursor-not-allowed"
-                                            />
-                                            <label htmlFor="task-detail-public" className="text-sm text-gray-600 dark:text-gray-300">
-                                                Tornar esta tarefa visível para todos os colaboradores.
-                                                <span className="block text-xs text-gray-500 dark:text-gray-400">
-                                                    Tarefas públicas aparecem em destaque nas listas da equipe.
-                                                </span>
-                                            </label>
+                                                className={cn(
+                                                    'relative inline-flex h-6 w-11 items-center rounded-full transition',
+                                                    form.isPublic ? 'bg-brand-blue/90' : 'bg-gray-300 dark:bg-gray-600',
+                                                    isReadOnly && 'opacity-50 cursor-not-allowed'
+                                                )}
+                                                role="switch"
+                                                aria-checked={form.isPublic}
+                                            >
+                                                <span
+                                                    className={cn(
+                                                        'inline-block h-4 w-4 transform rounded-full bg-white shadow transition',
+                                                        form.isPublic ? 'translate-x-5' : 'translate-x-1'
+                                                    )}
+                                                />
+                                            </button>
+                                            <div>
+                                                <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                                                    Disponibilizar para toda a equipe
+                                                </p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                    Quando ativa, a tarefa aparece nos painéis globais.
+                                                </p>
+                                            </div>
                                         </div>
 
-                                        <div className="flex items-center justify-end gap-3">
+                                        <div className="flex flex-wrap items-center justify-end gap-3">
                                             <Button
                                                 type="button"
                                                 variant="ghost"
@@ -623,65 +692,83 @@ const TaskDetail: React.FC = () => {
                                         : null
                                 }
                             />
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Contexto da tarefa</CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-4 text-sm">
+                            <div className="rounded-[10px] border border-gray-100 bg-[#FBFBFD] p-5 shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:border-gray-800/70 dark:bg-slate-900/40">
+                                <div className="border-b border-gray-200 pb-3 dark:border-gray-800">
+                                    <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
+                                        Contexto da tarefa
+                                    </h3>
+                                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                        Relações diretas com processos, atendimentos ou notas.
+                                    </p>
+                                </div>
+                                <div className="space-y-4 pt-4 text-sm">
                                     {contextItems.length === 0 ? (
                                         <p className="text-gray-500 dark:text-gray-400">
-                                            Nenhum vínculo registrado. Utilize as tarefas para conectar processos, contatos ou atendimentos.
+                                            Nenhum vínculo registrado. Utilize o formulário para associar processos, contatos ou atendimentos.
                                         </p>
                                     ) : (
                                         contextItems.map(item => (
-                                            <div key={item.key} className="rounded-lg border border-gray-200 px-3 py-3 dark:border-gray-700">
-                                                <div className="flex items-start gap-2">
-                                                    <div className="mt-0.5">{item.icon}</div>
-                                                    <div className="flex-1">
-                                                        <p className="eyebrow">{item.title}</p>
-                                                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{item.label}</p>
-                                                        {item.subtitle && <p className="text-xs text-gray-500 dark:text-gray-400">{item.subtitle}</p>}
-                                                        {item.meta && <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">{item.meta}</p>}
-                                                        {item.to && (
-                                                            <Link to={item.to} className="mt-2 inline-flex items-center text-xs font-medium text-brand-blue hover:underline">
-                                                                {item.actionLabel ?? 'Ver detalhes'}
-                                                            </Link>
-                                                        )}
-                                                    </div>
+                                            <div key={item.key} className="flex gap-3 rounded-[8px] border border-gray-200/70 bg-white px-3 py-2 dark:border-gray-700/60 dark:bg-gray-900/50">
+                                                <div className="mt-1 text-gray-500">{item.icon}</div>
+                                                <div className="flex-1">
+                                                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">{item.title}</p>
+                                                    <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{item.label}</p>
+                                                    {item.subtitle && <p className="text-xs text-gray-500 dark:text-gray-400">{item.subtitle}</p>}
+                                                    {item.meta && <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">{item.meta}</p>}
+                                                    {item.to && (
+                                                        <Link to={item.to} className="mt-2 inline-flex items-center text-xs font-medium text-brand-blue hover:underline">
+                                                            {item.actionLabel ?? 'Ver detalhes'}
+                                                        </Link>
+                                                    )}
                                                 </div>
                                             </div>
                                         ))
                                     )}
-                                </CardContent>
-                            </Card>
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Lembretes rápidos</CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
+                                </div>
+                            </div>
+                            <div className="rounded-[10px] border border-gray-100 bg-[#FBFBFD] p-5 shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:border-gray-800/70 dark:bg-slate-900/40">
+                                <div className="border-b border-gray-200 pb-3 dark:border-gray-800">
+                                    <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
+                                        Lembretes rápidos
+                                    </h3>
+                                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                        Resumo das datas e próximos passos.
+                                    </p>
+                                </div>
+                                <div className="space-y-3 pt-4 text-sm text-gray-600 dark:text-gray-300">
                                     <p className="flex items-center gap-2">
-                                        <Icons.Clock className="w-4 h-4 text-amber-500" />
+                                        <Icons.Clock className="h-4 w-4 text-amber-500" />
                                         {form.dueDate ? `Vence em ${new Date(form.dueDate).toLocaleDateString('pt-BR')}` : 'Defina um prazo para garantir o acompanhamento.'}
                                     </p>
                                     <p className="flex items-center gap-2">
-                                        <Icons.CheckCircle className={cn('w-4 h-4', task?.status === 'Concluída' ? 'text-emerald-500' : 'text-gray-400')} />
+                                        <Icons.CheckCircle className={cn('h-4 w-4', task?.status === 'Concluída' ? 'text-emerald-500' : 'text-gray-400')} />
                                         {task?.status === 'Concluída' ? 'Tarefa concluída.' : 'Marque como concluída quando finalizar.'}
                                     </p>
-                                </CardContent>
-                            </Card>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 )}
 
                 {!loading && task && id && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Comentários e histórico</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <CommentsSection resource="tasks" resourceId={id} />
-                        </CardContent>
-                    </Card>
+                    <div className="rounded-[10px] border border-gray-200 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.04)] dark:border-gray-700 dark:bg-gray-900/80">
+                        <div className="flex items-center justify-between border-b border-gray-100/80 px-5 py-4 dark:border-gray-800/70">
+                            <div>
+                                <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">Comentários e histórico</h3>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                    Linha do tempo colaborativa e eventos desta tarefa.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="px-2 py-4 sm:px-5">
+                            <div className="relative pl-4">
+                                <span className="absolute left-3 top-4 bottom-4 w-px bg-gray-200 dark:bg-gray-700" aria-hidden />
+                                <div className="relative">
+                                    <CommentsSection resource="tasks" resourceId={id} />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 )}
             </div>
         </ContentWrapper>

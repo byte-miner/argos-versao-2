@@ -50,6 +50,7 @@ import {
     ChevronsUpDown,
     Layers,
     Menu,
+    Tag,
 } from 'lucide-react';
 
 export const Icons = {
@@ -106,4 +107,5 @@ export const Icons = {
     ChevronsUpDown: (props: React.SVGProps<SVGSVGElement>) => <ChevronsUpDown {...props} />,
     Layers: (props: React.SVGProps<SVGSVGElement>) => <Layers {...props} />,
     Menu: (props: React.SVGProps<SVGSVGElement>) => <Menu {...props} />,
+    Tag: (props: React.SVGProps<SVGSVGElement>) => <Tag {...props} />,
 };
