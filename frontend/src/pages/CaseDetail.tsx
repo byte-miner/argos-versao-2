@@ -424,7 +424,15 @@ const CaseDetail: React.FC = () => {
                     <div className="space-y-4 xl:sticky xl:top-6">
                         <ContactInsightCard
                             contactId={caseData.contactId ?? caseData.contact?.id ?? null}
-                            initialContact={caseData.contact ?? null}
+                            initialContact={
+                                caseData.contact
+                                    ? {
+                                        ...caseData.contact,
+                                        email: caseData.contact.email ?? undefined,
+                                        phone: caseData.contact.phone ?? undefined,
+                                    }
+                                    : null
+                            }
                             title="Cliente do processo"
                         />
                         <Card>

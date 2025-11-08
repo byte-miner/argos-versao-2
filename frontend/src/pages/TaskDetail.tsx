@@ -613,7 +613,15 @@ const TaskDetail: React.FC = () => {
                         <div className="space-y-4">
                             <ContactInsightCard
                                 contactId={task?.contactId ?? task?.contact?.id ?? null}
-                                initialContact={task?.contact ?? null}
+                                initialContact={
+                                    task?.contact
+                                        ? {
+                                            ...task.contact,
+                                            email: task.contact.email ?? undefined,
+                                            phone: task.contact.phone ?? undefined,
+                                        }
+                                        : null
+                                }
                             />
                             <Card>
                                 <CardHeader>
