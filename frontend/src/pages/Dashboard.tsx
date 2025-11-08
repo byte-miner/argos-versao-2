@@ -533,8 +533,10 @@ const Dashboard: React.FC = () => {
                                                     const isTaskReassignedHighlight = reassignedHighlights[task.id] && !isTaskCompletedHighlight;
                                                     const cardClasses = cn(
                                                         'group flex items-start gap-4 rounded-2xl border border-gray-200/80 bg-white/80 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-md dark:border-gray-700/80 dark:bg-gray-900/70',
+                                                        isTaskCompletedHighlight && 'border-emerald-200 bg-emerald-50/80 dark:border-emerald-500/40 dark:bg-emerald-900/30',
+                                                        !isTaskCompletedHighlight && isTaskReassignedHighlight && 'border-sky-200 bg-sky-50/80 dark:border-sky-500/40 dark:bg-sky-900/30',
                                                         isTaskCompletedHighlight && 'task-flash-complete',
-                                                        isTaskReassignedHighlight && 'task-flash-reassign'
+                                                        !isTaskCompletedHighlight && isTaskReassignedHighlight && 'task-flash-reassign'
                                                     );
 
                                                     const disableActions = isTaskReassignedHighlight || isTaskCompleting;
@@ -811,20 +813,20 @@ const Dashboard: React.FC = () => {
                     </div>
                 </div>
         </div>
-        <style>{`
-            @keyframes task-flash-complete {
-                0% { background: radial-gradient(circle at top left, #d1fae5 0%, #ecfdf5 45%, #ffffff 100%); border-color: #6ee7b7; }
-                60% { background: radial-gradient(circle at top left, #bbf7d0 0%, #ecfdf5 45%, #ffffff 100%); border-color: #34d399; }
-                100% { background: transparent; border-color: rgba(148, 163, 184, 0.5); }
-            }
-            @keyframes task-flash-reassign {
-                0% { background: radial-gradient(circle at top right, #dbeafe 0%, #eff6ff 45%, #ffffff 100%); border-color: #93c5fd; }
-                60% { background: radial-gradient(circle at top right, #bfdbfe 0%, #eff6ff 45%, #ffffff 100%); border-color: #60a5fa; }
-                100% { background: transparent; border-color: rgba(148, 163, 184, 0.5); }
-            }
-            .task-flash-complete {
-                animation: task-flash-complete 1.2s ease forwards;
-            }
+            <style>{`
+                @keyframes task-flash-complete {
+                    0% { background: radial-gradient(circle at top left, #d1fae5 0%, #ecfdf5 45%, #ffffff 100%); border-color: #6ee7b7; }
+                    60% { background: radial-gradient(circle at top left, #bbf7d0 0%, #ecfdf5 45%, #ffffff 100%); border-color: #34d399; }
+                    100% { background: rgba(16, 185, 129, 0.08); border-color: #34d399; }
+                }
+                @keyframes task-flash-reassign {
+                    0% { background: radial-gradient(circle at top right, #dbeafe 0%, #eff6ff 45%, #ffffff 100%); border-color: #93c5fd; }
+                    60% { background: radial-gradient(circle at top right, #bfdbfe 0%, #eff6ff 45%, #ffffff 100%); border-color: #60a5fa; }
+                    100% { background: rgba(59, 130, 246, 0.08); border-color: #3b82f6; }
+                }
+                .task-flash-complete {
+                    animation: task-flash-complete 1.2s ease forwards;
+                }
             .task-flash-reassign {
                 animation: task-flash-reassign 1.2s ease forwards;
             }

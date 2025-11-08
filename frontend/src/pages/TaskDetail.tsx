@@ -11,6 +11,7 @@ import { cn, formatDate } from '../lib/utils';
 import useUsers from '../hooks/useUsers';
 import MentionHelper from '../components/MentionHelper';
 import CommentsSection from '../components/comments/CommentsSection';
+import ContactInsightCard from '../components/contacts/ContactInsightCard';
 
 type FormState = {
     title: string;
@@ -259,19 +260,6 @@ const TaskDetail: React.FC = () => {
                 to: '/app/atendimentos',
                 actionLabel: 'Abrir atendimentos',
                 icon: <Icons.Atendimentos className="w-4 h-4 text-purple-500" />,
-            });
-        }
-
-        if (task.contact) {
-            items.push({
-                key: `contact-${task.contact.id}`,
-                title: 'Contato vinculado',
-                label: task.contact.name,
-                subtitle: task.contact.email ?? task.contact.phone ?? undefined,
-                meta: task.contact.type,
-                to: '/app/contatos',
-                actionLabel: 'Ver contatos',
-                icon: <Icons.Contact className="w-4 h-4 text-emerald-500" />,
             });
         }
 
@@ -623,6 +611,10 @@ const TaskDetail: React.FC = () => {
                             </Card>
                         </div>
                         <div className="space-y-4">
+                            <ContactInsightCard
+                                contactId={task?.contactId ?? task?.contact?.id ?? null}
+                                initialContact={task?.contact ?? null}
+                            />
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Contexto da tarefa</CardTitle>

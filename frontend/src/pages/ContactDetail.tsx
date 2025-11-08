@@ -320,6 +320,14 @@ const ContactDetail: React.FC = () => {
                         <Button variant="ghost" size="sm" onClick={() => setAttendanceModalOpen(true)} className="w-full sm:w-auto">
                             <Icons.Atendimentos className="w-4 h-4 mr-2" /> Novo atendimento
                         </Button>
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => navigate(`/app/processos/novo?contactId=${contact.id}`)}
+                            className="w-full sm:w-auto"
+                        >
+                            <Icons.Case className="w-4 h-4 mr-2" /> Novo processo
+                        </Button>
                         <Button variant="primary" size="sm" onClick={() => setTaskModalOpen(true)} className="w-full sm:w-auto">
                             <Icons.Plus className="w-4 h-4 mr-2" /> Nova tarefa
                         </Button>

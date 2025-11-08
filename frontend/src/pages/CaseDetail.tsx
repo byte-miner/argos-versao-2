@@ -11,6 +11,7 @@ import ContentWrapper from '../components/layout/ContentWrapper';
 import api from '../lib/api';
 import CommentsSection from '../components/comments/CommentsSection';
 import NewTaskModal from '../components/modals/NewTaskModal';
+import ContactInsightCard from '../components/contacts/ContactInsightCard';
 
 const CaseDetailSkeleton: React.FC = () => (
     <div className="space-y-4">
@@ -421,6 +422,11 @@ const CaseDetail: React.FC = () => {
                     </div>
 
                     <div className="space-y-4 xl:sticky xl:top-6">
+                        <ContactInsightCard
+                            contactId={caseData.contactId ?? caseData.contact?.id ?? null}
+                            initialContact={caseData.contact ?? null}
+                            title="Cliente do processo"
+                        />
                         <Card>
                             <CardHeader className="py-3 px-4 flex items-center justify-between">
                                 <CardTitle className="text-base font-medium">Atendimentos relacionados</CardTitle>
