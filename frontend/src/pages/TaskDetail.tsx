@@ -11,7 +11,6 @@ import { cn, formatDate } from '../lib/utils';
 import useUsers from '../hooks/useUsers';
 import MentionHelper from '../components/MentionHelper';
 import CommentsSection from '../components/comments/CommentsSection';
-import ContactInsightCard from '../components/contacts/ContactInsightCard';
 
 type FormState = {
     title: string;
@@ -678,18 +677,6 @@ const TaskDetail: React.FC = () => {
                             </Card>
                         </div>
                         <div className="space-y-4">
-                            <ContactInsightCard
-                                contactId={task?.contactId ?? task?.contact?.id ?? null}
-                                initialContact={
-                                    task?.contact
-                                        ? {
-                                            ...task.contact,
-                                            email: task.contact.email ?? undefined,
-                                            phone: task.contact.phone ?? undefined,
-                                        }
-                                        : null
-                                }
-                            />
                             <div className="rounded-[10px] border border-gray-100 bg-[#FBFBFD] p-5 shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:border-gray-800/70 dark:bg-slate-900/40">
                                 <div className="border-b border-gray-200 pb-3 dark:border-gray-800">
                                     <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
@@ -700,6 +687,40 @@ const TaskDetail: React.FC = () => {
                                     </p>
                                 </div>
                                 <div className="space-y-4 pt-4 text-sm">
+                                    {task?.contact && (
+                                        <div className="flex gap-3 rounded-[8px] border border-gray-200/70 bg-white px-3 py-3 dark:border-gray-700/60 dark:bg-gray-900/60">
+                                            <div className="mt-1 text-blue-500">
+                                                <Icons.Contact className="h-4 w-4" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">Cliente relacionado</p>
+                                                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{task.contact.name}</p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400">{task.contact.type}</p>
+                                                <dl className="mt-2 grid grid-cols-1 gap-1 text-[11px] text-gray-500 dark:text-gray-400">
+                                                    <div className="flex justify-between">
+                                                        <span>CPF/CNPJ</span>
+                                                        <span className="font-medium text-gray-800 dark:text-gray-100">{task.contact.cpf ?? '—'}</span>
+                                                    </div>
+                                                    <div className="flex justify-between">
+                                                        <span>Telefone</span>
+                                                        <span className="font-medium text-gray-800 dark:text-gray-100">{task.contact.phone ?? '—'}</span>
+                                                    </div>
+                                                    <div className="flex justify-between">
+                                                        <span>E-mail</span>
+                                                        <span className="font-medium text-gray-800 dark:text-gray-100">{task.contact.email ?? '—'}</span>
+                                                    </div>
+                                                </dl>
+                                                <div className="mt-2">
+                                                    <Link
+                                                        to={`/app/contatos/${task.contact.id}`}
+                                                        className="inline-flex items-center text-xs font-medium text-brand-blue hover:underline"
+                                                    >
+                                                        Ver cliente
+                                                    </Link>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
                                     {contextItems.length === 0 ? (
                                         <p className="text-gray-500 dark:text-gray-400">
                                             Nenhum vínculo registrado. Utilize o formulário para associar processos, contatos ou atendimentos.
