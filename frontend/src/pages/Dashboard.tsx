@@ -458,15 +458,7 @@ const Dashboard: React.FC = () => {
             <div className="p-4 lg:p-6">
                 <div className="space-y-6">
                     <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">
-                                Painel diário
-                            </p>
-                            <h2 className="text-3xl font-semibold text-gray-900 dark:text-gray-100">Área de trabalho</h2>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
-                                Acompanhe suas prioridades e contextualize o dia em segundos.
-                            </p>
-                        </div>
+                        <h2 className="text-3xl font-semibold text-gray-900 dark:text-gray-100">Área de trabalho</h2>
                     </div>
 
                     <div className="space-y-6">
@@ -477,9 +469,6 @@ const Dashboard: React.FC = () => {
                                         Prioridades
                                     </p>
                                     <CardTitle className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Tarefas</CardTitle>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                                        Cards compactos com responsável, prazo e contexto.
-                                    </p>
                                 </div>
                                 <div className="ml-auto flex flex-wrap gap-2">
                                     <Button
@@ -522,41 +511,43 @@ const Dashboard: React.FC = () => {
                                                     const isTaskReassignedHighlight = reassignedHighlights[task.id] && !isTaskCompletedHighlight;
                                                     const cardClasses = cn(
                                                         'group flex items-start gap-4 rounded-2xl border border-gray-200/80 bg-white/80 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-md dark:border-gray-700/80 dark:bg-gray-900/70',
-                                                        isTaskCompletedHighlight && 'border-emerald-200 bg-emerald-50/80 dark:border-emerald-500/40 dark:bg-emerald-900/30',
-                                                        isTaskReassignedHighlight && 'border-sky-200 bg-sky-50/80 dark:border-sky-500/40 dark:bg-sky-900/30'
+                                                        isTaskCompletedHighlight && 'task-flash-complete',
+                                                        isTaskReassignedHighlight && 'task-flash-reassign'
                                                     );
 
                                                     return (
                                                         <div key={task.id} className={cardClasses}>
-                                                            <div className="flex-1 space-y-2">
-                                                                <div className="flex flex-wrap items-center gap-2">
-                                                                    <Link
-                                                                        to={`/app/tarefas/${task.id}`}
-                                                                        className="text-base font-semibold text-gray-900 transition-colors hover:text-brand-blue dark:text-gray-100"
-                                                                    >
-                                                                        {task.title}
-                                                                    </Link>
-                                                                    <span className={cn(
-                                                                        'rounded-full px-2 py-0.5 text-[11px] font-medium',
-                                                                        task.status === 'Atrasada'
-                                                                            ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-200'
-                                                                            : task.status === 'Concluída'
-                                                                            ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-200'
-                                                                            : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200'
-                                                                    )}>
-                                                                        {task.status}
-                                                                    </span>
+                                                            <div className="flex-1 space-y-3">
+                                                                <div>
+                                                                    <div className="flex flex-wrap items-center gap-2">
+                                                                        <Link
+                                                                            to={`/app/tarefas/${task.id}`}
+                                                                            className="text-base font-semibold text-gray-900 transition-colors hover:text-brand-blue dark:text-gray-100"
+                                                                        >
+                                                                            {task.title}
+                                                                        </Link>
+                                                                        <span className={cn(
+                                                                            'rounded-full px-2 py-0.5 text-[11px] font-medium',
+                                                                            task.status === 'Atrasada'
+                                                                                ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-200'
+                                                                                : task.status === 'Concluída'
+                                                                                ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-200'
+                                                                                : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200'
+                                                                        )}>
+                                                                            {task.status}
+                                                                        </span>
+                                                                    </div>
+                                                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                                                        <span className="font-medium text-gray-700 dark:text-gray-200">{task.assignee}</span>
+                                                                        {' • '}
+                                                                        {formatTaskDate(task.dueDate)}
+                                                                    </p>
                                                                 </div>
-                                                                <p className="text-sm text-gray-500 dark:text-gray-400">
-                                                                    Responsável: <span className="font-medium text-gray-700 dark:text-gray-200">{task.assignee}</span>
-                                                                    {' • '}
-                                                                    {formatTaskDate(task.dueDate)}
-                                                                </p>
-                                                                <div className="flex flex-wrap gap-2">
+                                                                <div className="flex flex-wrap gap-2 text-xs">
                                                                     {buildContextBadges(task).map(badge => {
                                                                         const badgeContent = (
                                                                             <span className={cn(
-                                                                                'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium',
+                                                                                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium',
                                                                                 badge.tone
                                                                             )}>
                                                                                 {badge.icon}
@@ -584,11 +575,11 @@ const Dashboard: React.FC = () => {
                                                                     type="button"
                                                                     title="Concluir tarefa"
                                                                     aria-label="Concluir tarefa"
-                                                                    disabled={isTaskCompleting}
+                                                                    disabled={isTaskCompleting || isTaskReassignedHighlight}
                                                                     onClick={() => handleCompleteTask(task)}
                                                                     className={cn(
                                                                         'rounded-full border border-gray-200 bg-white/90 p-2 text-emerald-500 transition hover:border-emerald-200 hover:text-emerald-600 dark:border-gray-700 dark:bg-gray-900',
-                                                                        isTaskCompleting && 'opacity-70'
+                                                                        (isTaskCompleting || isTaskReassignedHighlight) && 'opacity-50 cursor-not-allowed'
                                                                     )}
                                                                 >
                                                                     <Icons.CheckCircle className={cn('h-4 w-4', isTaskCompleting && 'animate-pulse')} />
@@ -597,8 +588,12 @@ const Dashboard: React.FC = () => {
                                                                     type="button"
                                                                     title="Editar tarefa"
                                                                     aria-label="Editar tarefa"
+                                                                    disabled={isTaskReassignedHighlight}
                                                                     onClick={() => navigate(`/app/tarefas/${task.id}`)}
-                                                                    className="rounded-full border border-gray-200 bg-white/90 p-2 text-gray-500 transition hover:border-gray-300 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-900"
+                                                                    className={cn(
+                                                                        'rounded-full border border-gray-200 bg-white/90 p-2 text-gray-500 transition hover:border-gray-300 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-900',
+                                                                        isTaskReassignedHighlight && 'opacity-50 cursor-not-allowed'
+                                                                    )}
                                                                 >
                                                                     <Icons.Edit className="h-4 w-4" />
                                                                 </button>
@@ -791,8 +786,26 @@ const Dashboard: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </div>
-            <NewTaskModal
+        </div>
+        <style>{`
+            @keyframes task-flash-complete {
+                0% { background: radial-gradient(circle at top left, #d1fae5 0%, #ecfdf5 45%, #ffffff 100%); border-color: #6ee7b7; }
+                60% { background: radial-gradient(circle at top left, #bbf7d0 0%, #ecfdf5 45%, #ffffff 100%); border-color: #34d399; }
+                100% { background: transparent; border-color: rgba(148, 163, 184, 0.5); }
+            }
+            @keyframes task-flash-reassign {
+                0% { background: radial-gradient(circle at top right, #dbeafe 0%, #eff6ff 45%, #ffffff 100%); border-color: #93c5fd; }
+                60% { background: radial-gradient(circle at top right, #bfdbfe 0%, #eff6ff 45%, #ffffff 100%); border-color: #60a5fa; }
+                100% { background: transparent; border-color: rgba(148, 163, 184, 0.5); }
+            }
+            .task-flash-complete {
+                animation: task-flash-complete 1.2s ease forwards;
+            }
+            .task-flash-reassign {
+                animation: task-flash-reassign 1.2s ease forwards;
+            }
+        `}</style>
+        <NewTaskModal
                 open={isNewTaskModalOpen}
                 onClose={handleTaskModalClose}
                 onCreated={handleTaskCreated}
