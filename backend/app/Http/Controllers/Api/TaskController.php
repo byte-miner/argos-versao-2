@@ -10,6 +10,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Services\NotificationService;
 use App\Services\ActivityLogger;
+use App\Services\TaskAccessService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,26 +20,19 @@ use Illuminate\Support\Str;
 
 class TaskController extends Controller
 {
-    public function __construct(private NotificationService $notifications, private ActivityLogger $activityLogger)
-    {
+    public function __construct(
+        private NotificationService $notifications,
+        private ActivityLogger $activityLogger,
+        private TaskAccessService $taskAccess,
+    ) {
     }
 
     public function index(Request $request): JsonResponse
     {
-        $hasPublicColumn = Schema::hasColumn('tasks', 'is_public');
+        $user = $request->user();
 
-        $query = Task::with(['legalCase', 'contact', 'atendimento', 'assigneeUser'])
-            ->where('tenant_id', $request->user()->tenant_id);
-
-        if ($hasPublicColumn) {
-            $query->where(function ($builder) use ($request) {
-                $builder
-                    ->where('assignee_id', $request->user()->id)
-                    ->orWhere('is_public', true);
-            });
-        } else {
-            $query->where('assignee_id', $request->user()->id);
-        }
+        $query = Task::with(['legalCase', 'contact', 'atendimento', 'assigneeUser']);
+        $query = $this->taskAccess->applyVisibilityConstraints($query, $user);
 
         if ($request->filled('case_id')) {
             $query->where('case_id', $request->query('case_id'));
@@ -116,8 +110,7 @@ class TaskController extends Controller
 
     public function show(Request $request, string $id): JsonResponse
     {
-        $task = $this->findForUser($request->user(), $id)
-            ->load(['legalCase', 'contact', 'atendimento', 'assigneeUser']);
+        $task = $this->findForUser($request->user(), $id);
 
         return response()->json($this->transform($task));
     }
@@ -292,24 +285,20 @@ class TaskController extends Controller
 
     private function findForUser(User $user, string $taskId): Task
     {
-        $hasPublicColumn = Schema::hasColumn('tasks', 'is_public');
+        $task = Task::with(['legalCase', 'contact', 'atendimento', 'assigneeUser'])
+            ->where('tenant_id', $user->tenant_id)
+            ->where('id', $taskId)
+            ->first();
 
-        $builder = Task::with(['legalCase', 'contact', 'atendimento', 'assigneeUser'])
-            ->where('tenant_id', $user->tenant_id);
-
-        if ($hasPublicColumn) {
-            $builder->where(function ($query) use ($user) {
-                $query
-                    ->where('assignee_id', $user->id)
-                    ->orWhere('is_public', true);
-            });
-        } else {
-            $builder->where('assignee_id', $user->id);
+        if (! $task) {
+            abort(404, 'Tarefa não encontrada.');
         }
 
-        return $builder
-            ->where('id', $taskId)
-            ->firstOrFail();
+        if (! $this->taskAccess->userCanAccessTask($user, $task)) {
+            abort(403, 'Você não tem permissão para acessar esta tarefa.');
+        }
+
+        return $task;
     }
 
     private function transform(Task $task): array

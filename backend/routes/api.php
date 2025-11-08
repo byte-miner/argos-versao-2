@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\UiCampaignController;
 use App\Http\Controllers\Api\UiCampaignEventController;
 use App\Http\Controllers\Api\UiContentController;
 use App\Http\Controllers\Api\TaskController;
+use App\Http\Controllers\Api\TaskAccessRequestController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\Api\AuditLogController;
@@ -29,6 +30,11 @@ Route::middleware('auth:api')->group(function () {
 
     Route::apiResource('cases', CaseController::class);
     Route::apiResource('tasks', TaskController::class);
+    Route::get('tasks/{taskId}/access-requests/status', [TaskAccessRequestController::class, 'status']);
+    Route::get('tasks/{taskId}/access-requests', [TaskAccessRequestController::class, 'index']);
+    Route::post('tasks/{taskId}/access-requests', [TaskAccessRequestController::class, 'store']);
+    Route::post('tasks/{taskId}/access-requests/{accessRequestId}/{decision}', [TaskAccessRequestController::class, 'decide'])
+        ->whereIn('decision', ['approve', 'deny']);
     Route::apiResource('contacts', ContactController::class);
     Route::get('contacts/{contact}/notes', [ContactNoteController::class, 'index']);
     Route::post('contacts/{contact}/notes', [ContactNoteController::class, 'store']);
