@@ -306,9 +306,16 @@ const TaskDetail: React.FC = () => {
             });
             setOwnAccessRequestStatus('pending');
             setAccessRequestInfo('Solicitação enviada. Você será notificado quando houver uma decisão.');
-        } catch (err) {
-            console.error('Falha ao solicitar acesso à tarefa', err);
-            setAccessRequestError('Não foi possível enviar sua solicitação. Tente novamente em instantes.');
+        } catch (err: any) {
+            if (err?.response?.status === 404) {
+                console.warn('Endpoint de solicitações de acesso indisponível, aplicando fallback informativo.');
+                setOwnAccessRequestStatus('pending');
+                setAccessRequestInfo('Esta instância ainda não suporta solicitações automáticas. Avise o responsável ou administrador diretamente.');
+                setAccessRequestError(null);
+            } else {
+                console.error('Falha ao solicitar acesso à tarefa', err);
+                setAccessRequestError('Não foi possível enviar sua solicitação. Tente novamente em instantes.');
+            }
         } finally {
             setAccessRequestSubmitting(false);
         }
