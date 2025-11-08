@@ -377,6 +377,7 @@ const navGroups = [
   {
     title: 'Home',
     items: [
+      { type: 'notifications', label: 'Notificações', icon: Icons.Alertas },
       { path: '/app', label: 'Área de trabalho', icon: Icons.Dashboard },
       { path: '/app/tarefas', label: 'Minhas tarefas', icon: Icons.Task },
     ]
@@ -516,6 +517,10 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
     }
 
     const unreadCount = notifications.filter(n => !n.read).length;
+    const sortedNotifications = useMemo(
+        () => [...notifications].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()),
+        [notifications]
+    );
 
 
   return (
@@ -523,7 +528,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
         <aside
             className={cn(
                 'relative flex h-full shrink-0 flex-col rounded-md border border-gray-200/80 bg-white shadow-sm transition-all duration-300 ease-in-out dark:border-gray-700 dark:bg-gray-900',
-                isCollapsed ? 'w-20' : 'w-64',
+                isCollapsed ? 'w-16' : 'w-64',
                 isMobile && 'w-64 max-w-xs',
                 className
             )}
@@ -546,7 +551,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
             </button>
         )}
 
-        <div className="flex h-14 items-center justify-between px-3">
+        <div className="flex h-14 items-center px-3">
              <button className="-ml-1 flex items-center rounded-md px-1 py-0.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800">
                 <Icons.Layers className="w-6 h-6 mr-2 text-gray-700 dark:text-gray-300 shrink-0" />
                 <div className={cn("flex flex-col overflow-hidden transition-all duration-200", isCollapsed ? "opacity-0 w-0" : "opacity-100 w-auto")}>
@@ -554,28 +559,6 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
                     <span className="whitespace-nowrap text-[11px] text-gray-500 dark:text-gray-400">Gestão. Performance. Excelência.</span>
                 </div>
             </button>
-            {!isMobile && (
-                <div ref={notificationsContainerRef} className="relative mr-2 flex items-center space-x-1">
-                    <button
-                        onClick={() => setIsNotificationsOpen(prev => !prev)}
-                        className="relative rounded-full border border-gray-200 bg-white/90 p-1.5 text-gray-500 transition-colors hover:border-brand-blue/50 hover:text-brand-blue dark:border-gray-600 dark:bg-gray-800/70 dark:text-gray-400 dark:hover:border-blue-400/50 dark:hover:text-blue-300"
-                    >
-                        <Icons.Alertas className="w-5 h-5" />
-                        {unreadCount > 0 && (
-                            <span className="absolute -top-0.5 -right-0.5 block h-2.5 w-2.5 rounded-full bg-brand-red ring-2 ring-white dark:ring-gray-900" />
-                        )}
-                    </button>
-                    {isNotificationsOpen && (
-                        <NotificationsPanel
-                            notifications={notifications.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())}
-                            onClose={() => setIsNotificationsOpen(false)}
-                            onMarkAllRead={handleMarkAllRead}
-                            onViewAll={handleViewAll}
-                            onNotificationClick={handleOpenNotification}
-                        />
-                    )}
-                </div>
-            )}
         </div>
 
         <div className={cn("border-b border-gray-200/80 px-2 pb-2 dark:border-gray-700", isCollapsed && "px-3")}> 
@@ -608,38 +591,117 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
                     )}
 
                     <ul>
-                        {group.items.map((item) => (
-                            <li key={item.path}>
-                                <NavLink
-                                    onClick={() => {
-                                        if (isMobile && onNavigate) {
-                                            onNavigate();
+                        {group.items.map((item) => {
+                            if ('type' in item && item.type === 'notifications') {
+                                return (
+                                    <li key="notifications">
+                                        <div ref={notificationsContainerRef} className="relative">
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsNotificationsOpen(prev => !prev)}
+                                                className={cn(
+                                                    'group relative flex w-full items-center rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-200',
+                                                    isCollapsed && 'justify-center',
+                                                    isNotificationsOpen
+                                                        ? 'bg-blue-50 text-brand-blue dark:bg-brand-blue/10 dark:text-blue-300'
+                                                        : 'text-gray-700 hover:bg-gray-100 hover:translate-x-1 dark:text-gray-300 dark:hover:bg-gray-700'
+                                                )}
+                                            >
+                                                <item.icon
+                                                    className={cn(
+                                                        'h-5 w-5 shrink-0 transition-colors',
+                                                        isCollapsed ? 'mr-0' : 'mr-3',
+                                                        isNotificationsOpen
+                                                            ? 'text-brand-blue dark:text-blue-300'
+                                                            : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300'
+                                                    )}
+                                                />
+                                                <span className={cn('flex-1 whitespace-nowrap', isCollapsed && 'hidden')}>
+                                                    {item.label}
+                                                </span>
+                                                {!isCollapsed && unreadCount > 0 && (
+                                                    <span className="ml-auto rounded-full bg-brand-red px-2 py-0.5 text-xs font-semibold text-white">
+                                                        {unreadCount > 99 ? '99+' : unreadCount}
+                                                    </span>
+                                                )}
+                                                {isCollapsed && (
+                                                    <>
+                                                        {unreadCount > 0 && (
+                                                            <span className="absolute right-1.5 top-1.5 block h-2.5 w-2.5 rounded-full bg-brand-red ring-2 ring-white dark:ring-gray-900" />
+                                                        )}
+                                                        <span className="absolute left-full ml-4 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-sm text-white transition-transform origin-left scale-0 group-hover:scale-100">
+                                                            {item.label}
+                                                        </span>
+                                                    </>
+                                                )}
+                                            </button>
+                                            {isNotificationsOpen && (
+                                                <NotificationsPanel
+                                                    notifications={sortedNotifications}
+                                                    onClose={() => setIsNotificationsOpen(false)}
+                                                    onMarkAllRead={handleMarkAllRead}
+                                                    onViewAll={handleViewAll}
+                                                    onNotificationClick={handleOpenNotification}
+                                                />
+                                            )}
+                                        </div>
+                                    </li>
+                                );
+                            }
+
+                            return (
+                                <li key={item.path}>
+                                    <NavLink
+                                        onClick={() => {
+                                            if (isMobile && onNavigate) {
+                                                onNavigate();
+                                            }
+                                        }}
+                                        to={item.path}
+                                        end={item.path === '/app'}
+                                        className={({ isActive }) =>
+                                            cn(
+                                                'group relative flex items-center rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-200',
+                                                isCollapsed && 'justify-center',
+                                                isActive
+                                                    ? 'bg-blue-50 text-brand-blue dark:bg-brand-blue/10 dark:text-blue-300'
+                                                    : 'text-gray-700 hover:bg-gray-100 hover:translate-x-1 dark:text-gray-300 dark:hover:bg-gray-700'
+                                            )
                                         }
-                                    }}
-                                    to={item.path}
-                                    end={item.path === '/app'}
-                                    className={({ isActive }) =>
-                                        cn(
-                                            'group relative flex items-center rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-200',
-                                            isCollapsed && "justify-center",
-                                            isActive 
-                                                ? 'bg-blue-50 dark:bg-brand-blue/10 text-brand-blue dark:text-blue-300' 
-                                                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:translate-x-1'
-                                        )
-                                    }
-                                >
-                                    {({isActive}) => (
-                                        <>
-                                            {isActive && !isCollapsed && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 bg-brand-blue rounded-r-full"></span>}
-                                            <item.icon className={cn("w-5 h-5 mr-3 shrink-0 transition-colors", isCollapsed && "mr-0", isActive ? "text-brand-blue dark:text-blue-300" : "text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300")} />
-                                            <span className={cn("flex-1 whitespace-nowrap", isCollapsed && "hidden")}>{item.label}</span>
-                                            {!isCollapsed && 'new' in item && item.new && <span className="text-xs font-bold text-purple-600 bg-purple-100 dark:bg-purple-900/50 dark:text-purple-300 px-1.5 py-0.5 rounded-full ml-2">IA</span>}
-                                            {isCollapsed && <span className="absolute left-full ml-4 px-2 py-1 text-sm bg-gray-900 text-white rounded-md scale-0 group-hover:scale-100 transition-transform origin-left whitespace-nowrap">{item.label}</span>}
-                                        </>
-                                    )}
-                                </NavLink>
-                            </li>
-                        ))}
+                                    >
+                                        {({ isActive }) => (
+                                            <>
+                                                {isActive && !isCollapsed && (
+                                                    <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-r-full bg-brand-blue"></span>
+                                                )}
+                                                <item.icon
+                                                    className={cn(
+                                                        'mr-3 h-5 w-5 shrink-0 transition-colors',
+                                                        isCollapsed && 'mr-0',
+                                                        isActive
+                                                            ? 'text-brand-blue dark:text-blue-300'
+                                                            : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300'
+                                                    )}
+                                                />
+                                                <span className={cn('flex-1 whitespace-nowrap', isCollapsed && 'hidden')}>
+                                                    {item.label}
+                                                </span>
+                                                {!isCollapsed && 'new' in item && item.new && (
+                                                    <span className="ml-2 rounded-full bg-purple-100 px-1.5 py-0.5 text-xs font-bold text-purple-600 dark:bg-purple-900/50 dark:text-purple-300">
+                                                        IA
+                                                    </span>
+                                                )}
+                                                {isCollapsed && (
+                                                    <span className="absolute left-full ml-4 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-sm text-white transition-transform origin-left scale-0 group-hover:scale-100">
+                                                        {item.label}
+                                                    </span>
+                                                )}
+                                            </>
+                                        )}
+                                    </NavLink>
+                                </li>
+                            );
+                        })}
                     </ul>
                 </div>
             ))}
