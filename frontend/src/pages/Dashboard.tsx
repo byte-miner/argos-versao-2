@@ -1,7 +1,6 @@
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import { Task } from '../types';
@@ -12,32 +11,136 @@ import ContentWrapper from '../components/layout/ContentWrapper';
 import api from '../lib/api';
 import { useAuth } from '../hooks/useAuth';
 
-const chartData = [
-  { name: 'Tarefa', Concluídas: 0, Atrasadas: 0, 'A concluir': 1 },
-  { name: 'Evento', Concluídas: 0, Atrasadas: 0, 'A concluir': 0 },
+type TaskGroupKey = 'Próximas' | 'Hoje' | 'Amanhã' | 'Sem data';
+
+const normalizeDate = (value: Date) => {
+    const normalized = new Date(value);
+    normalized.setHours(0, 0, 0, 0);
+    return normalized;
+};
+
+const parseTaskDate = (value: string | null) => {
+    if (!value) {
+        return null;
+    }
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
+
+const isSameDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+
+const groupTasksByDueDate = (items: Task[]) => {
+    const groups: Record<TaskGroupKey, Task[]> = {
+        'Próximas': [],
+        'Hoje': [],
+        'Amanhã': [],
+        'Sem data': [],
+    };
+
+    const today = normalizeDate(new Date());
+    const tomorrow = normalizeDate(new Date(today));
+    tomorrow.setDate(today.getDate() + 1);
+
+    items.forEach(task => {
+        const dueDate = parseTaskDate(task.dueDate);
+        let bucket: TaskGroupKey = 'Sem data';
+
+        if (dueDate) {
+            const normalizedDue = normalizeDate(dueDate);
+            if (isSameDay(normalizedDue, today)) {
+                bucket = 'Hoje';
+            } else if (isSameDay(normalizedDue, tomorrow)) {
+                bucket = 'Amanhã';
+            } else {
+                bucket = 'Próximas';
+            }
+        }
+
+        groups[bucket].push(task);
+    });
+
+    return groups;
+};
+
+const formatTaskDate = (value: string | null) => {
+    const parsed = parseTaskDate(value);
+    if (!parsed) {
+        return 'Sem data definida';
+    }
+    return parsed.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: 'short',
+    });
+};
+
+const statsHighlights = [
+    {
+        label: 'Atendimentos ativos',
+        value: '1',
+        icon: Icons.Atendimentos,
+        tone: 'bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200',
+    },
+    {
+        label: 'Honorários a faturar',
+        value: 'R$ 0,00',
+        icon: Icons.Financeiro,
+        tone: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200',
+    },
+    {
+        label: 'Despesas a faturar',
+        value: 'R$ 0,00',
+        icon: Icons.Pecas,
+        tone: 'bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200',
+    },
+    {
+        label: 'Horas registradas (30d)',
+        value: '0h',
+        icon: Icons.Indicadores,
+        tone: 'bg-purple-50 text-purple-700 dark:bg-purple-900/40 dark:text-purple-200',
+    },
+];
+
+const remindersSections = [
+    {
+        title: 'Hoje',
+        items: [] as Array<{ time: string; title: string; context?: string }>,
+    },
+    {
+        title: 'Amanhã',
+        items: [] as Array<{ time: string; title: string; context?: string }>,
+    },
+    {
+        title: 'Próximos',
+        items: [
+            {
+                time: '10 nov',
+                title: 'Ligar para cliente, solicitar documentos',
+                context: 'Planejamento previdenciário',
+            },
+        ],
+    },
 ];
 
 const DashboardSkeleton: React.FC = () => (
-    <div className="space-y-4 p-4">
-        <div className="flex justify-between items-center">
-            <Skeleton className="h-8 w-48" />
-            <div className="flex items-center space-x-2">
-                <Skeleton className="h-8 w-8" />
-                <Skeleton className="h-8 w-8" />
+    <div className="space-y-6 p-4 lg:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-8 w-64" />
+            </div>
+            <div className="flex items-center gap-2">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <Skeleton className="h-10 w-10 rounded-full" />
             </div>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 space-y-4">
-                <Card><CardContent className="p-3"><Skeleton className="h-40 w-full" /></CardContent></Card>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Card><CardContent className="p-3"><Skeleton className="h-32 w-full" /></CardContent></Card>
-                    <Card><CardContent className="p-3"><Skeleton className="h-32 w-full" /></CardContent></Card>
-                </div>
-            </div>
-            <div className="space-y-4">
-                <Card><CardContent className="p-3"><Skeleton className="h-64 w-full" /></CardContent></Card>
-                <Card><CardContent className="p-3"><Skeleton className="h-48 w-full" /></CardContent></Card>
-            </div>
+        <Skeleton className="h-64 w-full rounded-2xl" />
+        <div className="grid gap-6 lg:grid-cols-2">
+            {[...Array(4)].map((_, index) => (
+                <Skeleton key={index} className="h-56 w-full rounded-2xl" />
+            ))}
         </div>
     </div>
 );
@@ -76,6 +179,32 @@ const Dashboard: React.FC = () => {
     }, [filterVisibleTasks]);
 
     const pendingTasks = tasks.filter(t => t.status === 'Pendente' || t.status === 'Atrasada');
+    const taskGroups = useMemo(() => groupTasksByDueDate(pendingTasks), [pendingTasks]);
+    const taskGroupOrder: TaskGroupKey[] = ['Hoje', 'Amanhã', 'Próximas', 'Sem data'];
+
+    const activityBreakdown = useMemo(() => ({
+        completed: tasks.filter(t => t.status === 'Concluída').length,
+        late: tasks.filter(t => t.status === 'Atrasada').length,
+        todo: tasks.filter(t => t.status === 'Pendente').length,
+    }), [tasks]);
+
+    const activitySegments = [
+        { label: 'Concluídas', value: activityBreakdown.completed, color: 'bg-emerald-500' },
+        { label: 'Atrasadas', value: activityBreakdown.late, color: 'bg-rose-500' },
+        { label: 'A concluir', value: activityBreakdown.todo, color: 'bg-blue-500' },
+    ];
+    const totalActivities = Math.max(
+        activityBreakdown.completed + activityBreakdown.late + activityBreakdown.todo,
+        1
+    );
+
+    const processesSummary = {
+        total: 1073,
+        withoutMovement: 1072,
+        withMovement: 1,
+    };
+
+    const reminders = remindersSections;
 
     const getStatusClasses = (status: 'Pendente' | 'Concluída' | 'Atrasada') => {
         switch (status) {
@@ -141,169 +270,327 @@ const Dashboard: React.FC = () => {
     
     return (
         <ContentWrapper>
-            <div className="p-4">
-                <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                        <h2 className="heading-2">Área de trabalho</h2>
-                        <div className="flex items-center space-x-1.5">
-                            <Button variant="ghost" className="p-2"><Icons.Printer className="w-5 h-5"/></Button>
-                            <Button variant="ghost" className="p-2"><Icons.Paperclip className="w-5 h-5"/></Button>
+            <div className="p-4 lg:p-6">
+                <div className="space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">
+                                Painel diário
+                            </p>
+                            <h2 className="text-3xl font-semibold text-gray-900 dark:text-gray-100">Área de trabalho</h2>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                                Acompanhe suas prioridades e contextualize o dia em segundos.
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                variant="ghost"
+                                className="rounded-full border border-gray-200 bg-white/80 p-3 text-gray-500 hover:text-brand-blue dark:border-gray-700 dark:bg-gray-900/70"
+                                aria-label="Imprimir painel"
+                            >
+                                <Icons.Printer className="h-5 w-5" />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                className="rounded-full border border-gray-200 bg-white/80 p-3 text-gray-500 hover:text-brand-blue dark:border-gray-700 dark:bg-gray-900/70"
+                                aria-label="Anexar relatório"
+                            >
+                                <Icons.Paperclip className="h-5 w-5" />
+                            </Button>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                        <div className="lg:col-span-2 space-y-4">
-                            <Card>
-                                <CardContent>
-                                    <div className="flex items-center space-x-2 mb-4">
-                                        <Button variant="secondary" className="bg-white dark:bg-gray-700 dark:text-gray-200 border dark:border-gray-600 text-black font-normal py-1 px-3 h-auto">TODAS AS LISTAS</Button>
+                    <div className="space-y-6">
+                        <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900/90">
+                            <CardHeader className="flex flex-wrap items-start gap-4 border-b-0 p-6 pb-0">
+                                <div>
+                                    <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">
+                                        Prioridades
+                                    </p>
+                                    <CardTitle className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Tarefas</CardTitle>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                        Cards compactos com responsável, prazo e contexto.
+                                    </p>
+                                </div>
+                                <div className="ml-auto flex flex-wrap gap-2">
+                                    <Button variant="secondary" size="sm" className="rounded-full bg-white/90 px-4 text-sm font-medium dark:bg-gray-800">
+                                        Nova tarefa
+                                    </Button>
+                                    <Button variant="ghost" size="sm" className="rounded-full border border-gray-200 bg-white/60 px-4 text-sm font-medium text-gray-600 hover:text-brand-blue dark:border-gray-700 dark:bg-gray-900/60">
+                                        Gerenciar listas
+                                    </Button>
+                                </div>
+                            </CardHeader>
+                            <CardContent className="space-y-6 p-6">
+                                {pendingTasks.length === 0 && (
+                                    <div className="rounded-2xl border border-dashed border-gray-300 bg-gray-50/80 p-6 text-center text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-300">
+                                        Tudo em dia! Nenhuma tarefa pendente no momento.
                                     </div>
-                                    {pendingTasks.length > 0 ? (
-                                        <ul className="space-y-4">
-                                            {pendingTasks.map(task => (
-                                                <li key={task.id} className="flex items-start space-x-3">
-                                                    <Icons.Star className={cn("w-4 h-4 mt-1 flex-shrink-0", task.status === 'Atrasada' ? 'text-red-500' : 'text-yellow-400')} />
-                                                    <div>
-                                                        <p className="text-sm text-gray-800 dark:text-gray-200">
-                                                            <Link to={`/app/tarefas/${task.id}`} className="text-brand-blue hover:underline">
-                                                                {task.title}
-                                                            </Link>
-                                                            {' '}– {task.dueDate ?? 'Sem data'}
-                                                        </p>
-                                                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                                                            <span className={getStatusClasses(task.status)}>{task.status}</span>
-                                                            {' • '}
-                                                            {task.assignee}
-                                                        </p>
-                                                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                                                            {buildContextBadges(task).map(badge => {
-                                                                const content = (
-                                                                    <span className={cn(
-                                                                        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium',
-                                                                        badge.tone
-                                                                    )}>
-                                                                        {badge.icon}
-                                                                        {badge.label}
-                                                                    </span>
-                                                                );
-
-                                                                return badge.to ? (
-                                                                    <Link key={badge.id} to={badge.to} className="hover:opacity-90 transition-opacity">
-                                                                        {content}
-                                                                    </Link>
-                                                                ) : (
-                                                                    <span key={badge.id}>{content}</span>
-                                                                );
-                                                            })}
-                                                        </div>
-                                                        {task.isPublic && (
-                                                            <div className="mt-2 flex items-center gap-1 text-xs text-blue-600 dark:text-blue-300">
-                                                                <Icons.Info className="w-3 h-3" />
-                                                                <span>Esta tarefa é visível para todos os colaboradores.</span>
+                                )}
+                                {taskGroupOrder.map(group => {
+                                    const currentTasks = taskGroups[group];
+                                    if (!currentTasks || currentTasks.length === 0) {
+                                        return null;
+                                    }
+                                    return (
+                                        <section key={group} className="space-y-3">
+                                            <div className="flex items-center gap-3">
+                                                <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">
+                                                    {group}
+                                                </h3>
+                                                <div className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
+                                                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                                                    {currentTasks.length}
+                                                </span>
+                                            </div>
+                                            <div className="space-y-3">
+                                                {currentTasks.map(task => (
+                                                    <div
+                                                        key={task.id}
+                                                        className="group flex items-start gap-4 rounded-2xl border border-gray-200/80 bg-white/80 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-md dark:border-gray-700/80 dark:bg-gray-900/70"
+                                                    >
+                                                        <div className="flex-1 space-y-2">
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <Link
+                                                                    to={`/app/tarefas/${task.id}`}
+                                                                    className="text-base font-semibold text-gray-900 transition-colors hover:text-brand-blue dark:text-gray-100"
+                                                                >
+                                                                    {task.title}
+                                                                </Link>
+                                                                <span className={cn(
+                                                                    'rounded-full px-2 py-0.5 text-[11px] font-medium',
+                                                                    task.status === 'Atrasada'
+                                                                        ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-200'
+                                                                        : task.status === 'Concluída'
+                                                                        ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-200'
+                                                                        : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200'
+                                                                )}>
+                                                                    {task.status}
+                                                                </span>
                                                             </div>
-                                                        )}
+                                                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                                                                Responsável: <span className="font-medium text-gray-700 dark:text-gray-200">{task.assignee}</span>
+                                                                {' • '}
+                                                                {formatTaskDate(task.dueDate)}
+                                                            </p>
+                                                            <div className="flex flex-wrap gap-2">
+                                                                {buildContextBadges(task).map(badge => {
+                                                                    const badgeContent = (
+                                                                        <span className={cn(
+                                                                            'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium',
+                                                                            badge.tone
+                                                                        )}>
+                                                                            {badge.icon}
+                                                                            {badge.label}
+                                                                        </span>
+                                                                    );
+                                                                    return badge.to ? (
+                                                                        <Link key={badge.id} to={badge.to} className="transition-opacity hover:opacity-80">
+                                                                            {badgeContent}
+                                                                        </Link>
+                                                                    ) : (
+                                                                        <span key={badge.id}>{badgeContent}</span>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                            {task.isPublic && (
+                                                                <div className="flex items-center gap-1 text-xs text-brand-blue dark:text-blue-300">
+                                                                    <Icons.Info className="h-3 w-3" />
+                                                                    <span>Tarefa visível para todos os colaboradores.</span>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                        <div className="flex items-center gap-2 self-start">
+                                                            <button
+                                                                type="button"
+                                                                className="rounded-full border border-gray-200 bg-white/90 p-2 text-emerald-500 transition hover:border-emerald-200 hover:text-emerald-600 dark:border-gray-700 dark:bg-gray-900"
+                                                                aria-label="Concluir tarefa"
+                                                            >
+                                                                <Icons.CheckCircle className="h-4 w-4" />
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className="rounded-full border border-gray-200 bg-white/90 p-2 text-gray-500 transition hover:border-gray-300 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-900"
+                                                                aria-label="Editar tarefa"
+                                                            >
+                                                                <Icons.Edit className="h-4 w-4" />
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className="rounded-full border border-gray-200 bg-white/90 p-2 text-sky-500 transition hover:border-sky-200 hover:text-sky-600 dark:border-gray-700 dark:bg-gray-900"
+                                                                aria-label="Delegar tarefa"
+                                                            >
+                                                                <Icons.Contatos className="h-4 w-4" />
+                                                            </button>
+                                                        </div>
                                                     </div>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    ) : (
-                                        <p className="text-sm text-gray-500 dark:text-gray-400">Nenhuma tarefa pendente.</p>
-                                    )}
-                                </CardContent>
-                            </Card>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle>Processos e casos</CardTitle>
-                                        <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer transition-transform hover:scale-110 hover:text-brand-blue"/>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <select className="w-full p-2 border rounded-md text-sm mb-4 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
-                                            <option>Últimos 30 dias</option>
-                                            <option>Últimos 60 dias</option>
-                                        </select>
-                                        <a href="#" className="text-brand-blue hover:underline text-sm">1072 não tiveram movimentação</a>
-                                        <br/>
-                                        <a href="#" className="text-brand-blue hover:underline text-sm">1 tiveram movimentação</a>
-                                    </CardContent>
-                                </Card>
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle>Estatísticas</CardTitle>
-                                        <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer transition-transform hover:scale-110 hover:text-brand-blue"/>
-                                    </CardHeader>
-                                    <CardContent className="text-sm space-y-2 text-gray-800 dark:text-gray-300">
-                                        <p><a href="#" className="text-brand-blue hover:underline">Atendimentos ativos: 1</a></p>
-                                        <p>Honorários a faturar: R$ 0,00</p>
-                                        <p>Despesas a faturar: R$ 0,00</p>
-                                        <p>Timesheet 30 dias: 0h</p>
-                                        <p>Documentos 30 dias: 0</p>
-                                        <p>Históricos 30 dias: 49</p>
-                                    </CardContent>
-                                </Card>
-                            </div>
-                        </div>
+                                                ))}
+                                            </div>
+                                        </section>
+                                    );
+                                })}
+                            </CardContent>
+                        </Card>
 
-                        <div className="space-y-4">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Minhas atividades</CardTitle>
-                                    <div className="flex items-center space-x-2">
-                                        <select className="p-1 border rounded-md text-xs dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
-                                            <option>Este mês</option>
-                                        </select>
+                        <div className="grid gap-6 lg:grid-cols-2">
+                            <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900/90">
+                                <CardHeader className="flex items-start justify-between gap-4 border-b-0 p-6 pb-0">
+                                    <div>
+                                        <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">Processos e casos</CardTitle>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400">Resumo dos últimos 30 dias.</p>
                                     </div>
+                                    <Link to="/app/processos" className="text-sm font-medium text-brand-blue hover:underline">
+                                        Ver todos
+                                    </Link>
                                 </CardHeader>
-                                <CardContent>
-                                        <div className="mb-3 grid grid-cols-3 gap-2 text-center">
+                                <CardContent className="space-y-5 p-6">
+                                    <Link to="/app/processos" className="group inline-flex flex-col gap-1 text-left">
+                                        <span className="text-5xl font-semibold text-gray-900 transition-colors group-hover:text-brand-blue dark:text-gray-100">
+                                            {processesSummary.total.toLocaleString('pt-BR')}
+                                        </span>
+                                        <span className="text-sm text-gray-500 dark:text-gray-400">
+                                            processos ativos nos últimos 30 dias
+                                        </span>
+                                    </Link>
+                                    <div className="grid gap-4 rounded-2xl bg-gray-50/80 p-4 dark:bg-gray-900/60 sm:grid-cols-2">
                                         <div>
-                                            <p className="text-metric">0</p>
-                                            <p className="body-muted">Concluídas</p>
+                                            <p className="text-xs uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">Sem movimentação</p>
+                                            <p className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
+                                                {processesSummary.withoutMovement}
+                                            </p>
                                         </div>
                                         <div>
-                                            <p className="text-metric text-red-500">0</p>
-                                            <p className="body-muted">Atrasadas</p>
-                                        </div>
-                                        <div>
-                                            <p className="text-metric">1</p>
-                                            <p className="body-muted">A concluir</p>
+                                            <p className="text-xs uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">Com movimentação</p>
+                                            <p className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
+                                                {processesSummary.withMovement}
+                                            </p>
                                         </div>
                                     </div>
-                                    <div style={{ width: '100%', height: 150 }}>
-                                        <ResponsiveContainer>
-                                            <BarChart data={chartData} margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
-                                                <XAxis dataKey="name" tick={{ fontSize: 12, fill: 'currentColor' }} />
-                                                <YAxis tick={{ fontSize: 12, fill: 'currentColor' }} domain={[0, 4]} ticks={[0, 1, 2, 3, 4]} />
-                                                <Tooltip contentStyle={{ backgroundColor: 'white', border: '1px solid #ccc' }} />
-                                                <Bar dataKey="A concluir" stackId="a" fill="#3b82f6" />
-                                            </BarChart>
-                                        </ResponsiveContainer>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        Clique em qualquer número para abrir a lista filtrada na página de Processos.
+                                    </p>
+                                </CardContent>
+                            </Card>
+
+                            <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900/90">
+                                <CardHeader className="border-b-0 p-6 pb-0">
+                                    <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">Estatísticas</CardTitle>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                        Indicadores rápidos para decisões.
+                                    </p>
+                                </CardHeader>
+                                <CardContent className="space-y-3 p-6">
+                                    {statsHighlights.map(item => (
+                                        <div key={item.label} className="flex items-center gap-3 rounded-xl border border-gray-200/80 bg-white/80 p-3 dark:border-gray-700 dark:bg-gray-900/80">
+                                            <div className={cn('flex h-10 w-10 items-center justify-center rounded-full text-base', item.tone)}>
+                                                <item.icon className="h-5 w-5" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm text-gray-500 dark:text-gray-400">{item.label}</p>
+                                                <p className="text-base font-semibold text-gray-900 dark:text-gray-100">{item.value}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </CardContent>
+                            </Card>
+
+                            <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900/90">
+                                <CardHeader className="flex flex-wrap items-center gap-3 border-b-0 p-6 pb-0">
+                                    <div className="flex-1">
+                                        <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">Minhas atividades</CardTitle>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400">Resultados consolidados do período.</p>
                                     </div>
-                                    <div className="text-center mt-2">
-                                        <a href="#" className="text-sm text-brand-blue hover:underline">ANALISAR ATIVIDADES PELOS INDICADORES</a>
+                                    <select className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+                                        <option>Este mês</option>
+                                        <option>Últimos 30 dias</option>
+                                    </select>
+                                </CardHeader>
+                                <CardContent className="space-y-5 p-6">
+                                    <div className="space-y-3">
+                                        <div className="flex items-center gap-3">
+                                            <div className="flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                                                <div className="flex h-3 w-full">
+                                                    {activitySegments.map(segment => (
+                                                        <span
+                                                            key={segment.label}
+                                                            style={{ width: `${(segment.value / totalActivities) * 100}%` }}
+                                                            className={cn(segment.color, 'h-full transition-all')}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                                                {totalActivities === 1 ? '1 atividade' : `${totalActivities} atividades`}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div className="grid gap-3 text-sm">
+                                        {activitySegments.map(segment => (
+                                            <div key={segment.label} className="flex items-center justify-between">
+                                                <div className="flex items-center gap-2">
+                                                    <span className={cn('inline-block h-2.5 w-2.5 rounded-full', segment.color)} />
+                                                    <span className="text-gray-600 dark:text-gray-300">{segment.label}</span>
+                                                </div>
+                                                <span className="font-semibold text-gray-900 dark:text-gray-100">
+                                                    {segment.value}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="text-right">
+                                        <Link to="/app/tarefas" className="text-sm font-medium text-brand-blue hover:underline">
+                                            Analisar atividades pelos indicadores
+                                        </Link>
                                     </div>
                                 </CardContent>
                             </Card>
-                             <Card>
-                                <CardHeader>
-                                    <CardTitle>Lembretes</CardTitle>
-                                    <Icons.Plus className="w-5 h-5 text-gray-400 cursor-pointer transition-transform hover:scale-110 hover:text-brand-blue"/>
+
+                            <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900/90">
+                                <CardHeader className="flex flex-wrap items-center gap-3 border-b-0 p-6 pb-0">
+                                    <div className="flex-1">
+                                        <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">Lembretes</CardTitle>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                                            Organize compromissos por período.
+                                        </p>
+                                    </div>
+                                    <Icons.Plus className="h-5 w-5 text-gray-400" />
                                 </CardHeader>
-                                <CardContent className="text-sm space-y-4">
-                                    <div>
-                                        <h4 className="font-semibold dark:text-gray-200">HOJE:</h4>
-                                        <p className="text-gray-500 dark:text-gray-400">Sem compromissos agendados</p>
-                                    </div>
-                                    <div>
-                                        <h4 className="font-semibold dark:text-gray-200">AMANHÃ:</h4>
-                                        <p className="text-gray-500 dark:text-gray-400">Sem compromissos agendados</p>
-                                    </div>
-                                    <div>
-                                        <h4 className="font-semibold dark:text-gray-200">FUTUROS: próximos 5 compromissos</h4>
-                                        <div className="flex items-start mt-1">
-                                            <Icons.Clock className="w-4 h-4 mr-2 mt-0.5 text-blue-500"/>
-                                            <p className="dark:text-gray-300"><a href="#" className="text-brand-blue hover:underline">10 nov: ligar para cliente, pedir documentos</a><br/><span className="text-gray-500 dark:text-gray-400 text-xs">planejamento previdenciário</span></p>
+                                <CardContent className="space-y-5 p-6">
+                                    {reminders.map(section => (
+                                        <div key={section.title} className="space-y-2">
+                                            <div className="flex items-center gap-2">
+                                                <h4 className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">
+                                                    {section.title}
+                                                </h4>
+                                                <div className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
+                                            </div>
+                                            {section.items.length === 0 ? (
+                                                <p className="text-sm text-gray-500 dark:text-gray-400">Sem compromissos agendados.</p>
+                                            ) : (
+                                                <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-200">
+                                                    {section.items.map(item => (
+                                                        <li key={`${section.title}-${item.title}`} className="flex items-start gap-3">
+                                                            <Icons.Clock className="mt-0.5 h-4 w-4 text-brand-blue" />
+                                                            <div>
+                                                                <p className="font-medium">{item.time} • {item.title}</p>
+                                                                {item.context && (
+                                                                    <p className="text-xs text-gray-500 dark:text-gray-400">{item.context}</p>
+                                                                )}
+                                                            </div>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )}
                                         </div>
+                                    ))}
+                                    <div className="flex justify-end">
+                                        <Link
+                                            to="/app/agenda"
+                                            className="inline-flex items-center gap-1 text-sm font-medium text-brand-blue hover:underline"
+                                        >
+                                            Ver todos
+                                            <Icons.ChevronRight className="h-4 w-4" />
+                                        </Link>
                                     </div>
                                 </CardContent>
                             </Card>
