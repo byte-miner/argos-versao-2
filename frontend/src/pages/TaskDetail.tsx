@@ -336,9 +336,7 @@ const TaskDetail: React.FC = () => {
                             <div className="flex flex-wrap items-start justify-between gap-4">
                                 <div className="min-w-0 space-y-3">
                                     <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
-                                        <span>Criada em {formatDate(task?.createdAt ?? '')}</span>
-                                        <span>•</span>
-                                        <span>ID {task?.id?.slice(0, 8)}</span>
+                                        <span>Task ID {task?.id?.slice(0, 8) ?? '—'}</span>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-3">
                                         <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-50">
