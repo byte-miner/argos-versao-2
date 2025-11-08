@@ -374,9 +374,9 @@ type SidebarProps = {
 };
 
 type SidebarIcon = typeof Icons[keyof typeof Icons];
-type NavigationItem =
-    | { path: string; label: string; icon: SidebarIcon; new?: boolean }
-    | { type: 'notifications'; label: string; icon: SidebarIcon };
+type LinkNavigationItem = { path: string; label: string; icon: SidebarIcon; new?: boolean };
+type NotificationNavigationItem = { type: 'notifications'; label: string; icon: SidebarIcon };
+type NavigationItem = LinkNavigationItem | NotificationNavigationItem;
 type NavigationGroup = {
     title: string;
     items: NavigationItem[];
@@ -404,6 +404,10 @@ const navGroups: NavigationGroup[] = [
     ]
   }
 ];
+
+const isNotificationItem = (item: NavigationItem): item is NotificationNavigationItem =>
+    'type' in item && item.type === 'notifications';
+const isLinkItem = (item: NavigationItem): item is LinkNavigationItem => 'path' in item;
 
 const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNavigate, onClose }) => {
     const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
@@ -601,7 +605,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
 
                     <ul>
                         {group.items.map((item) => {
-                            if ('type' in item && item.type === 'notifications') {
+                            if (isNotificationItem(item)) {
                                 return (
                                     <li key="notifications">
                                         <div ref={notificationsContainerRef} className="relative">
@@ -658,16 +662,21 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
                                 );
                             }
 
+                            if (!isLinkItem(item)) {
+                                return null;
+                            }
+                            const navItem = item;
+
                             return (
-                                <li key={item.path}>
+                                <li key={navItem.path}>
                                     <NavLink
                                         onClick={() => {
                                             if (isMobile && onNavigate) {
                                                 onNavigate();
                                             }
                                         }}
-                                        to={item.path}
-                                        end={item.path === '/app'}
+                                        to={navItem.path}
+                                        end={navItem.path === '/app'}
                                         className={({ isActive }) =>
                                             cn(
                                                 'group relative flex items-center rounded-md px-2.5 py-1.5 text-sm font-medium transition-all duration-200',
@@ -683,7 +692,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
                                                 {isActive && !isCollapsed && (
                                                     <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-r-full bg-brand-blue"></span>
                                                 )}
-                                                <item.icon
+                                                <navItem.icon
                                                     className={cn(
                                                         'mr-3 h-5 w-5 shrink-0 transition-colors',
                                                         isCollapsed && 'mr-0',
@@ -693,16 +702,16 @@ const Sidebar: React.FC<SidebarProps> = ({ className, isMobile = false, onNaviga
                                                     )}
                                                 />
                                                 <span className={cn('flex-1 whitespace-nowrap', isCollapsed && 'hidden')}>
-                                                    {item.label}
+                                                    {navItem.label}
                                                 </span>
-                                                {!isCollapsed && 'new' in item && item.new && (
+                                                {!isCollapsed && navItem.new && (
                                                     <span className="ml-2 rounded-full bg-purple-100 px-1.5 py-0.5 text-xs font-bold text-purple-600 dark:bg-purple-900/50 dark:text-purple-300">
                                                         IA
                                                     </span>
                                                 )}
                                                 {isCollapsed && (
                                                     <span className="absolute left-full ml-4 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-sm text-white transition-transform origin-left scale-0 group-hover:scale-100">
-                                                        {item.label}
+                                                        {navItem.label}
                                                     </span>
                                                 )}
                                             </>
