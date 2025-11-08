@@ -310,10 +310,13 @@ const Sidebar: React.FC = () => {
     };
 
     const unreadCount = notifications.filter(n => !n.read).length;
+    const sortedNotifications = [...notifications].sort(
+        (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    );
 
     return (
     <>
-        <aside className={cn("bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900 flex flex-col rounded-lg border border-gray-200 dark:border-gray-700 h-full shrink-0 transition-all duration-300 ease-in-out relative", isCollapsed ? 'w-20' : 'w-72')}>
+        <aside className={cn("bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900 flex flex-col rounded-lg border border-gray-200 dark:border-gray-700 h-full shrink-0 transition-all duration-300 ease-in-out relative", isCollapsed ? 'w-16' : 'w-72')}>
         <button 
             onClick={() => setIsCollapsed(!isCollapsed)}
             className="absolute top-5 -right-3 z-10 p-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-full shadow-md hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300"
@@ -321,7 +324,7 @@ const Sidebar: React.FC = () => {
             {isCollapsed ? <Icons.ChevronsRight className="w-4 h-4" /> : <Icons.ChevronsLeft className="w-4 h-4" />}
         </button>
 
-        <div className="p-4 h-16 flex items-center justify-between">
+        <div className="p-4 h-16 flex items-center">
              <button className="flex items-center text-left p-1 -ml-1 rounded-md hover:bg-white dark:hover:bg-gray-700">
                 <Icons.Layers className="w-6 h-6 mr-2 text-gray-700 dark:text-gray-300 shrink-0" />
                 <div className={cn("flex flex-col overflow-hidden transition-all duration-200", isCollapsed ? "opacity-0 w-0" : "opacity-100 w-auto")}>
@@ -329,23 +332,6 @@ const Sidebar: React.FC = () => {
                     <span className="text-xs font-light text-gray-500 dark:text-gray-400 whitespace-nowrap">Gestão. Performance. Excelência.</span>
                 </div>
             </button>
-            <div ref={notificationsContainerRef} className="relative flex items-center space-x-1 mr-2">
-                <button onClick={() => setIsNotificationsOpen(prev => !prev)} className="p-1 rounded-md hover:bg-white dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 relative">
-                    <Icons.Alertas className="w-5 h-5" />
-                    {unreadCount > 0 && (
-                        <span className="absolute top-0.5 right-0.5 block h-2.5 w-2.5 rounded-full bg-brand-red ring-2 ring-gray-50 dark:ring-gray-800" />
-                    )}
-                </button>
-                {isNotificationsOpen && (
-                    <NotificationsPanel 
-                        notifications={notifications.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())}
-                        onClose={() => setIsNotificationsOpen(false)}
-                        onMarkAllRead={handleMarkAllRead}
-                        onMarkOneRead={handleMarkOneRead}
-                        onViewAll={handleViewAll}
-                    />
-                )}
-            </div>
         </div>
 
         <div className={cn("px-2 pb-2 border-b border-gray-200 dark:border-gray-700", isCollapsed && "px-3")}>
@@ -364,6 +350,46 @@ const Sidebar: React.FC = () => {
                     Ctrl K
                 </kbd>
             </button>
+        </div>
+
+        <div className={cn("px-2 pt-2", isCollapsed && "px-3")}>
+            <div ref={notificationsContainerRef} className="relative">
+                <button
+                    type="button"
+                    onClick={() => setIsNotificationsOpen(prev => !prev)}
+                    className={cn(
+                        "group relative flex w-full items-center rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700",
+                        isCollapsed && "justify-center"
+                    )}
+                >
+                    <Icons.Alertas className={cn("w-5 h-5 shrink-0 text-gray-500 dark:text-gray-400", !isCollapsed && "mr-3")} />
+                    <span className={cn("flex-1 whitespace-nowrap", isCollapsed && "hidden")}>Notificações</span>
+                    {unreadCount > 0 && !isCollapsed && (
+                        <span className="ml-auto rounded-full bg-brand-red px-2 py-0.5 text-xs font-semibold text-white">
+                            {unreadCount > 99 ? '99+' : unreadCount}
+                        </span>
+                    )}
+                    {isCollapsed && (
+                        <>
+                            {unreadCount > 0 && (
+                                <span className="absolute top-2 right-2 block h-2.5 w-2.5 rounded-full bg-brand-red ring-2 ring-gray-50 dark:ring-gray-800" />
+                            )}
+                            <span className="absolute left-full ml-4 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-sm text-white transition-transform origin-left scale-0 group-hover:scale-100">
+                                Notificações
+                            </span>
+                        </>
+                    )}
+                </button>
+                {isNotificationsOpen && (
+                    <NotificationsPanel 
+                        notifications={sortedNotifications}
+                        onClose={() => setIsNotificationsOpen(false)}
+                        onMarkAllRead={handleMarkAllRead}
+                        onMarkOneRead={handleMarkOneRead}
+                        onViewAll={handleViewAll}
+                    />
+                )}
+            </div>
         </div>
 
         <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
