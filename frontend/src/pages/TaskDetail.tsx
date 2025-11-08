@@ -698,10 +698,6 @@ const TaskDetail: React.FC = () => {
                                                 <p className="text-xs text-gray-500 dark:text-gray-400">{task.contact.type}</p>
                                                 <dl className="mt-2 grid grid-cols-1 gap-1 text-[11px] text-gray-500 dark:text-gray-400">
                                                     <div className="flex justify-between">
-                                                        <span>CPF/CNPJ</span>
-                                                        <span className="font-medium text-gray-800 dark:text-gray-100">{task.contact.cpf ?? '—'}</span>
-                                                    </div>
-                                                    <div className="flex justify-between">
                                                         <span>Telefone</span>
                                                         <span className="font-medium text-gray-800 dark:text-gray-100">{task.contact.phone ?? '—'}</span>
                                                     </div>
