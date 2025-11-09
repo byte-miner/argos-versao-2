@@ -337,9 +337,9 @@ const CaseDetail: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-2 space-y-2.5 sm:p-3 sm:space-y-3.5">
-                <header className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between">
-                    <div className="space-y-2">
+            <div className="p-2 space-y-2.5 sm:p-3 sm:space-y-3">
+                <header className="grid gap-2.5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start">
+                    <div className="space-y-1.5">
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
@@ -411,9 +411,9 @@ const CaseDetail: React.FC = () => {
                             </div>
                         )}
                     </div>
-                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[260px]">
-                        <div className="rounded-2xl border border-gray-200 bg-white/90 px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
-                            <div className="flex items-center justify-between">
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[260px] xl:mt-1">
+                        <Card className="border border-gray-200 bg-white/90 px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
+                            <CardHeader className="flex items-center justify-between border-none !p-0">
                                 <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gray-500 dark:text-gray-400">
                                     Ações rápidas
                                 </p>
@@ -434,7 +434,8 @@ const CaseDetail: React.FC = () => {
                                     ))}
                                 </div>
                             </div>
-                        </div>
+                            </CardHeader>
+                        </Card>
                         <Card className="border border-gray-200 bg-[#f9fafc] p-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-900/70">
                             <CardHeader className="flex items-center justify-between border-none !p-0">
                                 <CardTitle className="text-base font-medium">Atendimentos relacionados</CardTitle>
@@ -483,8 +484,8 @@ const CaseDetail: React.FC = () => {
                     </div>
                 </header>
 
-                <div className="grid grid-cols-1 gap-2.5 xl:grid-cols-3 xl:gap-3.5">
-                    <div className="space-y-2.5 xl:col-span-2">
+                <div className="grid grid-cols-1 gap-2.5 xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-3">
+                    <div className="space-y-2.5">
                         <div className="border-b border-gray-200 dark:border-gray-700">
                             <nav className="-mb-px flex space-x-5" aria-label="Tabs">
                                 {['Resumo', 'Atividades', 'Histórico'].map(tab => (
