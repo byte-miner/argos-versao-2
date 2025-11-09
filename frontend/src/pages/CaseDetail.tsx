@@ -411,36 +411,38 @@ const CaseDetail: React.FC = () => {
                             </div>
                         )}
                     </div>
-                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[240px]">
-                        <div className="rounded-2xl border border-gray-200 bg-white/90 p-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
-                                Ações rápidas
-                            </p>
-                            <div className="mt-1.5 flex items-center justify-between gap-1">
-                                {quickActions.map(action => (
-                                    <button
-                                        key={action.label}
-                                        type="button"
-                                        aria-label={action.label}
-                                        onClick={action.action}
-                                        className="group relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 transition hover:bg-brand-blue/10 hover:text-brand-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/60 dark:text-gray-200"
-                                    >
-                                        <action.icon className="h-5 w-5" />
-                                        <span className="pointer-events-none absolute bottom-full mb-1 min-w-[110px] translate-y-1 rounded-md bg-gray-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-y-0 group-hover:opacity-100">
-                                            {action.label}
-                                        </span>
-                                    </button>
-                                ))}
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[260px]">
+                        <div className="rounded-2xl border border-gray-200 bg-white/90 px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
+                            <div className="flex items-center justify-between">
+                                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gray-500 dark:text-gray-400">
+                                    Ações rápidas
+                                </p>
+                                <div className="flex items-center gap-1.5">
+                                    {quickActions.map(action => (
+                                        <button
+                                            key={action.label}
+                                            type="button"
+                                            aria-label={action.label}
+                                            onClick={action.action}
+                                            className="group relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-gray-500 transition hover:bg-brand-blue/10 hover:text-brand-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/60 dark:text-gray-200"
+                                        >
+                                            <action.icon className="h-4.5 w-4.5" />
+                                            <span className="pointer-events-none absolute bottom-full mb-1 min-w-[110px] translate-y-1 rounded-md bg-gray-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-y-0 group-hover:opacity-100">
+                                                {action.label}
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                         </div>
-                        <Card className="border border-gray-200 bg-white/95 p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
+                        <Card className="border border-gray-200 bg-[#f9fafc] p-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-900/70">
                             <CardHeader className="flex items-center justify-between border-none !p-0">
                                 <CardTitle className="text-base font-medium">Atendimentos relacionados</CardTitle>
                                 <Icons.Atendimentos className="w-5 h-5 text-gray-400" />
                             </CardHeader>
-                            <CardContent className="mt-2 space-y-2 !p-0 text-sm text-gray-600 dark:text-gray-300">
+                            <CardContent className="mt-1.5 space-y-1.5 !p-0 text-sm text-gray-600 dark:text-gray-300">
                                 {relatedAttendancesLoading ? (
-                                    <div className="space-y-2">
+                                    <div className="space-y-1.5">
                                         {Array.from({ length: 3 }).map((_, index) => (
                                             <Skeleton key={index} className="h-10 w-full" />
                                         ))}
@@ -452,15 +454,15 @@ const CaseDetail: React.FC = () => {
                                         Nenhum atendimento relacionado encontrado.
                                     </p>
                                 ) : (
-                                    <ul className="space-y-2">
-                                        {relatedAttendances.map(item => (
-                                            <li key={item.id} className="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700">
+                                    <ul className="space-y-1.5">
+                                        {relatedAttendances.slice(0, 3).map(item => (
+                                            <li key={item.id} className="rounded-lg border border-gray-200 px-3 py-1.5 dark:border-gray-700">
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div>
                                                         <Link to={`/app/atendimentos/${item.id}`} className="text-sm font-semibold text-brand-blue hover:underline">
                                                             {item.title}
                                                         </Link>
-                                                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                                                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400">
                                                             <span>{formatDate(item.startDate)}</span>
                                                             <span>{item.responsible}</span>
                                                             <span className="inline-flex rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
