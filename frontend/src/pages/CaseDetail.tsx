@@ -26,8 +26,54 @@ const CaseDetailSkeleton: React.FC = () => (
                 {Array.from({ length: 4 }).map((_, idx) => (
                     <Skeleton key={idx} className="h-9 w-9" />
                 ))}
-            </div>
-        </div>
+                        </div>
+
+                        <Card className="border border-gray-200 bg-white/95 p-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
+                            <CardHeader className="flex items-center justify-between border-none !p-0">
+                                <CardTitle className="text-base font-medium">Atendimentos relacionados</CardTitle>
+                                <Icons.Atendimentos className="w-5 h-5 text-gray-400" />
+                            </CardHeader>
+                            <CardContent className="mt-1.5 space-y-1.5 !p-0 text-sm text-gray-600 dark:text-gray-300">
+                                {relatedAttendancesLoading ? (
+                                    <div className="space-y-1.5">
+                                        {Array.from({ length: 3 }).map((_, index) => (
+                                            <Skeleton key={index} className="h-10 w-full" />
+                                        ))}
+                                    </div>
+                                ) : relatedAttendancesError ? (
+                                    <p className="text-sm text-red-500">{relatedAttendancesError}</p>
+                                ) : relatedAttendances.length === 0 ? (
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        Nenhum atendimento relacionado encontrado.
+                                    </p>
+                                ) : (
+                                    <ul className="space-y-1.5">
+                                        {relatedAttendances.slice(0, 3).map(item => (
+                                            <li key={item.id} className="rounded-lg border border-gray-200 px-3 py-1.5 dark:border-gray-700">
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div>
+                                                        <Link to={`/app/atendimentos/${item.id}`} className="text-sm font-semibold text-brand-blue hover:underline">
+                                                            {item.title}
+                                                        </Link>
+                                                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400">
+                                                            <span>{formatDate(item.startDate)}</span>
+                                                            <span>{item.responsible}</span>
+                                                            <span className="inline-flex rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                                                                {item.status}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <Link to={`/app/atendimentos/${item.id}`} className="text-[11px] font-medium text-brand-blue hover:underline">
+                                                        Ver
+                                                    </Link>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2 space-y-4">
                 <div className="flex space-x-6 border-b">
@@ -337,9 +383,9 @@ const CaseDetail: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-3 space-y-3 sm:p-4 sm:space-y-4">
-                <header className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                    <div className="space-y-2.5">
+            <div className="p-2 space-y-2.5 sm:p-3 sm:space-y-3.5">
+                <header className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between">
+                    <div className="space-y-2">
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
@@ -347,10 +393,10 @@ const CaseDetail: React.FC = () => {
                         >
                             <Icons.ArrowLeft className="w-4 h-4 mr-2" /> Voltar
                         </button>
-                        <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
                             <div>
-                                <p className="eyebrow text-xs text-gray-500">{caseData.caseNumber}</p>
-                                <h1 className="mt-1 text-[1.9rem] font-semibold leading-tight text-gray-800 dark:text-gray-100">{caseData.title}</h1>
+                                <p className="eyebrow text-[0.65rem] text-gray-500">{caseData.caseNumber}</p>
+                                <h1 className="mt-0.5 text-[1.8rem] font-semibold leading-tight text-gray-800 dark:text-gray-100">{caseData.title}</h1>
                             </div>
                             <span
                                 className={cn(
@@ -366,7 +412,7 @@ const CaseDetail: React.FC = () => {
                                 {caseData.status}
                             </span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                        <div className="flex flex-wrap items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300">
                             <span>Cliente:</span>
                             {caseData.contact?.id ? (
                                 <Link to={`/app/contatos/${caseData.contact.id}`} className="font-medium text-brand-blue hover:underline">
@@ -376,26 +422,26 @@ const CaseDetail: React.FC = () => {
                                 <span className="font-medium">{caseData.client}</span>
                             )}
                         </div>
-                        <dl className="grid grid-cols-1 gap-2.5 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2 lg:grid-cols-4">
-                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
+                        <dl className="grid grid-cols-1 gap-2 text-sm text-gray-600 dark:text-gray-300 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-2.5 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
                                 <dt className="eyebrow">Juízo</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{caseData.court || '—'}</dd>
                             </div>
-                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-2.5 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
                                 <dt className="eyebrow">Responsável</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{caseData.responsible || 'Não informado'}</dd>
                             </div>
-                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-2.5 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
                                 <dt className="eyebrow">Valor da causa</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{formatCurrency(caseData.value)}</dd>
                             </div>
-                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-2.5 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
                                 <dt className="eyebrow">Distribuído em</dt>
                                 <dd className="mt-1 font-medium text-gray-800 dark:text-gray-100">{formatDate(caseData.distributedDate)}</dd>
                             </div>
                         </dl>
                         {caseData.description && (
-                            <div className="rounded-md border border-gray-200 bg-white/80 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div className="rounded-md border border-gray-200 bg-white/80 px-2.5 py-1.5 dark:border-gray-700 dark:bg-gray-800/50">
                                 <p className="eyebrow">Descrição</p>
                                 <p
                                     className="mt-0.5 text-sm text-gray-600 dark:text-gray-300"
@@ -411,12 +457,12 @@ const CaseDetail: React.FC = () => {
                             </div>
                         )}
                     </div>
-                    <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:min-w-[260px]">
-                        <div className="rounded-2xl border border-gray-200 bg-white/90 p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[240px]">
+                        <div className="rounded-2xl border border-gray-200 bg-white/90 p-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
                             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
                                 Ações rápidas
                             </p>
-                            <div className="mt-2 flex items-center justify-between gap-1.5">
+                            <div className="mt-1.5 flex items-center justify-between gap-1">
                                 {quickActions.map(action => (
                                     <button
                                         key={action.label}
@@ -481,16 +527,16 @@ const CaseDetail: React.FC = () => {
                     </div>
                 </header>
 
-                <div className="grid grid-cols-1 gap-3 xl:grid-cols-3 xl:gap-4">
-                    <div className="space-y-3 xl:col-span-2">
+                <div className="grid grid-cols-1 gap-2.5 xl:grid-cols-3 xl:gap-3.5">
+                    <div className="space-y-2.5 xl:col-span-2">
                         <div className="border-b border-gray-200 dark:border-gray-700">
-                            <nav className="-mb-px flex space-x-6" aria-label="Tabs">
+                            <nav className="-mb-px flex space-x-5" aria-label="Tabs">
                                 {['Resumo', 'Atividades', 'Histórico'].map(tab => (
                                     <button
                                         key={tab}
                                         onClick={() => setActiveTab(tab)}
                                         className={cn(
-                                            'whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm',
+                                            'whitespace-nowrap py-2.5 px-1 border-b-2 font-medium text-sm',
                                             activeTab === tab
                                                 ? 'border-brand-blue text-brand-blue'
                                                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-400 hover:border-gray-300 dark:hover:border-gray-500'
@@ -504,13 +550,13 @@ const CaseDetail: React.FC = () => {
                         {renderTabContent()}
                     </div>
 
-                    <div className="space-y-3 xl:sticky xl:top-6">
+                    <div className="space-y-2.5 xl:sticky xl:top-6">
                         <Card className="bg-[#f9fafc] dark:bg-gray-900/70 border-gray-100/80">
-                            <CardHeader className="flex items-center justify-between px-3 py-2.5">
+                            <CardHeader className="flex items-center justify-between px-3 py-2">
                                 <CardTitle className="text-base font-medium">Outros processos do cliente</CardTitle>
                                 <Icons.Case className="w-5 h-5 text-gray-400" />
                             </CardHeader>
-                            <CardContent className="space-y-3 px-3 py-2.5 text-sm text-gray-600 dark:text-gray-300">
+                            <CardContent className="space-y-2.5 px-3 py-2 text-sm text-gray-600 dark:text-gray-300">
                                 {relatedCasesLoading ? (
                                     <div className="space-y-2">
                                         {Array.from({ length: 3 }).map((_, index) => (
@@ -524,9 +570,9 @@ const CaseDetail: React.FC = () => {
                                         Nenhum outro processo encontrado para este cliente.
                                     </p>
                                 ) : (
-                                    <ul className="space-y-3">
+                                    <ul className="space-y-2.5">
                                         {relatedCases.map(item => (
-                                            <li key={item.id} className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                                            <li key={item.id} className="rounded-lg border border-gray-200 p-2.5 dark:border-gray-700">
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div>
                                                         <Link to={`/app/processos/${item.id}`} className="text-sm font-semibold text-brand-blue hover:underline">
