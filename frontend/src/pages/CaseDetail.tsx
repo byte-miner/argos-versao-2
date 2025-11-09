@@ -229,13 +229,25 @@ const CaseDetail: React.FC = () => {
                             <CardHeader>
                                 <CardTitle>Dados do Processo</CardTitle>
                             </CardHeader>
-                            <CardContent className="grid grid-cols-2 gap-4 text-sm">
-                                <div className="dark:text-gray-300"><span className="font-semibold text-gray-600 dark:text-gray-400">Ação:</span> {caseData.action}</div>
-                                <div className="dark:text-gray-300"><span className="font-semibold text-gray-600 dark:text-gray-400">Número:</span> {caseData.caseNumber}</div>
-                                <div className="dark:text-gray-300"><span className="font-semibold text-gray-600 dark:text-gray-400">Juízo:</span> {caseData.court}</div>
-                                <div className="dark:text-gray-300"><span className="font-semibold text-gray-600 dark:text-gray-400">Valor da causa:</span> {formatCurrency(caseData.value)}</div>
-                                <div className="dark:text-gray-300"><span className="font-semibold text-gray-600 dark:text-gray-400">Distribuído em:</span> {formatDate(caseData.distributedDate)}</div>
-                                <div className="dark:text-gray-300"><span className="font-semibold text-gray-600 dark:text-gray-400">Criado em:</span> {formatDate(caseData.createdDate)}</div>
+                            <CardContent className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                                <div className="dark:text-gray-300">
+                                    <span className="font-semibold text-gray-600 dark:text-gray-400">Ação:</span> {caseData.action}
+                                </div>
+                                <div className="dark:text-gray-300">
+                                    <span className="font-semibold text-gray-600 dark:text-gray-400">Número:</span> {caseData.caseNumber}
+                                </div>
+                                <div className="dark:text-gray-300">
+                                    <span className="font-semibold text-gray-600 dark:text-gray-400">Juízo:</span> {caseData.court}
+                                </div>
+                                <div className="dark:text-gray-300">
+                                    <span className="font-semibold text-gray-600 dark:text-gray-400">Valor da causa:</span> {formatCurrency(caseData.value)}
+                                </div>
+                                <div className="dark:text-gray-300">
+                                    <span className="font-semibold text-gray-600 dark:text-gray-400">Distribuído em:</span> {formatDate(caseData.distributedDate)}
+                                </div>
+                                <div className="dark:text-gray-300">
+                                    <span className="font-semibold text-gray-600 dark:text-gray-400">Criado em:</span> {formatDate(caseData.createdDate)}
+                                </div>
                             </CardContent>
                         </Card>
                         <Card>
@@ -433,7 +445,6 @@ const CaseDetail: React.FC = () => {
                                         </button>
                                     ))}
                                 </div>
-                            </div>
                             </CardHeader>
                         </Card>
                         <Card className="border border-gray-200 bg-[#f9fafc] p-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-900/70">
