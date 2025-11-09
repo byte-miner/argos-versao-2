@@ -26,54 +26,7 @@ const CaseDetailSkeleton: React.FC = () => (
                 {Array.from({ length: 4 }).map((_, idx) => (
                     <Skeleton key={idx} className="h-9 w-9" />
                 ))}
-                        </div>
-
-                        <Card className="border border-gray-200 bg-white/95 p-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
-                            <CardHeader className="flex items-center justify-between border-none !p-0">
-                                <CardTitle className="text-base font-medium">Atendimentos relacionados</CardTitle>
-                                <Icons.Atendimentos className="w-5 h-5 text-gray-400" />
-                            </CardHeader>
-                            <CardContent className="mt-1.5 space-y-1.5 !p-0 text-sm text-gray-600 dark:text-gray-300">
-                                {relatedAttendancesLoading ? (
-                                    <div className="space-y-1.5">
-                                        {Array.from({ length: 3 }).map((_, index) => (
-                                            <Skeleton key={index} className="h-10 w-full" />
-                                        ))}
-                                    </div>
-                                ) : relatedAttendancesError ? (
-                                    <p className="text-sm text-red-500">{relatedAttendancesError}</p>
-                                ) : relatedAttendances.length === 0 ? (
-                                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                                        Nenhum atendimento relacionado encontrado.
-                                    </p>
-                                ) : (
-                                    <ul className="space-y-1.5">
-                                        {relatedAttendances.slice(0, 3).map(item => (
-                                            <li key={item.id} className="rounded-lg border border-gray-200 px-3 py-1.5 dark:border-gray-700">
-                                                <div className="flex items-start justify-between gap-3">
-                                                    <div>
-                                                        <Link to={`/app/atendimentos/${item.id}`} className="text-sm font-semibold text-brand-blue hover:underline">
-                                                            {item.title}
-                                                        </Link>
-                                                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400">
-                                                            <span>{formatDate(item.startDate)}</span>
-                                                            <span>{item.responsible}</span>
-                                                            <span className="inline-flex rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                                                                {item.status}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                    <Link to={`/app/atendimentos/${item.id}`} className="text-[11px] font-medium text-brand-blue hover:underline">
-                                                        Ver
-                                                    </Link>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </CardContent>
-                        </Card>
-                    </div>
+            </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2 space-y-4">
                 <div className="flex space-x-6 border-b">
