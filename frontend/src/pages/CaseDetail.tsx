@@ -11,7 +11,6 @@ import ContentWrapper from '../components/layout/ContentWrapper';
 import api from '../lib/api';
 import CommentsSection from '../components/comments/CommentsSection';
 import NewTaskModal from '../components/modals/NewTaskModal';
-import ContactInsightCard from '../components/contacts/ContactInsightCard';
 import { NewAttendanceModal } from '../components/modals/NewAttendanceModal';
 import NewContactModal from '../components/modals/NewContactModal';
 
@@ -427,13 +426,58 @@ const CaseDetail: React.FC = () => {
                                         className="group relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 transition hover:bg-brand-blue/10 hover:text-brand-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/60 dark:text-gray-200"
                                     >
                                         <action.icon className="h-5 w-5" />
-                                        <span className="pointer-events-none absolute bottom-full mb-1.5 hidden min-w-[110px] -translate-y-1 rounded-md bg-gray-900 px-2 py-1 text-[11px] font-medium text-white shadow-lg group-hover:flex">
+                                        <span className="pointer-events-none absolute bottom-full mb-1 min-w-[110px] translate-y-1 rounded-md bg-gray-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-y-0 group-hover:opacity-100">
                                             {action.label}
                                         </span>
                                     </button>
                                 ))}
                             </div>
                         </div>
+                        <Card className="border border-gray-200 bg-white/95 p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900/60">
+                            <CardHeader className="flex items-center justify-between border-none !p-0">
+                                <CardTitle className="text-base font-medium">Atendimentos relacionados</CardTitle>
+                                <Icons.Atendimentos className="w-5 h-5 text-gray-400" />
+                            </CardHeader>
+                            <CardContent className="mt-2 space-y-2 !p-0 text-sm text-gray-600 dark:text-gray-300">
+                                {relatedAttendancesLoading ? (
+                                    <div className="space-y-2">
+                                        {Array.from({ length: 3 }).map((_, index) => (
+                                            <Skeleton key={index} className="h-10 w-full" />
+                                        ))}
+                                    </div>
+                                ) : relatedAttendancesError ? (
+                                    <p className="text-sm text-red-500">{relatedAttendancesError}</p>
+                                ) : relatedAttendances.length === 0 ? (
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        Nenhum atendimento relacionado encontrado.
+                                    </p>
+                                ) : (
+                                    <ul className="space-y-2">
+                                        {relatedAttendances.map(item => (
+                                            <li key={item.id} className="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700">
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div>
+                                                        <Link to={`/app/atendimentos/${item.id}`} className="text-sm font-semibold text-brand-blue hover:underline">
+                                                            {item.title}
+                                                        </Link>
+                                                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                                                            <span>{formatDate(item.startDate)}</span>
+                                                            <span>{item.responsible}</span>
+                                                            <span className="inline-flex rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                                                                {item.status}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <Link to={`/app/atendimentos/${item.id}`} className="text-[11px] font-medium text-brand-blue hover:underline">
+                                                        Ver
+                                                    </Link>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </CardContent>
+                        </Card>
                     </div>
                 </header>
 
@@ -461,64 +505,6 @@ const CaseDetail: React.FC = () => {
                     </div>
 
                     <div className="space-y-3 xl:sticky xl:top-6">
-                        <ContactInsightCard
-                            contactId={caseData.contactId ?? caseData.contact?.id ?? null}
-                            initialContact={
-                                caseData.contact
-                                    ? {
-                                        ...caseData.contact,
-                                        email: caseData.contact.email ?? undefined,
-                                        phone: caseData.contact.phone ?? undefined,
-                                    }
-                                    : null
-                            }
-                        />
-                        <Card className="bg-[#f9fafc] dark:bg-gray-900/70 border-gray-100/80">
-                            <CardHeader className="flex items-center justify-between px-3 py-2.5">
-                                <CardTitle className="text-base font-medium">Atendimentos relacionados</CardTitle>
-                                <Icons.Atendimentos className="w-5 h-5 text-gray-400" />
-                            </CardHeader>
-                            <CardContent className="space-y-3 px-3 py-2.5 text-sm text-gray-600 dark:text-gray-300">
-                                {relatedAttendancesLoading ? (
-                                    <div className="space-y-2">
-                                        {Array.from({ length: 3 }).map((_, index) => (
-                                            <Skeleton key={index} className="h-12 w-full" />
-                                        ))}
-                                    </div>
-                                ) : relatedAttendancesError ? (
-                                    <p className="text-sm text-red-500">{relatedAttendancesError}</p>
-                                ) : relatedAttendances.length === 0 ? (
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                                        Nenhum atendimento relacionado encontrado.
-                                    </p>
-                                ) : (
-                                    <ul className="space-y-3">
-                                        {relatedAttendances.map(item => (
-                                            <li key={item.id} className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-                                                <div className="flex items-start justify-between gap-3">
-                                                    <div>
-                                                        <Link to={`/app/atendimentos/${item.id}`} className="text-sm font-semibold text-brand-blue hover:underline">
-                                                            {item.title}
-                                                        </Link>
-                                                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                                            <span>{formatDate(item.startDate)}</span>
-                                                            <span>{item.responsible}</span>
-                                                            <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                                                                {item.status}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                    <Link to={`/app/atendimentos/${item.id}`} className="text-xs font-medium text-brand-blue hover:underline">
-                                                        Detalhes
-                                                    </Link>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </CardContent>
-                        </Card>
-
                         <Card className="bg-[#f9fafc] dark:bg-gray-900/70 border-gray-100/80">
                             <CardHeader className="flex items-center justify-between px-3 py-2.5">
                                 <CardTitle className="text-base font-medium">Outros processos do cliente</CardTitle>
