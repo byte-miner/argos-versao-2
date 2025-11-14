@@ -229,8 +229,8 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
                 <form onSubmit={handleSubmit} className="flex flex-col">
                     <div className="flex items-center justify-between border-b dark:border-gray-800 px-6 py-4">
                         <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Novo atendimento</h2>
-                        <button type="button" onClick={onClose} className="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
-                            <Icons.XCircle className="w-5 h-5" />
+                        <button type="button" onClick={onClose} className="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors">
+                            <Icons.X className="w-5 h-5" />
                         </button>
                     </div>
 
@@ -324,7 +324,7 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Canal</label>
                                 <select
@@ -349,6 +349,9 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
                                     ))}
                                 </select>
                             </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Responsável</label>
                                 <select
@@ -373,9 +376,6 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
                                 </select>
                                 {usersError && <p className="mt-1 text-xs text-red-500">{usersError}</p>}
                             </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Valor (opcional)</label>
                                 <input
@@ -387,23 +387,24 @@ export const NewAttendanceModal: React.FC<NewAttendanceModalProps> = ({ open, on
                                     className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                                 />
                             </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Observações</label>
-                                <textarea
-                                    value={notes}
-                                    onChange={event => setNotes(event.target.value)}
-                                    placeholder="Registre o que foi tratado, compromissos e próximos passos"
-                                    className="w-full min-h-[96px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                />
-                                <MentionHelper
-                                    users={users}
-                                    query={mentionQuery}
-                                    onInsert={(alias) => setNotes(prev => insertMention(prev, alias))}
-                                />
-                                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                    Digite <span className="font-semibold">@</span> + a primeira letra para marcar um funcionário.
-                                </p>
-                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Observações</label>
+                            <textarea
+                                value={notes}
+                                onChange={event => setNotes(event.target.value)}
+                                placeholder="Registre o que foi tratado, compromissos e próximos passos"
+                                className="w-full min-h-[96px] resize-y rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-blue focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                            />
+                            <MentionHelper
+                                users={users}
+                                query={mentionQuery}
+                                onInsert={(alias) => setNotes(prev => insertMention(prev, alias))}
+                            />
+                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                Digite <span className="font-semibold">@</span> + a primeira letra para marcar um funcionário.
+                            </p>
                         </div>
 
                         {error && <p className="text-sm text-red-500">{error}</p>}

@@ -8,7 +8,7 @@ import { useAuth } from '../hooks/useAuth';
 const Login: React.FC = () => {
     const [passwordVisible, setPasswordVisible] = useState(false);
     const [email, setEmail] = useState('fernando.kerber@example.com');
-    const [password, setPassword] = useState('senha123');
+    const [password, setPassword] = useState('admin123');
     const [error, setError] = useState('');
     const [rememberMe, setRememberMe] = useState<boolean>(true);
     const [loading, setLoading] = useState(false);

@@ -44,13 +44,13 @@ const Toast: React.FC<ToastProps> = ({ id, title, description, variant = 'info',
                 {variant === 'error' && <Icons.AlertTriangle className="h-4 w-4" />}
             </span>
             <div className="flex-1 text-sm">
-                <p className="font-semibold leading-tight">{title}</p>
+                <p className="font-bold leading-tight">{title}</p>
                 {description && <p className="text-xs opacity-80">{description}</p>}
             </div>
             <button
                 type="button"
                 onClick={() => onDismiss(id)}
-                className="rounded-full p-1 text-sm opacity-70 transition hover:opacity-100"
+                className="p-1 text-sm opacity-70 hover:opacity-100 transition-opacity"
                 aria-label="Fechar notificação"
             >
                 <Icons.X className="h-4 w-4" />

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Button from '../components/ui/Button';
 import { Icons } from '../components/icons/Icons';
 import { FinancialTransaction } from '../types';
@@ -80,17 +80,39 @@ const FluxoDeCaixaView: React.FC<FluxoDeCaixaViewProps> = ({ financials }) => {
         <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {kpiCards.map(kpi => (
-                    <Card key={kpi.title}>
-                        <CardContent className="p-3 flex items-center">
-                            <div className="p-3 bg-gray-100 dark:bg-gray-700 rounded-lg mr-4">
-                                <kpi.icon className={cn('w-6 h-6 text-brand-blue', kpi.color)} />
-                            </div>
-                            <div>
-                                <p className="body-muted">{kpi.title}</p>
-                                <p className={cn('text-metric', kpi.value < 0 && 'text-red-600 dark:text-red-500')}>
-                                    {formatCurrency(kpi.value)}
-                                </p>
-                            </div>
+                    <Card key={kpi.title} className="h-full">
+                        <CardContent className="p-4 lg:p-5 rounded-md h-full flex flex-col min-h-[120px]">
+                            <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">{kpi.title}</p>
+                            <p className={cn('text-metric font-black leading-tight mt-2 flex-1', kpi.value < 0 && 'text-red-600 dark:text-red-500')}>
+                                {kpi.value < 0 ? (
+                                    <span className="inline-flex items-center">
+                                        <svg
+                                            className="w-4 h-4 mr-1"
+                                            viewBox="0 0 16 16"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                            <path
+                                                d="M2 6 L6 10 L9 7 L14 12"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            />
+                                            <path
+                                                d="M11 12 H14 V9"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            />
+                                        </svg>
+                                        {formatCurrency(Math.abs(kpi.value))}
+                                    </span>
+                                ) : (
+                                    formatCurrency(kpi.value)
+                                )}
+                            </p>
                         </CardContent>
                     </Card>
                 ))}
@@ -100,7 +122,7 @@ const FluxoDeCaixaView: React.FC<FluxoDeCaixaViewProps> = ({ financials }) => {
                     <CardHeader>
                         <CardTitle>Receitas por Categoria</CardTitle>
                     </CardHeader>
-                    <CardContent className="h-72">
+                    <CardContent className="h-64 sm:h-72">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
                                 <Pie
@@ -109,7 +131,7 @@ const FluxoDeCaixaView: React.FC<FluxoDeCaixaViewProps> = ({ financials }) => {
                                     nameKey="name"
                                     cx="50%"
                                     cy="50%"
-                                    outerRadius={80}
+                                    outerRadius="60%"
                                     labelLine={false}
                                     label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                                 >
@@ -118,7 +140,7 @@ const FluxoDeCaixaView: React.FC<FluxoDeCaixaViewProps> = ({ financials }) => {
                                     ))}
                                 </Pie>
                                 <Tooltip formatter={(value) => formatCurrency(value as number)} />
-                                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                                <Legend wrapperStyle={{ fontSize: '10px' }} />
                             </PieChart>
                         </ResponsiveContainer>
                     </CardContent>
@@ -127,13 +149,19 @@ const FluxoDeCaixaView: React.FC<FluxoDeCaixaViewProps> = ({ financials }) => {
                     <CardHeader>
                         <CardTitle>Maiores Clientes Pagadores</CardTitle>
                     </CardHeader>
-                    <CardContent className="h-72">
+                    <CardContent className="h-64 sm:h-72">
                         <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={topClients} layout="vertical" margin={{ left: 100 }}>
+                            <BarChart data={topClients} layout="vertical" margin={{ left: 60, right: 10 }}>
+                                <defs>
+                                    <linearGradient id="gradTopClients" x1="1" y1="0" x2="0" y2="0">
+                                        <stop offset="0%" stopColor="#818cf8" stopOpacity="0.95" />
+                                        <stop offset="100%" stopColor="#818cf8" stopOpacity="0.6" />
+                                    </linearGradient>
+                                </defs>
                                 <XAxis type="number" hide />
-                                <YAxis type="category" dataKey="name" width={100} tick={{ fontSize: 12, fill: 'currentColor' }} />
+                                <YAxis type="category" dataKey="name" width={60} tick={{ fontSize: 10, fill: 'currentColor' }} />
                                 <Tooltip formatter={(value) => formatCurrency(value as number)} />
-                                <Bar dataKey="value" fill="#818cf8" radius={[0, 4, 4, 0]} />
+                                <Bar dataKey="value" fill="url(#gradTopClients)" stroke="#818cf8" strokeWidth={1.5} radius={[0, 4, 4, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </CardContent>
@@ -153,7 +181,34 @@ const FluxoDeCaixaView: React.FC<FluxoDeCaixaViewProps> = ({ financials }) => {
                                         <span className="dark:text-gray-300">{t.description}</span>
                                     </div>
                                     <span className={cn('font-semibold', t.type === 'Receita' ? 'text-green-600' : 'text-red-600')}>
-                                        {formatCurrency(t.value)}
+                                        {t.value < 0 ? (
+                                            <span className="inline-flex items-center">
+                                                <svg
+                                                    className="w-4 h-4 mr-1"
+                                                    viewBox="0 0 16 16"
+                                                    fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                >
+                                                    <path
+                                                        d="M2 6 L6 10 L9 7 L14 12"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    />
+                                                    <path
+                                                        d="M11 12 H14 V9"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    />
+                                                </svg>
+                                                {formatCurrency(Math.abs(t.value))}
+                                            </span>
+                                        ) : (
+                                            formatCurrency(t.value)
+                                        )}
                                     </span>
                                 </li>
                             ))}
@@ -191,6 +246,8 @@ const Financial: React.FC = () => {
     const [financials, setFinancials] = useState<FinancialTransaction[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [subTabDropdownOpen, setSubTabDropdownOpen] = useState(false);
+    const subTabDropdownRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         let active = true;
@@ -222,41 +279,59 @@ const Financial: React.FC = () => {
         };
     }, []);
 
+    // Close sub-tab dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (subTabDropdownRef.current && !subTabDropdownRef.current.contains(event.target as Node)) {
+                setSubTabDropdownOpen(false);
+            }
+        };
+
+        if (subTabDropdownOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [subTabDropdownOpen]);
+
     const renderLancamentos = () => (
-        <Card>
+        <Card className='p-4'>
             <CardContent>
-                <div className="flex justify-between items-center py-4 border-b dark:border-gray-700">
-                    <div className="flex items-center space-x-2">
-                        <div className="relative flex-grow w-80">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 py-3 sm:py-4 border-b dark:border-gray-700">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:space-x-2 flex-1">
+                        <div className="relative flex-grow w-full sm:w-80">
                             <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                             <input
                                 type="text"
                                 placeholder="Encontre um lançamento"
-                                className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none"
+                                className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-700 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none"
                             />
                         </div>
-                        <Button variant="secondary" className="font-normal border bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                        <Button variant="secondary" className="font-normal border bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 whitespace-nowrap text-xs sm:text-sm">
                             1 CONTA(S)
                         </Button>
                     </div>
-                    <div className="flex items-center space-x-2">
-                        <Button variant="secondary" className="font-normal border bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+                    <div className="flex items-center justify-end sm:justify-start gap-2">
+                        <Button variant="secondary" className="font-normal border bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 text-xs sm:text-sm px-2 sm:px-3">
                             HOJE
                         </Button>
-                        <Button variant="ghost" className="p-2 border rounded-md dark:border-gray-600">
-                            <Icons.ChevronsLeft className="w-5 h-5" />
+                        <Button variant="ghost" className="p-1.5 sm:p-2 border rounded-md dark:border-gray-600">
+                            <Icons.ChevronsLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                         </Button>
-                        <Button variant="ghost" className="p-2 border rounded-md dark:border-gray-600">
-                            <Icons.ChevronsRight className="w-5 h-5" />
+                        <Button variant="ghost" className="p-1.5 sm:p-2 border rounded-md dark:border-gray-600">
+                            <Icons.ChevronsRight className="w-4 h-4 sm:w-5 sm:h-5" />
                         </Button>
-                        <Button variant="ghost" className="p-2 border rounded-md dark:border-gray-600">
-                            <Icons.Printer className="w-5 h-5" />
+                        <Button variant="ghost" className="p-1.5 sm:p-2 border rounded-md dark:border-gray-600">
+                            <Icons.Printer className="w-4 h-4 sm:w-5 sm:h-5" />
                         </Button>
                     </div>
                 </div>
 
-                <div className="flex items-center justify-between py-4">
-                    <div className="flex space-x-1 bg-gray-200 dark:bg-gray-900 p-1 rounded-md">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-3 sm:py-4">
+                    {/* Desktop: Button Group */}
+                    <div className="hidden md:flex space-x-1 bg-gray-200 dark:bg-gray-800 p-1 rounded-md">
                         {['Todos', 'A pagar / A receber', 'Pagos e recebidos'].map(tab => (
                             <button
                                 key={tab}
@@ -267,7 +342,44 @@ const Financial: React.FC = () => {
                             </button>
                         ))}
                     </div>
-                    <Button variant="secondary" className="font-normal border bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+
+                    {/* Mobile: Dropdown */}
+                    <div className="relative md:hidden" ref={subTabDropdownRef}>
+                        <button
+                            type="button"
+                            onClick={() => setSubTabDropdownOpen(!subTabDropdownOpen)}
+                            className="w-full flex items-center justify-between gap-2 rounded-md bg-gray-200 dark:bg-gray-900 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-700"
+                        >
+                            <span>{activeSubTab}</span>
+                            <Icons.ChevronDown className={cn(
+                                "w-4 h-4 transition-transform duration-200",
+                                subTabDropdownOpen && 'rotate-180'
+                            )} />
+                        </button>
+                        {subTabDropdownOpen && (
+                            <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-50 overflow-hidden animate-fade-in">
+                                {['Todos', 'A pagar / A receber', 'Pagos e recebidos'].map(tab => (
+                                    <button
+                                        key={tab}
+                                        onClick={() => {
+                                            setActiveSubTab(tab);
+                                            setSubTabDropdownOpen(false);
+                                        }}
+                                        className={cn(
+                                            'w-full text-left px-4 py-3 text-sm font-medium transition-colors border-b border-gray-100 dark:border-gray-700 last:border-b-0',
+                                            activeSubTab === tab
+                                                ? 'bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100'
+                                                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                                        )}
+                                    >
+                                        {tab}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    <Button variant="secondary" className="font-normal border bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 text-xs sm:text-sm w-full sm:w-auto">
                         EXPANDIR TODOS
                     </Button>
                 </div>
@@ -275,42 +387,120 @@ const Financial: React.FC = () => {
                 {error ? (
                     <div className="py-10 text-center text-sm text-red-500">{error}</div>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm text-left">
-                            <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-light-gray dark:bg-gray-700">
-                                <tr>
-                                    <th className="p-2">DATA</th>
-                                    <th className="p-2">TIPO</th>
-                                    <th className="p-2">RECEBIDO DE/PAGO PARA</th>
-                                    <th className="p-2">DESCRIÇÃO</th>
-                                    <th className="p-2">CATEGORIA</th>
-                                    <th className="p-2">BOLETO</th>
-                                    <th className="p-2 text-right">VALOR</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {financials.map(item => (
-                                    <tr
-                                        key={item.id}
-                                        className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50"
-                                    >
-                                        <td className="p-2 dark:text-gray-300">{formatDate(item.date)}</td>
-                                        <td className="p-2">{item.type === 'Receita' ? <span className="text-green-500">↑</span> : <span className="text-red-500">↓</span>}</td>
-                                        <td className="p-2 dark:text-gray-300">-</td>
-                                        <td className="p-2 font-medium text-gray-800 dark:text-gray-200">{item.description}</td>
-                                        <td className="p-2">
-                                            <span className="text-xs bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300 px-2 py-1 rounded-full">
-                                                {item.category}
-                                            </span>
-                                        </td>
-                                        <td className="p-2 text-center dark:text-gray-300">-</td>
-                                        <td className={cn('p-2 font-medium text-right', item.value > 0 ? 'text-green-600' : 'text-red-600')}>
-                                            {formatCurrency(item.value)}
-                                        </td>
+                    <div className="overflow-x-auto rounded-lg -mx-2 sm:mx-0">
+                        <div className="min-w-[600px] sm:min-w-0">
+                            <table className="w-full text-sm text-left">
+                                <thead className="text-xs text-gray-400 dark:text-gray-400 bg-gray-200/50 dark:bg-gray-700">
+                                    <tr>
+                                        <th className="p-1.5 sm:p-2 whitespace-nowrap">DATA</th>
+                                        <th className="p-1.5 sm:p-2 whitespace-nowrap">TIPO</th>
+                                        <th className="p-1.5 sm:p-2 whitespace-nowrap hidden md:table-cell">RECEBIDO DE/PAGO PARA</th>
+                                        <th className="p-1.5 sm:p-2 whitespace-nowrap">DESCRIÇÃO</th>
+                                        <th className="p-1.5 sm:p-2 whitespace-nowrap">CATEGORIA</th>
+                                        <th className="p-1.5 sm:p-2 whitespace-nowrap hidden lg:table-cell">BOLETO</th>
+                                        <th className="p-1.5 sm:p-2 text-right whitespace-nowrap">VALOR</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {financials.map((item, index) => (
+                                        <tr
+                                            key={item.id}
+                                            className={cn(
+                                                "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50",
+                                                index < financials.length - 1 && "border-b dark:border-gray-700"
+                                            )}
+                                        >
+                                            <td className="p-1.5 sm:p-2 dark:text-gray-300 text-xs sm:text-sm">{formatDate(item.date)}</td>
+                                            <td className="p-1.5 sm:p-2 text-center">
+                                                {item.type === 'Receita' ? (
+                                                    <svg
+                                                        className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-600"
+                                                        viewBox="0 0 16 16"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2 10 L6 6 L9 9 L14 4"
+                                                            stroke="currentColor"
+                                                            strokeWidth="2"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M11 4 H14 V7"
+                                                            stroke="currentColor"
+                                                            strokeWidth="2"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                        />
+                                                    </svg>
+                                                ) : (
+                                                    <svg
+                                                        className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-600"
+                                                        viewBox="0 0 16 16"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2 6 L6 10 L9 7 L14 12"
+                                                            stroke="currentColor"
+                                                            strokeWidth="2"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M11 12 H14 V9"
+                                                            stroke="currentColor"
+                                                            strokeWidth="2"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                        />
+                                                    </svg>
+                                                )}
+                                            </td>
+                                            <td className="p-1.5 sm:p-2 dark:text-gray-300 hidden md:table-cell text-xs sm:text-sm"></td>
+                                            <td className="p-1.5 sm:p-2 text-gray-800 dark:text-gray-300 text-xs sm:text-sm">{item.description}</td>
+                                            <td className="p-1.5 sm:p-2">
+                                                <span className="text-[10px] sm:text-xs bg-brand-blue/20 text-brand-blue dark:text-gray-300 dark:bg-brand-blue/80 dark:text-brand-blue/70 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-sm">
+                                                    {item.category}
+                                                </span>
+                                            </td>
+                                            <td className="p-1.5 sm:p-2 text-center dark:text-gray-300 hidden lg:table-cell text-xs sm:text-sm"></td>
+                                            <td className={cn('p-1.5 sm:p-2 font-medium text-right text-xs sm:text-sm', item.value > 0 ? 'text-green-600' : 'text-red-600')}>
+                                                {item.value < 0 ? (
+                                                    <span className="inline-flex items-center">
+                                                        <svg
+                                                            className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-0.5 sm:mr-1"
+                                                            viewBox="0 0 16 16"
+                                                            fill="none"
+                                                            xmlns="http://www.w3.org/2000/svg"
+                                                        >
+                                                            <path
+                                                                d="M2 6 L6 10 L9 7 L14 12"
+                                                                stroke="currentColor"
+                                                                strokeWidth="2"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            />
+                                                            <path
+                                                                d="M11 12 H14 V9"
+                                                                stroke="currentColor"
+                                                                strokeWidth="2"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            />
+                                                        </svg>
+                                                        {formatCurrency(Math.abs(item.value))}
+                                                    </span>
+                                                ) : (
+                                                    formatCurrency(item.value)
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 )}
             </CardContent>
@@ -344,32 +534,35 @@ const Financial: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-4">
-                <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                        <h2 className="heading-2">Financeiro</h2>
-                        <Button variant="primary" className="px-4 py-2">ADICIONAR LANÇAMENTO</Button>
+            <div className="p-2 sm:p-4">
+                <div className="space-y-3 sm:space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                        <h2 className="heading-2 text-xl sm:text-2xl">Financeiro</h2>
+                        <Button variant="primary" className="px-3 sm:px-4 py-2 text-xs sm:text-sm w-full sm:w-auto">
+                            <span className="hidden sm:inline">ADICIONAR LANÇAMENTO</span>
+                            <span className="sm:hidden">ADICIONAR</span>
+                        </Button>
                     </div>
 
-                    <Card className="p-4 bg-blue-50 dark:bg-indigo-900/30 border-blue-200 dark:border-indigo-800">
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm text-blue-800 dark:text-blue-200">
+                    <Card className="p-3 sm:p-4 bg-blue-100 dark:bg-indigo-900/30">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <p className="text-xs sm:text-sm text-blue-800 dark:text-blue-200">
                                 Oba, você já usou o módulo financeiro! Continue assim, desfrute dos benefícios e aproveite os dias gratuitos que ainda restam. Ou, se desejar, contrate um plano para ter acesso definitivo.
                             </p>
-                            <Button variant="secondary" className="bg-white dark:bg-gray-800 border-blue-300 dark:border-blue-600 text-blue-800 dark:text-blue-200 font-semibold px-4">
+                            <Button variant="secondary" className="bg-white dark:bg-gray-800 border-blue-300 dark:border-blue-600 text-blue-800 dark:text-blue-200 font-semibold px-3 sm:px-4 text-xs sm:text-sm whitespace-nowrap w-full sm:w-auto">
                                 CONHECER PLANOS
                             </Button>
                         </div>
                     </Card>
 
-                    <div className="border-b border-gray-200 dark:border-gray-700">
-                        <nav className="-mb-px flex space-x-6" aria-label="Tabs">
+                    <div className="border-b border-gray-200 dark:border-gray-700 overflow-x-auto scrollbar-hide">
+                        <nav className="-mb-px flex space-x-4 sm:space-x-6 min-w-max sm:min-w-0" aria-label="Tabs">
                             {['Lançamentos', 'Faturas', 'Fluxo de caixa', 'Configurações'].map(tab => (
                                 <button
                                     key={tab}
                                     onClick={() => setActiveMainTab(tab)}
                                     className={cn(
-                                        'whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm',
+                                        'whitespace-nowrap py-2 sm:py-3 px-1 border-b-2 font-medium text-xs sm:text-sm',
                                         activeMainTab === tab
                                             ? 'border-brand-blue text-brand-blue'
                                             : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-400 hover:border-gray-300 dark:hover:border-gray-500'

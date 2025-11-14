@@ -417,7 +417,7 @@ const TaskDetail: React.FC = () => {
                 meta: task.atendimento.status,
                 to: '/app/atendimentos',
                 actionLabel: 'Abrir atendimentos',
-                icon: <Icons.Atendimentos className="w-4 h-4 text-purple-500" />,
+                icon: <Icons.Atendimentos className="w-4 h-4 text-brand-blue" />,
             });
         }
 
@@ -544,7 +544,7 @@ const TaskDetail: React.FC = () => {
         <ContentWrapper>
             <div className="p-4 space-y-4 font-['Plus Jakarta Sans','Inter',sans-serif] tracking-[0.01em]">
                 <header className="space-y-4 font-['Plus Jakarta Sans','Inter',sans-serif] tracking-[0.01em]">
-                    <div className="rounded-[10px] border border-gray-200 bg-white/95 p-4 shadow-[0_4px_12px_rgba(0,0,0,0.06)] dark:border-gray-700 dark:bg-gray-900/90 md:p-6">
+                    <div className="rounded-[10px] border border-gray-200 bg-white/95 p-4 shadow-[0_4px_12px_rgba(0,0,0,0.06)] dark:border-gray-700 dark:bg-gray-900 md:p-6">
                         <div className="flex flex-col gap-4">
                             <button
                                 type="button"

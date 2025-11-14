@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Button from '../components/ui/Button';
 import { Icons } from '../components/icons/Icons';
 import { DocumentTemplate } from '../types';
@@ -11,12 +11,12 @@ import api from '../lib/api';
 
 type Category = 'Todos' | DocumentTemplate['category'];
 
-const categoryConfig: Record<DocumentTemplate['category'], { icon: keyof typeof Icons; color: string }> = {
-    Contrato: { icon: 'Documentos', color: 'text-blue-500' },
-    Procuração: { icon: 'FilePlus', color: 'text-green-500' },
-    Notificação: { icon: 'Publicacoes', color: 'text-yellow-500' },
-    Petição: { icon: 'Processos', color: 'text-red-500' },
-    Declaração: { icon: 'Paperclip', color: 'text-purple-500' },
+const categoryConfig: Record<DocumentTemplate['category'], { icon: keyof typeof Icons; iconBg: string }> = {
+    Contrato: { icon: 'Documentos', iconBg: 'bg-blue-500' },
+    Procuração: { icon: 'FilePlus', iconBg: 'bg-emerald-500' },
+    Notificação: { icon: 'Publicacoes', iconBg: 'bg-yellow-500' },
+    Petição: { icon: 'Processos', iconBg: 'bg-red-500' },
+    Declaração: { icon: 'Paperclip', iconBg: 'bg-brand-blue' },
 };
 
 const DocumentCardSkeleton: React.FC = () => (
@@ -45,6 +45,8 @@ const Documentos: React.FC = () => {
     const [activeFilter, setActiveFilter] = useState<Category>('Todos');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+    const categoryDropdownRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         let active = true;
@@ -76,6 +78,23 @@ const Documentos: React.FC = () => {
         };
     }, []);
 
+    // Close category dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (categoryDropdownRef.current && !categoryDropdownRef.current.contains(event.target as Node)) {
+                setCategoryDropdownOpen(false);
+            }
+        };
+
+        if (categoryDropdownOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [categoryDropdownOpen]);
+
     const categories: Category[] = ['Todos', 'Contrato', 'Procuração', 'Notificação', 'Petição', 'Declaração'];
 
     const filteredTemplates = useMemo(() => {
@@ -92,8 +111,12 @@ const Documentos: React.FC = () => {
 
     const getCategoryIcon = (category: DocumentTemplate['category']) => {
         const IconComponent = Icons[categoryConfig[category].icon];
-        const color = categoryConfig[category].color;
-        return <IconComponent className={`w-8 h-8 ${color}`} />;
+        const iconBg = categoryConfig[category].iconBg;
+        return (
+            <div className={`w-10 h-10 rounded-lg ${iconBg} flex items-center justify-center`}>
+                <IconComponent className="w-6 h-6 text-white" />
+            </div>
+        );
     };
 
     const renderContent = () => {
@@ -119,38 +142,38 @@ const Documentos: React.FC = () => {
 
         if (filteredTemplates.length === 0) {
             return (
-                <div className="text-center py-16 text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 rounded-lg border dark:border-gray-700">
-                    <Icons.Documentos className="w-12 h-12 mx-auto mb-4 text-gray-300 dark:text-gray-600" />
-                    <h3 className="text-lg font-medium">Nenhum modelo encontrado</h3>
-                    <p>Tente ajustar sua busca ou filtros.</p>
+                <div className="text-center py-8 sm:py-16 text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 rounded-lg border dark:border-gray-700">
+                    <Icons.Documentos className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4 text-gray-300 dark:text-gray-600" />
+                    <h3 className="text-base sm:text-lg font-medium">Nenhum modelo encontrado</h3>
+                    <p className="text-sm sm:text-base">Tente ajustar sua busca ou filtros.</p>
                 </div>
             );
         }
 
         return (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 {filteredTemplates.map((template: DocumentTemplate) => (
-                    <Card key={template.id} className="flex flex-col hover:shadow-md transition-shadow">
-                        <CardHeader className="flex-row items-start gap-4 space-y-0">
-                            <div className="p-3 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                    <Card key={template.id} className="flex flex-col hover:shadow-md transition-shadow border-gray-300">
+                        <CardHeader className="flex-row items-start gap-2 sm:gap-4 space-y-0 p-3 sm:p-4">
+                            <div className="flex-shrink-0">
                                 {getCategoryIcon(template.category)}
                             </div>
-                            <div className="flex-1">
-                                <CardTitle className="text-base text-brand-blue cursor-pointer hover:underline">{template.title}</CardTitle>
-                                <p className="text-xs text-gray-500 dark:text-gray-400">{template.category}</p>
+                            <div className="flex-1 min-w-0">
+                                <CardTitle className="text-sm sm:text-base text-brand-blue cursor-pointer hover:underline truncate">{template.title}</CardTitle>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{template.category}</p>
                             </div>
-                            <Button variant="ghost" className="p-1 h-auto -mr-2 -mt-2">
+                            <Button variant="ghost" className="p-1 h-auto -mr-2 -mt-2 flex-shrink-0">
                                 <Icons.MoreVertical className="w-4 h-4" />
                             </Button>
                         </CardHeader>
-                        <CardContent className="flex-grow">
-                            <p className="text-sm text-gray-600 dark:text-gray-300">{template.description}</p>
+                        <CardContent className="flex-grow p-3 sm:p-4 pt-0">
+                            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 line-clamp-2">{template.description}</p>
                         </CardContent>
-                        <div className="p-4 border-t dark:border-gray-700 flex justify-between items-center text-xs text-gray-500 dark:text-gray-400">
-                            <span>Atualizado em: {formatDate(template.lastUpdated)}</span>
-                            <div className="flex items-center space-x-2">
-                                <Button variant="secondary" className="text-xs px-2 py-1 h-auto font-normal">Editar</Button>
-                                <Button variant="primary" className="text-xs px-2 py-1 h-auto font-normal">Usar</Button>
+                        <div className="p-3 sm:p-4 border-t dark:border-gray-700 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                            <span className="text-[10px] sm:text-xs">Atualizado em: {formatDate(template.lastUpdated)}</span>
+                            <div className="flex items-center gap-2 w-full sm:w-auto">
+                                <Button variant="secondary" className="text-xs px-2 sm:px-3 py-1 h-auto font-normal flex-1 sm:flex-initial">Editar</Button>
+                                <Button variant="primary" className="text-xs px-2 sm:px-3 py-1 h-auto font-normal flex-1 sm:flex-initial">Usar</Button>
                             </div>
                         </div>
                     </Card>
@@ -161,44 +184,81 @@ const Documentos: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-4">
-                <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                        <h2 className="heading-2">Modelos de Documentos</h2>
-                        <div className="flex items-center space-x-2">
-                            <Button variant="primary" className="px-4 py-2">
-                                <Icons.Plus className="w-4 h-4 mr-2" />
-                                CRIAR MODELO
-                            </Button>
-                        </div>
+            <div className="p-2 sm:p-4">
+                <div className="space-y-3 sm:space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                        <h2 className="heading-2 text-xl sm:text-2xl">Modelos de Documentos</h2>
+                        <Button variant="primary" className="px-3 sm:px-4 py-2 text-xs sm:text-sm w-full sm:w-auto">
+                            <Icons.Plus className="w-4 h-4 mr-2" />
+                            <span className="hidden sm:inline">CRIAR MODELO</span>
+                            <span className="sm:hidden">CRIAR</span>
+                        </Button>
                     </div>
 
                     <Card>
-                        <CardContent className="p-3">
-                            <div className="flex items-center space-x-2">
-                                <div className="relative flex-grow">
+                        <CardContent className="p-2 sm:p-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                                <div className="relative flex-grow w-full">
                                     <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                                     <input
                                         type="text"
                                         placeholder="Pesquisar por título ou descrição..."
-                                        className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none"
+                                        className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-700 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none"
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
                                     />
                                 </div>
-                                <div className="flex space-x-1 bg-gray-100 dark:bg-gray-900 p-1 rounded-md">
+                                
+                                {/* Desktop: Button Group */}
+                                <div className="hidden md:flex space-x-1 bg-gray-200 dark:bg-gray-900 p-1 rounded-md flex-shrink-0">
                                     {categories.map(cat => (
                                         <button
                                             key={cat}
                                             onClick={() => setActiveFilter(cat)}
                                             className={cn(
-                                                'px-3 py-1 text-sm rounded-md',
+                                                'px-2 sm:px-3 py-1 text-xs sm:text-sm rounded-md whitespace-nowrap',
                                                 activeFilter === cat ? 'bg-white dark:bg-gray-700 shadow' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700/50'
                                             )}
                                         >
                                             {cat}
                                         </button>
                                     ))}
+                                </div>
+
+                                {/* Mobile: Dropdown */}
+                                <div className="relative md:hidden" ref={categoryDropdownRef}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCategoryDropdownOpen(!categoryDropdownOpen)}
+                                        className="w-full flex items-center justify-between gap-2 rounded-md bg-gray-200 dark:bg-gray-900 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-700"
+                                    >
+                                        <span>{activeFilter}</span>
+                                        <Icons.ChevronDown className={cn(
+                                            "w-4 h-4 transition-transform duration-200",
+                                            categoryDropdownOpen && 'rotate-180'
+                                        )} />
+                                    </button>
+                                    {categoryDropdownOpen && (
+                                        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-50 overflow-hidden animate-fade-in max-h-60 overflow-y-auto">
+                                            {categories.map(cat => (
+                                                <button
+                                                    key={cat}
+                                                    onClick={() => {
+                                                        setActiveFilter(cat);
+                                                        setCategoryDropdownOpen(false);
+                                                    }}
+                                                    className={cn(
+                                                        'w-full text-left px-4 py-3 text-sm font-medium transition-colors border-b border-gray-100 dark:border-gray-700 last:border-b-0',
+                                                        activeFilter === cat
+                                                            ? 'bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100'
+                                                            : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                                                    )}
+                                                >
+                                                    {cat}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </CardContent>

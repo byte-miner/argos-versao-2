@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import { Task, User } from '../types';
@@ -92,6 +93,18 @@ const formatTaskDate = (value: string | null) => {
     });
 };
 
+const formatTableDate = (value: string | null) => {
+    const parsed = parseTaskDate(value);
+    if (!parsed) {
+        return '-';
+    }
+    return parsed.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    });
+};
+
 const buildTaskUpdatePayload = (
     task: Task,
     overrides: Partial<TaskUpdatePayload> = {}
@@ -132,7 +145,7 @@ const statsHighlights = [
         label: 'Horas registradas (30d)',
         value: '0h',
         icon: Icons.Indicadores,
-        tone: 'bg-purple-50 text-purple-700 dark:bg-purple-900/40 dark:text-purple-200',
+        tone: 'bg-brand-blue/10 text-brand-blue dark:bg-brand-blue/40 dark:text-brand-blue/80',
     },
 ];
 
@@ -220,7 +233,7 @@ const ReassignModal: React.FC<ReassignModalProps> = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-full p-1 text-gray-400 transition hover:text-gray-600 dark:hover:text-gray-200"
+                        className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
                         aria-label="Fechar modal"
                     >
                         <Icons.X className="h-5 w-5" />
@@ -446,7 +459,7 @@ const Dashboard: React.FC = () => {
                 label: task.atendimento.title,
                 to: `/app/atendimentos`,
                 icon: <Icons.Atendimentos className="w-3.5 h-3.5" />,
-                tone: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-200',
+                tone: 'bg-brand-blue/20 text-brand-blue dark:bg-brand-blue/40 dark:text-brand-blue/80',
             });
         }
 
@@ -484,12 +497,162 @@ const Dashboard: React.FC = () => {
                     </div>
 
                     <div className="space-y-6">
-                        <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm dark:border-gray-700 dark:bg-gray-900/90">
+                        {/* KPI Cards Section */}
+                        <Card className="rounded-2xl border-2 border-gray-200 bg-white/90 shadow-sm dark:border-[#1C222D] dark:bg-gray-900">
+                            <CardContent className="p-6">
+                                <div className="flex flex-wrap gap-4 lg:gap-6">
+                                    <Card className="flex-1 min-w-[200px] rounded-lg border border-gray-200/80 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
+                                        <CardHeader className="flex items-center justify-between border-b-0 p-4 pb-0">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-2.5 h-2.5 rounded-full bg-brand-blue flex-shrink-0"></div>
+                                                <CardTitle className="text-sm font-semibold text-gray-900 dark:text-gray-100">Tarefas Concluídas</CardTitle>
+                                            </div>
+                                            <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                                <Icons.MoreHorizontal className="w-4 h-4" />
+                                            </button>
+                                        </CardHeader>
+                                        <CardContent className="p-4 pt-3">
+                                            <div className="flex items-center justify-between mb-2">
+                                                <p className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-gray-100">
+                                                    125,450
+                                                </p>
+                                                <div className="flex items-center gap-1 bg-green-100 dark:bg-green-900/30 rounded-md px-2 py-1">
+                                                    <svg className="w-3.5 h-3.5 text-green-600 dark:text-green-400" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M2 10 L6 6 L9 9 L14 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                        <path d="M11 4 H14 V7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                    </svg>
+                                                    <span className="text-xs font-semibold text-green-600 dark:text-green-400">20%</span>
+                                                </div>
+                                            </div>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                Tarefas finalizadas no último mês
+                                            </p>
+                                        </CardContent>
+                                    </Card>
+
+                                    <Card className="flex-1 min-w-[200px] rounded-lg border border-gray-200/80 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
+                                        <CardHeader className="flex items-center justify-between border-b-0 p-4 pb-0">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-2.5 h-2.5 rounded-full bg-brand-blue flex-shrink-0"></div>
+                                                <CardTitle className="text-sm font-semibold text-gray-900 dark:text-gray-100">Tarefas em Progresso</CardTitle>
+                                            </div>
+                                            <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                                <Icons.MoreHorizontal className="w-4 h-4" />
+                                            </button>
+                                        </CardHeader>
+                                        <CardContent className="p-4 pt-3">
+                                            <div className="flex items-center justify-between mb-2">
+                                                <p className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-gray-100">
+                                                    1,200
+                                                </p>
+                                                <div className="flex items-center gap-1 bg-green-100 dark:bg-green-900/30 rounded-md px-2 py-1">
+                                                    <svg className="w-3.5 h-3.5 text-green-600 dark:text-green-400" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M2 10 L6 6 L9 9 L14 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                        <path d="M11 4 H14 V7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                    </svg>
+                                                    <span className="text-xs font-semibold text-green-600 dark:text-green-400">20%</span>
+                                                </div>
+                                            </div>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                Atualmente em trabalho
+                                            </p>
+                                        </CardContent>
+                                    </Card>
+
+                                    <Card className="flex-1 min-w-[200px] rounded-lg border border-gray-200/80 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
+                                        <CardHeader className="flex items-center justify-between border-b-0 p-4 pb-0">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-2.5 h-2.5 rounded-full bg-brand-blue flex-shrink-0"></div>
+                                                <CardTitle className="text-sm font-semibold text-gray-900 dark:text-gray-100">Aprovações Pendentes</CardTitle>
+                                            </div>
+                                            <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                                <Icons.MoreHorizontal className="w-4 h-4" />
+                                            </button>
+                                        </CardHeader>
+                                        <CardContent className="p-4 pt-3">
+                                            <div className="flex items-center justify-between mb-2">
+                                                <p className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-gray-100">
+                                                    450
+                                                </p>
+                                                <div className="flex items-center gap-1 bg-green-100 dark:bg-green-900/30 rounded-md px-2 py-1">
+                                                    <svg className="w-3.5 h-3.5 text-green-600 dark:text-green-400" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M2 10 L6 6 L9 9 L14 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                        <path d="M11 4 H14 V7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                    </svg>
+                                                    <span className="text-xs font-semibold text-green-600 dark:text-green-400">20%</span>
+                                                </div>
+                                            </div>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                Tarefas aguardando revisão
+                                            </p>
+                                        </CardContent>
+                                    </Card>
+
+                                    <Card className="flex-1 min-w-[200px] rounded-lg border border-gray-200/80 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
+                                        <CardHeader className="flex items-center justify-between border-b-0 p-4 pb-0">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-2.5 h-2.5 rounded-full bg-brand-blue flex-shrink-0"></div>
+                                                <CardTitle className="text-sm font-semibold text-gray-900 dark:text-gray-100">Tarefas Atrasadas</CardTitle>
+                                            </div>
+                                            <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                                <Icons.MoreHorizontal className="w-4 h-4" />
+                                            </button>
+                                        </CardHeader>
+                                        <CardContent className="p-4 pt-3">
+                                            <div className="flex items-center justify-between mb-2">
+                                                <p className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-gray-100">
+                                                    12
+                                                </p>
+                                                <div className="flex items-center gap-1 bg-green-100 dark:bg-green-900/30 rounded-md px-2 py-1">
+                                                    <svg className="w-3.5 h-3.5 text-green-600 dark:text-green-400" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M2 10 L6 6 L9 9 L14 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                        <path d="M11 4 H14 V7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                    </svg>
+                                                    <span className="text-xs font-semibold text-green-600 dark:text-green-400">20%</span>
+                                                </div>
+                                            </div>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                Prazos perdidos este mês
+                                            </p>
+                                        </CardContent>
+                                    </Card>
+
+                                    <Card className="flex-1 min-w-[200px] rounded-lg border border-gray-200/80 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
+                                        <CardHeader className="flex items-center justify-between border-b-0 p-4 pb-0">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-2.5 h-2.5 rounded-full bg-brand-blue flex-shrink-0"></div>
+                                                <CardTitle className="text-sm font-semibold text-gray-900 dark:text-gray-100">Novas Tarefas Atribuídas</CardTitle>
+                                            </div>
+                                            <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                                <Icons.MoreHorizontal className="w-4 h-4" />
+                                            </button>
+                                        </CardHeader>
+                                        <CardContent className="p-4 pt-3">
+                                            <div className="flex items-center justify-between mb-2">
+                                                <p className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-gray-100">
+                                                    980
+                                                </p>
+                                                <div className="flex items-center gap-1 bg-red-100 dark:bg-red-900/30 rounded-md px-2 py-1">
+                                                    <svg className="w-3.5 h-3.5 text-red-600 dark:text-red-400" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M2 6 L6 10 L9 7 L14 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                        <path d="M11 12 H14 V9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                    </svg>
+                                                    <span className="text-xs font-semibold text-red-600 dark:text-red-400">20%</span>
+                                                </div>
+                                            </div>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                Tarefas atribuídas este mês
+                                            </p>
+                                        </CardContent>
+                                    </Card>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Tasks Table Section */}
+                        <Card className="rounded-2xl border-2 border-gray-200 bg-white/90 shadow-sm dark:border-[#1C222D] dark:bg-gray-900">
                             <CardHeader className="flex flex-wrap items-start gap-4 border-b-0 p-6 pb-0">
-                                <div>
-                                    <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">
-                                        Prioridades
-                                    </p>
+                                <div>                 
                                     <CardTitle className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Tarefas</CardTitle>
                                 </div>
                                 <div className="ml-auto flex flex-wrap gap-2">
@@ -497,7 +660,7 @@ const Dashboard: React.FC = () => {
                                         variant="secondary"
                                         size="sm"
                                         onClick={handleOpenNewTaskModal}
-                                        className="rounded-full bg-white/90 px-4 text-sm font-medium dark:bg-gray-800"
+                                        className="rounded-lg bg-gray-200 px-4 text-sm font-medium dark:bg-gray-800 dark:text-gray-200"
                                     >
                                         Nova tarefa
                                     </Button>
@@ -517,129 +680,144 @@ const Dashboard: React.FC = () => {
                                     return (
                                         <section key={group} className="space-y-3">
                                             <div className="flex items-center gap-3">
-                                                <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">
+                                                <div className="w-4 h-4 bg-brand-blue rounded flex-shrink-0"></div>
+                                                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                                                     {group}
                                                 </h3>
-                                                <div className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
-                                                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                                                <span className="text-sm text-gray-500 dark:text-gray-400">
                                                     {currentTasks.length}
                                                 </span>
+                                                <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                                    <Icons.MoreHorizontal className="w-4 h-4" />
+                                                </button>
                                             </div>
-                                            <div className="space-y-3">
-                                                {currentTasks.map(task => {
-                                                    const isTaskCompleting = completingTaskId === task.id;
-                                                    const isTaskReassigning = reassigningTaskId === task.id;
-                                                    const isTaskCompletedHighlight = completedHighlights[task.id];
-                                                    const isTaskReassignedHighlight = reassignedHighlights[task.id] && !isTaskCompletedHighlight;
-                                                    const cardClasses = cn(
-                                                        'group flex items-start gap-4 rounded-2xl border border-gray-200/80 bg-white/80 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-md dark:border-gray-700/80 dark:bg-gray-900/70',
-                                                        isTaskCompletedHighlight && 'border-emerald-200 bg-emerald-50/80 dark:border-emerald-500/40 dark:bg-emerald-900/30',
-                                                        !isTaskCompletedHighlight && isTaskReassignedHighlight && 'border-sky-200 bg-sky-50/80 dark:border-sky-500/40 dark:bg-sky-900/30',
-                                                        isTaskCompletedHighlight && 'task-flash-complete',
-                                                        !isTaskCompletedHighlight && isTaskReassignedHighlight && 'task-flash-reassign'
-                                                    );
+                                            <div className="overflow-x-auto rounded-lg">
+                                                <table className="w-full text-sm text-left">
+                                                    <thead className="text-xs text-gray-400 dark:text-gray-400 bg-gray-200/50 dark:bg-gray-700">
+                                                        <tr>
+                                                            <th className="p-3 font-bold text-gray-400 dark:text-gray-300">Nomeie a tarefa</th>
+                                                            <th className="p-3 font-bold text-gray-400 dark:text-gray-300">Cedente</th>
+                                                            <th className="p-3 font-bold text-gray-400 dark:text-gray-300">Data de início</th>
+                                                            <th className="p-3 font-bold text-gray-400 dark:text-gray-300">Data de vencimento</th>
+                                                            <th className="p-3 font-bold text-gray-400 dark:text-gray-300">Pessoas</th>
+                                                            <th className="p-3 font-bold text-gray-400 dark:text-gray-300">Status</th>
+                                                            <th className="p-3 font-bold text-gray-400 dark:text-gray-300">Ações</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {currentTasks.map(task => {
+                                                            const isTaskCompleting = completingTaskId === task.id;
+                                                            const isTaskReassigning = reassigningTaskId === task.id;
+                                                            const isTaskCompletedHighlight = completedHighlights[task.id];
+                                                            const isTaskReassignedHighlight = reassignedHighlights[task.id] && !isTaskCompletedHighlight;
+                                                            const disableActions = isTaskReassignedHighlight || isTaskCompleting;
+                                                            const assigneeInitials = task.assignee ? task.assignee.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'NA';
+                                                            
+                                                            const rowClasses = cn(
+                                                                'border-b dark:border-gray-700',
+                                                                isTaskCompletedHighlight && 'bg-emerald-50/80 dark:bg-emerald-900/30',
+                                                                !isTaskCompletedHighlight && isTaskReassignedHighlight && 'bg-sky-50/80 dark:bg-sky-900/30'
+                                                            );
 
-                                                    const disableActions = isTaskReassignedHighlight || isTaskCompleting;
-
-                                                    return (
-                                                        <div key={task.id} className={cardClasses}>
-                                                            <div className="flex-1 space-y-3">
-                                                                <div>
-                                                                    <div className="flex flex-wrap items-center gap-2">
+                                                            return (
+                                                                <tr key={task.id} className={rowClasses}>
+                                                                    <td className="p-3">
                                                                         <Link
                                                                             to={`/app/tarefas/${task.id}`}
-                                                                            className="text-base font-semibold text-gray-900 transition-colors hover:text-brand-blue dark:text-gray-100"
+                                                                            className="font-semibold text-gray-700 dark:text-gray-200 hover:text-brand-blue transition-colors"
                                                                         >
                                                                             {task.title}
                                                                         </Link>
+                                                                    </td>
+                                                                    <td className="p-3">
+                                                                        <div className="flex items-center gap-2">
+                                                                            <div className="w-8 h-8 rounded-full bg-brand-blue text-white text-xs font-semibold flex items-center justify-center border-2 border-white dark:border-gray-800 relative">
+                                                                                {assigneeInitials}
+                                                                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-gray-800"></div>
+                                                                            </div>
+                                                                            <span className="text-gray-700 dark:text-gray-200">{task.assignee}</span>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td className="p-3 text-gray-500 dark:text-gray-300">
+                                                                        {formatTableDate(task.dueDate)}
+                                                                    </td>
+                                                                    <td className="p-3 text-gray-500 dark:text-gray-300">
+                                                                        {formatTableDate(task.dueDate)}
+                                                                    </td>
+                                                                    <td className="p-3">
+                                                                        <div className="flex items-center -space-x-2">
+                                                                            <div className="w-6 h-6 rounded-full bg-brand-blue text-white text-[10px] font-semibold flex items-center justify-center border-2 border-white dark:border-gray-800">
+                                                                                {assigneeInitials}
+                                                                            </div>
+                                                                            {task.assignee && task.assignee !== 'Não atribuído' && (
+                                                                                <div className="w-6 h-6 rounded-full bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 text-[10px] font-semibold flex items-center justify-center border-2 border-white dark:border-gray-800">
+                                                                                    {assigneeInitials[0]}
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+                                                                    </td>
+                                                                    <td className="p-3">
                                                                         <span className={cn(
-                                                                            'rounded-full px-2 py-0.5 text-[11px] font-medium',
+                                                                            'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium',
                                                                             task.status === 'Atrasada'
                                                                                 ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-200'
                                                                                 : task.status === 'Concluída'
                                                                                 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-200'
-                                                                                : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200'
+                                                                                : task.status === 'Pendente'
+                                                                                ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200'
+                                                                                : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
                                                                         )}>
-                                                                            {task.status}
+                                                                            {task.status || 'Pendente'}
                                                                         </span>
-                                                                    </div>
-                                                                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                                                                        <span className="font-medium text-gray-700 dark:text-gray-200">{task.assignee}</span>
-                                                                        {' • '}
-                                                                        {formatTaskDate(task.dueDate)}
-                                                                    </p>
-                                                                </div>
-                                                                <div className="flex flex-wrap gap-2 text-xs">
-                                                                    {buildContextBadges(task).map(badge => {
-                                                                        const badgeContent = (
-                                                                            <span className={cn(
-                                                                                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium',
-                                                                                badge.tone
-                                                                            )}>
-                                                                                {badge.icon}
-                                                                                {badge.label}
-                                                                            </span>
-                                                                        );
-                                                                        return badge.to ? (
-                                                                            <Link key={badge.id} to={badge.to} className="transition-opacity hover:opacity-80">
-                                                                                {badgeContent}
-                                                                            </Link>
-                                                                        ) : (
-                                                                            <span key={badge.id}>{badgeContent}</span>
-                                                                        );
-                                                                    })}
-                                                                </div>
-                                                                {task.isPublic && (
-                                                                    <div className="flex items-center gap-1 text-xs text-brand-blue dark:text-blue-300">
-                                                                        <Icons.Info className="h-3 w-3" />
-                                                                        <span>Tarefa visível para todos os colaboradores.</span>
-                                                                    </div>
-                                                                )}
-                                                            </div>
-                                                            <div className="flex items-center gap-2 self-start">
-                                                                <button
-                                                                    type="button"
-                                                                    title="Concluir tarefa"
-                                                                    aria-label="Concluir tarefa"
-                                                                    disabled={disableActions}
-                                                                    onClick={() => handleCompleteTask(task)}
-                                                                    className={cn(
-                                                                        'rounded-full border border-gray-200 bg-white/90 p-2 text-emerald-500 transition hover:border-emerald-200 hover:text-emerald-600 dark:border-gray-700 dark:bg-gray-900',
-                                                                        (isTaskCompleting || isTaskReassignedHighlight) && 'opacity-50 cursor-not-allowed'
-                                                                    )}
-                                                                >
-                                                                    <Icons.CheckCircle className={cn('h-4 w-4', isTaskCompleting && 'animate-pulse')} />
-                                                                </button>
-                                                                <button
-                                                                    type="button"
-                                                                    title="Editar tarefa"
-                                                                    aria-label="Editar tarefa"
-                                                                    disabled={disableActions}
-                                                                    onClick={() => navigate(`/app/tarefas/${task.id}`)}
-                                                                    className={cn(
-                                                                        'rounded-full border border-gray-200 bg-white/90 p-2 text-gray-500 transition hover:border-gray-300 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-900',
-                                                                        isTaskReassignedHighlight && 'opacity-50 cursor-not-allowed'
-                                                                    )}
-                                                                >
-                                                                    <Icons.Edit className="h-4 w-4" />
-                                                                </button>
-                                                                <button
-                                                                    type="button"
-                                                                    title="Reatribuir tarefa"
-                                                                    aria-label="Reatribuir tarefa"
-                                                                    disabled={disableActions || isTaskReassigning}
-                                                                    onClick={() => handleOpenReassignModal(task)}
-                                                                    className={cn(
-                                                                        'rounded-full border border-gray-200 bg-white/90 p-2 text-sky-500 transition hover:border-sky-200 hover:text-sky-600 dark:border-gray-700 dark:bg-gray-900',
-                                                                        isTaskReassigning && 'opacity-70'
-                                                                    )}
-                                                                >
-                                                                    <Icons.Contatos className={cn('h-4 w-4', isTaskReassigning && 'animate-pulse')} />
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                    );
-                                                })}
+                                                                    </td>
+                                                                    <td className="p-3">
+                                                                        <div className="flex items-center gap-2">
+                                                                            <button
+                                                                                type="button"
+                                                                                title="Concluir tarefa"
+                                                                                aria-label="Concluir tarefa"
+                                                                                disabled={disableActions}
+                                                                                onClick={() => handleCompleteTask(task)}
+                                                                                className={cn(
+                                                                                    'rounded-md bg-emerald-500 p-2 text-white transition hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700',
+                                                                                    (isTaskCompleting || isTaskReassignedHighlight) && 'opacity-50 cursor-not-allowed'
+                                                                                )}
+                                                                            >
+                                                                                <Icons.CheckCircle className={cn('h-4 w-4', isTaskCompleting && 'animate-pulse')} />
+                                                                            </button>
+                                                                            <button
+                                                                                type="button"
+                                                                                title="Editar tarefa"
+                                                                                aria-label="Editar tarefa"
+                                                                                disabled={disableActions}
+                                                                                onClick={() => navigate(`/app/tarefas/${task.id}`)}
+                                                                                className={cn(
+                                                                                    'rounded-md bg-gray-500 p-2 text-white transition hover:bg-gray-600 dark:bg-gray-600 dark:hover:bg-gray-700',
+                                                                                    isTaskReassignedHighlight && 'opacity-50 cursor-not-allowed'
+                                                                                )}
+                                                                            >
+                                                                                <Icons.Edit className="h-4 w-4" />
+                                                                            </button>
+                                                                            <button
+                                                                                type="button"
+                                                                                title="Reatribuir tarefa"
+                                                                                aria-label="Reatribuir tarefa"
+                                                                                disabled={disableActions || isTaskReassigning}
+                                                                                onClick={() => handleOpenReassignModal(task)}
+                                                                                className={cn(
+                                                                                    'rounded-md bg-sky-500 p-2 text-white transition hover:bg-sky-600 dark:bg-sky-600 dark:hover:bg-sky-700',
+                                                                                    isTaskReassigning && 'opacity-70'
+                                                                                )}
+                                                                            >
+                                                                                <Icons.Contatos className={cn('h-4 w-4', isTaskReassigning && 'animate-pulse')} />
+                                                                            </button>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </tbody>
+                                                </table>
                                             </div>
                                         </section>
                                     );
@@ -647,8 +825,196 @@ const Dashboard: React.FC = () => {
                             </CardContent>
                         </Card>
 
+                        {/* Charts Section */}
                         <div className="grid gap-6 lg:grid-cols-2">
-                            <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900/90">
+                                    {/* Monthly Productivity Overview */}
+                                    <Card className="rounded-lg border border-gray-200/80 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
+                                        <CardHeader className="border-b-0 p-6 pb-0">
+                                            <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                                                Visão Geral de Produtividade Mensal
+                                            </CardTitle>
+                                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                                                Acompanhe o progresso e as taxas de conclusão das tarefas ao longo do tempo.
+                                            </p>
+                                        </CardHeader>
+                                        <CardContent className="p-6">
+                                            <ResponsiveContainer width="100%" height={300}>
+                                                <BarChart
+                                                    data={[
+                                                        { month: 'Jan', Pending: 14560, Completed: 21238 },
+                                                        { month: 'Fev', Pending: 15200, Completed: 22800 },
+                                                        { month: 'Mar', Pending: 13800, Completed: 24500 },
+                                                        { month: 'Abr', Pending: 16200, Completed: 25800 },
+                                                        { month: 'Mai', Pending: 14800, Completed: 27200 },
+                                                        { month: 'Jun', Pending: 15500, Completed: 26500 },
+                                                        { month: 'Jul', Pending: 14200, Completed: 24800 },
+                                                        { month: 'Ago', Pending: 16800, Completed: 28200 },
+                                                        { month: 'Set', Pending: 15200, Completed: 27500 },
+                                                    ]}
+                                                    margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                                                >
+                                                    <defs>
+                                                        <linearGradient id="gradPending" x1="0" y1="0" x2="0" y2="1">
+                                                            <stop offset="0%" stopColor="#6366f1" stopOpacity={1} />
+                                                            <stop offset="100%" stopColor="#4f46e5" stopOpacity={1} />
+                                                        </linearGradient>
+                                                        <linearGradient id="gradCompleted" x1="0" y1="0" x2="0" y2="1">
+                                                            <stop offset="0%" stopColor="#a7a9fc" stopOpacity={1} />
+                                                            <stop offset="100%" stopColor="#818cf8" stopOpacity={1} />
+                                                        </linearGradient>
+                                                    </defs>
+                                                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                                                    <XAxis dataKey="month" stroke="#9ca3af" />
+                                                    <YAxis stroke="#9ca3af" domain={[0, 3000]} ticks={[0, 500, 1500, 2000, 2500, 3000]} />
+                                                    <Tooltip
+                                                        contentStyle={{
+                                                            backgroundColor: 'white',
+                                                            border: '1px solid #e5e7eb',
+                                                            borderRadius: '8px',
+                                                            padding: '12px',
+                                                        }}
+                                                        formatter={(value: number, name: string) => {
+                                                            const formatted = value.toLocaleString('pt-BR');
+                                                            return [formatted, name === 'Completed' ? 'Tarefas Concluídas' : 'Tarefas Pendentes'];
+                                                        }}
+                                                        labelFormatter={(label) => `Domingo, 01 ${label} 2025`}
+                                                    />
+                                                    <Bar dataKey="Pending" stackId="a" fill="url(#gradPending)" radius={[0, 0, 0, 0]} />
+                                                    <Bar dataKey="Completed" stackId="a" fill="url(#gradCompleted)" radius={[8, 8, 0, 0]} />
+                                                </BarChart>
+                                            </ResponsiveContainer>
+                                        </CardContent>
+                                    </Card>
+
+                                    {/* Task Distribution & Activity */}
+                                    <Card className="rounded-lg border border-gray-200/80 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
+                                        <CardHeader className="border-b-0 p-6 pb-0">
+                                            <div className="flex items-start w-full justify-between mb-2">
+                                                <div>
+                                                    <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                                                        Distribuição de Tarefas e Atividade
+                                                    </CardTitle>
+                                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                                        Monitore o status das tarefas em tempo real.
+                                                    </p>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+                                                        <Icons.Refresh className="w-4 h-4" />
+                                                    </button>
+                                                    <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+                                                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent className="p-6 space-y-4">
+                                            {/* Priority Metrics - First Row */}
+                                            <div className="grid grid-cols-3 gap-3">
+                                                <div className="flex flex-col p-3 bg-white dark:bg-gray-900 rounded-lg">
+                                                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Prioridade Alta</span>
+                                                    <span className="text-lg font-bold text-gray-900 dark:text-gray-100">819</span>
+                                                </div>
+                                                <div className="flex flex-col p-3 bg-white dark:bg-gray-900 rounded-lg">
+                                                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Prioridade Média</span>
+                                                    <span className="text-lg font-bold text-gray-900 dark:text-gray-100">182</span>
+                                                </div>
+                                                <div className="flex flex-col p-3 bg-white dark:bg-gray-900 rounded-lg">
+                                                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Prioridade Baixa</span>
+                                                    <span className="text-lg font-bold text-gray-900 dark:text-gray-100">981</span>
+                                                </div>
+                                            </div>
+
+                                            {/* Activity Metrics - Second Row */}
+                                            <div className="grid grid-cols-3 gap-3">
+                                                <div className="flex flex-col p-3 bg-white dark:bg-gray-900 rounded-lg">
+                                                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Atribuídas Hoje</span>
+                                                    <span className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                                                        721<span className="text-xs font-normal text-gray-400 dark:text-gray-500">/10,000</span>
+                                                    </span>
+                                                </div>
+                                                <div className="flex flex-col p-3 bg-white dark:bg-gray-900 rounded-lg">
+                                                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Com Comentários</span>
+                                                    <span className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                                                        25<span className="text-xs font-normal text-gray-400 dark:text-gray-500">/10,000</span>
+                                                    </span>
+                                                </div>
+                                                <div className="flex flex-col p-3 bg-white dark:bg-gray-900 rounded-lg">
+                                                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Tarefas Reabertas</span>
+                                                    <span className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                                                        825<span className="text-xs font-normal text-gray-400 dark:text-gray-500">/10,000</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            {/* Activity Chart */}
+                                            <div className="pt-4">
+                                                <ResponsiveContainer width="100%" height={100}>
+                                                    <BarChart
+                                                        data={[
+                                                            { value: 65, peak: 95 },
+                                                            { value: 45, peak: 85 },
+                                                            { value: 35, peak: 75 },
+                                                            { value: 55, peak: 90 },
+                                                            { value: 70, peak: 100 },
+                                                            { value: 50, peak: 88 },
+                                                            { value: 40, peak: 80 },
+                                                            { value: 60, peak: 92 },
+                                                            { value: 75, peak: 98 },
+                                                            { value: 55, peak: 87 },
+                                                            { value: 45, peak: 82 },
+                                                            { value: 65, peak: 94 },
+                                                            { value: 80, peak: 100 },
+                                                            { value: 50, peak: 85 },
+                                                            { value: 40, peak: 78 },
+                                                            { value: 70, peak: 96 },
+                                                            { value: 55, peak: 89 },
+                                                            { value: 45, peak: 83 },
+                                                            { value: 60, peak: 91 },
+                                                            { value: 75, peak: 99 },
+                                                            { value: 50, peak: 86 },
+                                                            { value: 35, peak: 76 },
+                                                            { value: 65, peak: 93 },
+                                                            { value: 80, peak: 100 },
+                                                            { value: 55, peak: 88 },
+                                                            { value: 45, peak: 81 },
+                                                            { value: 70, peak: 97 },
+                                                            { value: 50, peak: 84 },
+                                                        ]}
+                                                        margin={{ top: 0, right: 0, left: 0, bottom: 0 }}
+                                                    >
+                                                        <defs>
+                                                            <linearGradient id="gradPeak" x1="0" y1="0" x2="0" y2="1">
+                                                                <stop offset="0%" stopColor="#a7a9fc" stopOpacity={0.3} />
+                                                                <stop offset="100%" stopColor="#818cf8" stopOpacity={0.3} />
+                                                            </linearGradient>
+                                                            <linearGradient id="gradValue" x1="0" y1="0" x2="0" y2="1">
+                                                                <stop offset="0%" stopColor="#6366f1" stopOpacity={1} />
+                                                                <stop offset="100%" stopColor="#4f46e5" stopOpacity={1} />
+                                                            </linearGradient>
+                                                        </defs>
+                                                        <Bar 
+                                                            dataKey="peak" 
+                                                            fill="url(#gradPeak)" 
+                                                            radius={[8, 8, 8, 8]}
+                                                        />
+                                                        <Bar 
+                                                            dataKey="value" 
+                                                            fill="url(#gradValue)" 
+                                                            radius={[8, 8, 8, 8]}
+                                                        />
+                                                    </BarChart>
+                                                </ResponsiveContainer>
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </div>
+
+                        {/* Charts Section */}
+                        <div className="grid gap-6 lg:grid-cols-2">
+                            <Card className="rounded-2xl border-2 border-gray-200 bg-white/90 transition hover:-translate-y-0.5 hover:shadow-md dark:border-[#1C222D] dark:bg-gray-900">
                                 <CardHeader className="flex items-start justify-between gap-4 border-b-0 p-6 pb-0">
                                     <div>
                                         <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">Processos e casos</CardTitle>
@@ -667,19 +1033,37 @@ const Dashboard: React.FC = () => {
                                             processos ativos nos últimos 30 dias
                                         </span>
                                     </Link>
-                                    <div className="grid gap-4 rounded-2xl bg-gray-50/80 p-4 dark:bg-gray-900/60 sm:grid-cols-2">
-                                        <div>
-                                            <p className="text-xs uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">Sem movimentação</p>
-                                            <p className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
-                                                {processesSummary.withoutMovement}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <p className="text-xs uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">Com movimentação</p>
-                                            <p className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
-                                                {processesSummary.withMovement}
-                                            </p>
-                                        </div>
+                                    <div className="grid gap-3 sm:grid-cols-2">
+                                        <Card className="border border-gray-200/80 dark:border-gray-700 rounded-lg bg-gray-200/50 dark:bg-gray-900 shadow-sm">
+                                            <CardContent className="p-2">
+                                                <div className="flex items-center justify-between mb-3">
+                                                    <div className="px-2 flex items-center gap-2">
+                                                        <div className="w-2.5 h-2.5 rounded-full bg-brand-blue flex-shrink-0"></div>
+                                                        <p className="text-sm font-bold text-gray-700 dark:text-gray-300">Sem movimentação</p>
+                                                    </div>
+                                                </div>
+                                                <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 border border-gray-200/80 dark:border-gray-700">
+                                                    <p className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-gray-100 leading-tight">
+                                                        {processesSummary.withoutMovement}
+                                                    </p>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                        <Card className="border border-gray-200/80 dark:border-gray-700 rounded-lg bg-gray-200/50 dark:bg-gray-900 shadow-sm">
+                                            <CardContent className="p-2">
+                                                <div className="flex items-center justify-between mb-3">
+                                                    <div className="px-2 flex items-center gap-2">
+                                                        <div className="w-2.5 h-2.5 rounded-full bg-brand-blue flex-shrink-0"></div>
+                                                        <p className="text-sm font-bold text-gray-700 dark:text-gray-300">Com movimentação</p>
+                                                    </div>
+                                                </div>
+                                                <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 border border-gray-200/80 dark:border-gray-700">
+                                                    <p className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-gray-100 leading-tight">
+                                                        {processesSummary.withMovement}
+                                                    </p>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
                                     </div>
                                     <p className="text-xs text-gray-500 dark:text-gray-400">
                                         Clique em qualquer número para abrir a lista filtrada na página de Processos.
@@ -687,29 +1071,38 @@ const Dashboard: React.FC = () => {
                                 </CardContent>
                             </Card>
 
-                            <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900/90">
+                            <Card className="rounded-2xl border-2 border-gray-200 bg-white/90 transition hover:-translate-y-0.5 hover:shadow-md dark:border-[#1C222D] dark:bg-gray-900">
                                 <CardHeader className="border-b-0 p-6 pb-0">
                                     <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">Estatísticas</CardTitle>
                                     <p className="text-sm text-gray-500 dark:text-gray-400">
                                         Indicadores rápidos para decisões.
                                     </p>
                                 </CardHeader>
-                                <CardContent className="space-y-3 p-6">
-                                    {statsHighlights.map(item => (
-                                        <div key={item.label} className="flex items-center gap-3 rounded-xl border border-gray-200/80 bg-white/80 p-3 dark:border-gray-700 dark:bg-gray-900/80">
-                                            <div className={cn('flex h-10 w-10 items-center justify-center rounded-full text-base', item.tone)}>
-                                                <item.icon className="h-5 w-5" />
-                                            </div>
-                                            <div>
-                                                <p className="text-sm text-gray-500 dark:text-gray-400">{item.label}</p>
-                                                <p className="text-base font-semibold text-gray-900 dark:text-gray-100">{item.value}</p>
-                                            </div>
-                                        </div>
-                                    ))}
+                                <CardContent className="p-6">
+                                    <div className="grid grid-cols-2 gap-3">
+                                        {statsHighlights.map(item => (
+                                            <Card key={item.label} className="border border-gray-200/80 dark:border-gray-700 rounded-lg bg-gray-200/50 dark:bg-gray-900 shadow-sm">
+                                                <CardContent className="p-2">
+                                                    <div className="flex items-center justify-between mb-3">
+                                                        <div className="px-2 flex items-center gap-2">
+                                                            <div className="w-2.5 h-2.5 rounded-full bg-brand-blue flex-shrink-0"></div>
+                                                            <p className="text-sm font-bold text-gray-700 dark:text-gray-300">{item.label}</p>
+                                                        </div>
+                                                        <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                                            <Icons.MoreVertical className="w-4 h-4" />
+                                                        </button>
+                                                    </div>
+                                                    <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 border border-gray-200/80 dark:border-gray-700">
+                                                        <p className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-gray-100 leading-tight">{item.value}</p>
+                                                    </div>
+                                                </CardContent>
+                                            </Card>
+                                        ))}
+                                    </div>
                                 </CardContent>
                             </Card>
 
-                            <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900/90">
+                            <Card className="rounded-2xl border-2 border-gray-200 bg-white/90 shadow-lg transition hover:-translate-y-0.5 hover:shadow-md dark:border-[#1C222D] dark:bg-gray-900">
                                 <CardHeader className="flex flex-wrap items-center gap-3 border-b-0 p-6 pb-0">
                                     <div className="flex-1">
                                         <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">Minhas atividades</CardTitle>
@@ -720,39 +1113,57 @@ const Dashboard: React.FC = () => {
                                         <option>Últimos 30 dias</option>
                                     </select>
                                 </CardHeader>
-                                <CardContent className="space-y-5 p-6">
-                                    <div className="space-y-3">
-                                        <div className="flex items-center gap-3">
-                                            <div className="flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-                                                <div className="flex h-3 w-full">
-                                                    {activitySegments.map(segment => (
-                                                        <span
-                                                            key={segment.label}
-                                                            style={{ width: `${(segment.value / totalActivities) * 100}%` }}
-                                                            className={cn(segment.color, 'h-full transition-all')}
-                                                        />
-                                                    ))}
-                                                </div>
-                                            </div>
-                                            <span className="text-xs text-gray-500 dark:text-gray-400">
-                                                {totalActivities === 1 ? '1 atividade' : `${totalActivities} atividades`}
-                                            </span>
-                                        </div>
+                                <CardContent className="p-6">
+                                    <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 border border-gray-200/80 dark:border-gray-700">
+                                        <ResponsiveContainer width="100%" height={180}>
+                                            <PieChart>
+                                                <defs>
+                                                    <linearGradient id="gradConcluidas" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%" stopColor="#10b981" stopOpacity={1} />
+                                                        <stop offset="100%" stopColor="#059669" stopOpacity={1} />
+                                                    </linearGradient>
+                                                    <linearGradient id="gradAtrasadas" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%" stopColor="#f43f5e" stopOpacity={1} />
+                                                        <stop offset="100%" stopColor="#e11d48" stopOpacity={1} />
+                                                    </linearGradient>
+                                                    <linearGradient id="gradAConcluir" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%" stopColor="#3b82f6" stopOpacity={1} />
+                                                        <stop offset="100%" stopColor="#2563eb" stopOpacity={1} />
+                                                    </linearGradient>
+                                                </defs>
+                                                <Pie
+                                                    data={activitySegments.map(s => ({ name: s.label, value: s.value }))}
+                                                    cx="50%"
+                                                    cy="50%"
+                                                    labelLine={false}
+                                                    label={false}
+                                                    outerRadius={60}
+                                                    fill="#8884d8"
+                                                    dataKey="value"
+                                                >
+                                                    {activitySegments.map((segment, index) => {
+                                                        const gradientMap: Record<string, string> = {
+                                                            'bg-emerald-500': 'url(#gradConcluidas)',
+                                                            'bg-rose-500': 'url(#gradAtrasadas)',
+                                                            'bg-blue-500': 'url(#gradAConcluir)',
+                                                        };
+                                                        return (
+                                                            <Cell key={`cell-${index}`} fill={gradientMap[segment.color] || segment.color} />
+                                                        );
+                                                    })}
+                                                </Pie>
+                                                <Tooltip formatter={(value: number) => `${value} atividades`} />
+                                                <Legend 
+                                                    verticalAlign="bottom" 
+                                                    height={36}
+                                                    wrapperStyle={{ fontSize: "12px" }}
+                                                    iconType="circle"
+                                                    formatter={(value: any, entry: any) => `${value}: ${entry.payload.value}`}
+                                                />
+                                            </PieChart>
+                                        </ResponsiveContainer>
                                     </div>
-                                    <div className="grid gap-3 text-sm">
-                                        {activitySegments.map(segment => (
-                                            <div key={segment.label} className="flex items-center justify-between">
-                                                <div className="flex items-center gap-2">
-                                                    <span className={cn('inline-block h-2.5 w-2.5 rounded-full', segment.color)} />
-                                                    <span className="text-gray-600 dark:text-gray-300">{segment.label}</span>
-                                                </div>
-                                                <span className="font-semibold text-gray-900 dark:text-gray-100">
-                                                    {segment.value}
-                                                </span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className="text-right">
+                                    <div className="text-right mt-4">
                                         <Link to="/app/tarefas" className="text-sm font-medium text-brand-blue hover:underline">
                                             Analisar atividades pelos indicadores
                                         </Link>
@@ -760,7 +1171,7 @@ const Dashboard: React.FC = () => {
                                 </CardContent>
                             </Card>
 
-                            <Card className="rounded-2xl border border-gray-200/80 bg-white/90 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-900/90">
+                            <Card className="rounded-2xl border-2 border-gray-200 bg-white/90 shadow-lg transition hover:-translate-y-0.5 hover:shadow-md dark:border-[#1C222D] dark:bg-gray-900">
                                 <CardHeader className="flex flex-wrap items-center gap-3 border-b-0 p-6 pb-0">
                                     <div className="flex-1">
                                         <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">Lembretes</CardTitle>
@@ -784,14 +1195,11 @@ const Dashboard: React.FC = () => {
                                             ) : (
                                                 <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-200">
                                                     {section.items.map(item => (
-                                                        <li key={`${section.title}-${item.title}`} className="flex items-start gap-3">
-                                                            <Icons.Clock className="mt-0.5 h-4 w-4 text-brand-blue" />
-                                                            <div>
-                                                                <p className="font-medium">{item.time} • {item.title}</p>
-                                                                {item.context && (
-                                                                    <p className="text-xs text-gray-500 dark:text-gray-400">{item.context}</p>
-                                                                )}
-                                                            </div>
+                                                        <li key={`${section.title}-${item.title}`} className="flex items-center justify-between">
+                                                            <p className="font-medium">{item.time} • {item.title}</p>
+                                                            {item.context && (
+                                                                <p className="text-xs text-gray-500 dark:text-gray-400">{item.context}</p>
+                                                            )}
                                                         </li>
                                                     ))}
                                                 </ul>

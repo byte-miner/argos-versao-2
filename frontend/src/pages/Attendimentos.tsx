@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import { Icons } from '../components/icons/Icons';
@@ -39,6 +39,8 @@ const Attendimentos: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
 
     const fetchAttendimentos = useCallback(async () => {
         setLoading(true);
@@ -57,6 +59,23 @@ const Attendimentos: React.FC = () => {
     useEffect(() => {
         fetchAttendimentos();
     }, [fetchAttendimentos]);
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setDropdownOpen(false);
+            }
+        };
+
+        if (dropdownOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [dropdownOpen]);
 
     const filteredAttendimentos = useMemo(() => {
         return records
@@ -113,28 +132,31 @@ const Attendimentos: React.FC = () => {
 
         return (
             <tbody>
-                {filteredAttendimentos.map(item => {
+                {filteredAttendimentos.map((item, index) => {
                     const totalTasks = item.tasks?.length ?? 0;
                     const pendingTasks = item.tasks?.filter(task => task.status !== 'Concluída').length ?? 0;
 
                     return (
                         <tr
                             key={item.id}
-                            className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer"
+                            className={cn(
+                                "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer",
+                                index < filteredAttendimentos.length - 1 && "border-b dark:border-gray-700"
+                            )}
                             onClick={() => navigate(`/app/atendimentos/${item.id}`)}
                         >
                             <td className="p-2 text-center text-gray-500 dark:text-gray-400">
                                 <Icons.Atendimentos className="w-5 h-5 inline-block" />
                             </td>
-                            <td className="p-2 font-medium text-brand-blue hover:underline">{item.title}</td>
-                            <td className="p-2 text-gray-600 dark:text-gray-300">{item.contact?.name ?? item.client}</td>
-                            <td className="p-2 text-gray-600 dark:text-gray-300">{item.responsible}</td>
-                            <td className="p-2 text-gray-600 dark:text-gray-300">
+                            <td className="p-2 font-semibold text-gray-700 dark:text-gray-200 hover:underline">{item.title}</td>
+                            <td className="p-2 text-gray-500 dark:text-gray-200">{item.contact?.name ?? item.client}</td>
+                            <td className="p-2 text-gray-500 dark:text-gray-200">{item.responsible}</td>
+                            <td className="p-2 text-gray-500 dark:text-gray-200">
                                 <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                                     {item.channel}
                                 </span>
                             </td>
-                            <td className="p-2 text-gray-600 dark:text-gray-300">{formatDate(item.startDate)}</td>
+                            <td className="p-2 text-gray-500 dark:text-gray-300">{formatDate(item.startDate)}</td>
                             <td className="p-2 text-center">
                                 {totalTasks > 0 ? (
                                     <span className="inline-flex flex-col text-xs text-brand-blue">
@@ -142,11 +164,11 @@ const Attendimentos: React.FC = () => {
                                         <span className="text-gray-500 dark:text-gray-400">{totalTasks} totais</span>
                                     </span>
                                 ) : (
-                                    <span className="text-xs text-gray-400">-</span>
+                                    <span className="text-xs text-gray-400"></span>
                                 )}
                             </td>
                             <td className="p-2">
-                                <span className={cn('text-xs font-medium px-2.5 py-1 rounded-full', STATUS_BADGE_MAP[item.status])}>
+                                <span className={cn('text-xs font-medium px-2.5 py-1 rounded-sm', STATUS_BADGE_MAP[item.status])}>
                                     {item.status}
                                 </span>
                             </td>
@@ -169,10 +191,7 @@ const Attendimentos: React.FC = () => {
                         <p className="text-sm text-gray-500 dark:text-gray-400">Centralize os registros de contato com clientes e gere tarefas a partir dos atendimentos.</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <Button variant="ghost" size="sm" onClick={fetchAttendimentos} disabled={loading}>
-                            <Icons.Cloud className="w-4 h-4 mr-2" /> Atualizar
-                        </Button>
-                        <Button variant="primary" size="sm" onClick={() => setIsModalOpen(true)}>
+                        <Button variant="primary" size="lg" onClick={() => setIsModalOpen(true)}>
                             <Icons.Plus className="w-4 h-4 mr-2" /> Novo atendimento
                         </Button>
                     </div>
@@ -186,10 +205,11 @@ const Attendimentos: React.FC = () => {
                             value={searchTerm}
                             onChange={event => setSearchTerm(event.target.value)}
                             placeholder="Pesquisar por título, cliente ou contato"
-                            className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none dark:text-gray-200"
+                            className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-700 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none dark:text-gray-200"
                         />
                     </div>
-                    <div className="flex flex-wrap gap-1 rounded-md bg-gray-200 p-1 dark:bg-gray-900">
+                    {/* Desktop: Button Group */}
+                    <div className="hidden md:flex flex-wrap gap-1 rounded-md bg-gray-200 p-1 dark:bg-gray-800">
                         {(['Todos', 'Em andamento', 'Concluído', 'Cancelado'] as StatusFilter[]).map(status => (
                             <button
                                 key={status}
@@ -205,15 +225,56 @@ const Attendimentos: React.FC = () => {
                             </button>
                         ))}
                     </div>
+
+                    {/* Mobile: Dropdown */}
+                    <div className="relative md:hidden" ref={dropdownRef}>
+                        <button
+                            type="button"
+                            onClick={() => setDropdownOpen(!dropdownOpen)}
+                            className="w-full flex items-center justify-between gap-2 rounded-md bg-gray-200 dark:bg-gray-900 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-700"
+                        >
+                            <span>{statusFilter === 'Todos' ? statusFilter.toUpperCase() : statusFilter}</span>
+                            <Icons.ChevronDown className={cn(
+                                "w-4 h-4 transition-transform duration-200",
+                                dropdownOpen && 'rotate-180'
+                            )} />
+                        </button>
+                        {dropdownOpen && (
+                            <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-50 overflow-hidden animate-fade-in">
+                                {(['Todos', 'Em andamento', 'Concluído', 'Cancelado'] as StatusFilter[]).map(status => (
+                                    <button
+                                        key={status}
+                                        onClick={() => {
+                                            setStatusFilter(status);
+                                            setDropdownOpen(false);
+                                        }}
+                                        className={cn(
+                                            'w-full text-left px-4 py-3 text-sm font-medium transition-colors border-b border-gray-100 dark:border-gray-700 last:border-b-0',
+                                            statusFilter === status
+                                                ? 'bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100'
+                                                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                                        )}
+                                    >
+                                        {status === 'Todos' ? status.toUpperCase() : status}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
 
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {loading ? 'Carregando atendimentos…' : `${filteredAttendimentos.length} de ${records.length} atendimento(s) exibidos`}
-                </p>
+                <div className="flex items-center justify-between">
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                        {loading ? 'Carregando atendimentos…' : `${filteredAttendimentos.length} de ${records.length} atendimento(s) exibidos`}
+                    </p>
+                    <Button variant="ghost" size="sm" onClick={fetchAttendimentos} disabled={loading}>
+                        <Icons.Refresh className="w-4 h-4 mr-2" /> Atualizar
+                    </Button>
+                </div>
 
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto rounded-lg">
                     <table className="w-full text-sm text-left">
-                        <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-light-gray dark:bg-gray-700">
+                        <thead className="text-xs text-gray-400 dark:text-gray-400 bg-gray-200/50 dark:bg-gray-700">
                             <tr>
                                 <th scope="col" className="p-2 w-10"></th>
                                 <th scope="col" className="p-2">Título</th>

@@ -10,6 +10,7 @@ import { Task } from '../types';
 import api from '../lib/api';
 import NewTaskModal from '../components/modals/NewTaskModal';
 import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../components/ThemeProvider';
 
 type FetchOptions = {
     silent?: boolean;
@@ -119,7 +120,7 @@ const buildContextChips = (task: Task) => {
         chips.push({
             id: `atendimento-${task.atendimento.id}`,
             label: task.atendimento.title,
-            tone: 'bg-purple-50 text-purple-700 dark:bg-purple-900/40 dark:text-purple-200',
+            tone: 'bg-brand-blue/10 text-brand-blue dark:bg-brand-blue/40 dark:text-brand-blue/80',
             to: '/app/atendimentos',
             icon: <Icons.Atendimentos className="w-3.5 h-3.5" />,
         });
@@ -148,6 +149,30 @@ const buildContextChips = (task: Task) => {
 
 const MyTasks: React.FC = () => {
     const { user, isLoading: authLoading } = useAuth();
+    const { theme } = useTheme();
+    const [isDark, setIsDark] = useState(false);
+
+    useEffect(() => {
+        const checkDarkMode = () => {
+            if (theme === 'dark') {
+                setIsDark(true);
+            } else if (theme === 'light') {
+                setIsDark(false);
+            } else {
+                // system theme - check media query
+                setIsDark(window.matchMedia('(prefers-color-scheme: dark)').matches);
+            }
+        };
+        
+        checkDarkMode();
+        
+        if (theme === 'system') {
+            const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+            const handleChange = () => setIsDark(mediaQuery.matches);
+            mediaQuery.addEventListener('change', handleChange);
+            return () => mediaQuery.removeEventListener('change', handleChange);
+        }
+    }, [theme]);
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -200,6 +225,12 @@ const MyTasks: React.FC = () => {
         return new Date(now.getFullYear(), now.getMonth(), now.getDate());
     }, []);
 
+    const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
+    const [draggedListType, setDraggedListType] = useState<string | null>(null);
+    const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+    const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+    const [listOrders, setListOrders] = useState<Record<string, string[]>>({});
+
     const { upcomingTasks, overdueTasks, completedTasks, undatedTasks } = useMemo(() => {
         const active = tasks.filter(task => task.status !== 'Concluída');
 
@@ -223,13 +254,43 @@ const MyTasks: React.FC = () => {
 
         const completed = tasks.filter(task => task.status === 'Concluída');
 
-        return {
+        const baseLists = {
             upcomingTasks: sortByDueDateAsc(upcoming),
             overdueTasks: sortByDueDateAsc(overdue),
             completedTasks: sortCompleted(completed),
             undatedTasks: sortByDueDateAsc(withoutDate),
         };
-    }, [tasks, today]);
+
+        // Apply custom ordering if available
+        const applyOrder = (list: Task[], listType: string): Task[] => {
+            const order = listOrders[listType];
+            if (!order || order.length === 0) return list;
+            
+            const orderedTasks: Task[] = [];
+            const taskMap = new Map(list.map(t => [t.id, t]));
+            
+            // Add tasks in the custom order
+            order.forEach(id => {
+                const task = taskMap.get(id);
+                if (task) {
+                    orderedTasks.push(task);
+                    taskMap.delete(id);
+                }
+            });
+            
+            // Add any remaining tasks that weren't in the order
+            taskMap.forEach(task => orderedTasks.push(task));
+            
+            return orderedTasks;
+        };
+
+        return {
+            upcomingTasks: applyOrder(baseLists.upcomingTasks, 'upcoming'),
+            overdueTasks: applyOrder(baseLists.overdueTasks, 'overdue'),
+            completedTasks: applyOrder(baseLists.completedTasks, 'completed'),
+            undatedTasks: applyOrder(baseLists.undatedTasks, 'undated'),
+        };
+    }, [tasks, today, listOrders]);
 
     const metrics = useMemo(() => {
         const total = tasks.length;
@@ -313,111 +374,217 @@ const MyTasks: React.FC = () => {
         </div>
     );
 
-    const renderTaskList = (title: string, items: Task[], emptyMessage: string, accent?: 'warning' | 'danger' | 'success') => (
-        <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-                <CardTitle className="text-base font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2">
-                    {accent === 'danger' && <Icons.Alertas className="w-5 h-5 text-red-500" />}
-                    {accent === 'warning' && <Icons.Clock className="w-5 h-5 text-amber-500" />}
-                    {accent === 'success' && <Icons.CheckCircle className="w-5 h-5 text-emerald-500" />}
-                    {title}
-                </CardTitle>
-                {items.length > 0 && (
-                    <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
-                        {items.length} {items.length === 1 ? 'tarefa' : 'tarefas'}
-                    </span>
-                )}
+    const handleDragStart = (taskId: string, listType: string, index: number) => {
+        setDraggedTaskId(taskId);
+        setDraggedListType(listType);
+        setDraggedIndex(index);
+    };
+
+    const handleDragOver = (e: React.DragEvent, index: number) => {
+        e.preventDefault();
+        setDragOverIndex(index);
+    };
+
+    const handleDragLeave = () => {
+        setDragOverIndex(null);
+    };
+
+    const handleDrop = (e: React.DragEvent, targetIndex: number, listType: string, currentItems: Task[]) => {
+        e.preventDefault();
+        
+        if (!draggedTaskId || !draggedListType || draggedListType !== listType) {
+            setDraggedTaskId(null);
+            setDraggedListType(null);
+            setDragOverIndex(null);
+            return;
+        }
+
+        const draggedIndex = currentItems.findIndex(task => task.id === draggedTaskId);
+        if (draggedIndex === -1 || draggedIndex === targetIndex) {
+            setDraggedTaskId(null);
+            setDraggedListType(null);
+            setDragOverIndex(null);
+            return;
+        }
+
+        // Reorder tasks
+        const newItems = [...currentItems];
+        const [removed] = newItems.splice(draggedIndex, 1);
+        newItems.splice(targetIndex, 0, removed);
+
+        // Update the order for this list
+        const newOrder = newItems.map(item => item.id);
+        setListOrders(prev => ({
+            ...prev,
+            [listType]: newOrder
+        }));
+        
+        setDraggedTaskId(null);
+        setDraggedListType(null);
+        setDraggedIndex(null);
+        setDragOverIndex(null);
+    };
+
+    const handleDragEnd = () => {
+        setDraggedTaskId(null);
+        setDraggedListType(null);
+        setDraggedIndex(null);
+        setDragOverIndex(null);
+    };
+
+    const renderTaskList = (title: string, items: Task[], emptyMessage: string, listType: string) => (
+        <Card className="rounded-xl border border-gray-200/80 bg-gray-100 shadow-sm dark:border-[#1C222D] dark:bg-gray-900">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-6 border-b-0">
+                <div className="flex items-center gap-2">
+                    <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100">
+                        {title}
+                    </CardTitle>
+                    {items.length > 0 && (
+                        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                            {items.length} {items.length === 1 ? 'tarefa' : 'tarefas'}
+                        </span>
+                    )}
+                </div>
+                <Button 
+                    type="button" 
+                    size="sm" 
+                    onClick={() => setIsNewTaskModalOpen(true)}
+                    className="bg-gray-200/50 text-gray-600 dark:text-gray-300 hover:bg-brand-blue/90 px-3 py-1.5 font-bold text-xs"
+                >
+                    <Icons.Plus className="w-3 h-3 mr-1" />
+                    Nova tarefa
+                </Button>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="px-2 pb-2 space-y-4">
                 {items.length === 0 ? (
-                    <p className="text-sm text-gray-500 dark:text-gray-400">{emptyMessage}</p>
+                    <p className="text-sm px-4 text-gray-500 dark:text-gray-400">{emptyMessage}</p>
                 ) : (
-                    <ul className="space-y-3">
-                        {items.map(task => {
-                            const badge = getDueBadge(task);
-                            const isCompleting = updatingTaskId === task.id;
-
+                    <ul className="space-y-1">
+                        {items.map((task, index) => {
+                            const hasLink = task.caseId || task.contactId || task.atendimentoId;
+                            const hasAttachments = task.notes && task.notes.length > 0;
+                            const commentCount = task.notes ? (task.notes.length > 0 ? 1 : 0) : 0; // Simplified: using notes as comments
+                            const assigneeInitials = task.assignee ? task.assignee.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'NA';
+                            const isDragging = draggedTaskId === task.id && draggedListType === listType;
+                            const isDragOver = dragOverIndex === index && draggedListType === listType && !isDragging;
+                            const isOriginalPosition = draggedIndex === index && draggedListType === listType && draggedTaskId !== null && !isDragging;
+                            
                             return (
-                                <li key={task.id} className="rounded-lg border border-gray-200 dark:border-gray-700 p-3 hover:border-brand-blue/40 transition-colors">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div>
-                                            <div className="flex items-center gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleToggleStatus(task)}
-                                                    disabled={isCompleting}
-                                                    className={cn(
-                                                        'inline-flex items-center justify-center h-8 w-8 rounded-full border transition-colors',
-                                                        task.status === 'Concluída'
-                                                            ? 'border-emerald-500 text-emerald-600 hover:bg-emerald-500/10'
-                                                            : 'border-gray-300 text-gray-400 hover:border-brand-blue hover:text-brand-blue',
-                                                        isCompleting && 'opacity-50 cursor-not-allowed'
-                                                    )}
-                                                >
-                                                    <Icons.CheckCircle className={cn('w-4 h-4', task.status === 'Concluída' && 'fill-emerald-500/20 stroke-emerald-600')} />
-                                                </button>
-                                                <div>
-                                                    <Link to={`/app/tarefas/${task.id}`} className="text-sm font-semibold text-gray-800 dark:text-gray-100 hover:text-brand-blue transition-colors">
-                                                        {task.title}
-                                                    </Link>
-                                                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-                                                        <span className={cn('font-medium', badge.tone)}>{badge.label}</span>
-                                                        <span>{task.assignee}</span>
-                                                    </div>
-                                                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                                                        {buildContextChips(task).map(chip => {
-                                                            const chipContent = (
-                                                                <span
-                                                                    className={cn(
-                                                                        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium',
-                                                                        chip.tone
-                                                                    )}
-                                                                >
-                                                                    {chip.icon}
-                                                                    {chip.label}
-                                                                </span>
-                                                            );
-
-                                                            if (chip.to) {
-                                                                return (
-                                                                    <Link key={chip.id} to={chip.to} className="transition-opacity hover:opacity-90">
-                                                                        {chipContent}
-                                                                    </Link>
-                                                                );
-                                                            }
-
-                                                            return (
-                                                                <span key={chip.id}>{chipContent}</span>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                    {task.isPublic && (
-                                                        <div className="mt-2 flex items-center gap-1 text-xs text-blue-600 dark:text-blue-300">
-                                                            <Icons.Info className="w-3 h-3" />
-                                                            <span>Esta tarefa é visível para todos os colaboradores.</span>
-                                                        </div>
-                                                    )}
-                                                </div>
+                                <li 
+                                    key={task.id} 
+                                    draggable
+                                    onDragStart={() => handleDragStart(task.id, listType, index)}
+                                    onDragOver={(e) => handleDragOver(e, index)}
+                                    onDragLeave={handleDragLeave}
+                                    onDrop={(e) => handleDrop(e, index, listType, items)}
+                                    onDragEnd={handleDragEnd}
+                                    className={`rounded-xl border border-gray-200 bg-white p-3 shadow-sm hover:shadow-sm cursor-move transition-all dark:border-gray-700 dark:bg-gray-800 ${
+                                        isDragging ? 'opacity-50' : ''
+                                    } ${
+                                        isDragOver ? 'bg-gray-200 dark:bg-gray-700' : ''
+                                    } ${
+                                        isOriginalPosition ? 'bg-gray-200 dark:bg-gray-700 border-2 border-gray-400 dark:border-gray-500' : ''
+                                    }`}
+                                >
+                                    <div className="flex items-center gap-3">
+                                        {/* Drag Handle */}
+                                        <div className="flex-shrink-0 cursor-grab active:cursor-pointer">
+                                            <Icons.GripHorizontal className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+                                        </div>
+                                        
+                                        {/* Task Title */}
+                                        <Link to={`/app/tarefas/${task.id}`} className="text-sm font-semibold text-gray-900 dark:text-gray-100 hover:text-brand-blue transition-colors flex-shrink-0">
+                                            {task.title}
+                                        </Link>
+                                        
+                                        {/* Link/Attachment Icons */}
+                                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                                            {hasLink && (
+                                                <Icons.Link className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
+                                            )}
+                                            {hasAttachments && (
+                                                <>
+                                                    <Icons.Paperclip className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
+                                                    <Icons.Folder className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
+                                                </>
+                                            )}
+                                        </div>
+                                        
+                                        {/* Comment Count */}
+                                        {commentCount > 0 && (
+                                            <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">
+                                                <Icons.MessageCircle className="w-3.5 h-3.5" />
+                                                <span>{commentCount} {commentCount === 1 ? 'comentário' : 'comentários'}</span>
                                             </div>
+                                        )}
+                                        
+                                        {/* Spacer */}
+                                        <div className="flex-1"></div>
+                                        
+                                        {/* User Avatars */}
+                                        <div className="flex items-center -space-x-2 flex-shrink-0">
+                                            <div className="w-6 h-6 rounded-full bg-brand-blue text-white text-[10px] font-semibold flex items-center justify-center border-2 border-white dark:border-gray-800">
+                                                {assigneeInitials}
+                                            </div>
+                                            {task.assignee && task.assignee !== 'Não atribuído' && (
+                                                <div className="w-6 h-6 rounded-full bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 text-[10px] font-semibold flex items-center justify-center border-2 border-white dark:border-gray-800">
+                                                    {assigneeInitials[0]}
+                                                </div>
+                                            )}
                                         </div>
-                                        <div className="flex flex-col gap-2">
-                                            <Link
-                                                to={`/app/tarefas/${task.id}`}
-                                                className="text-xs font-medium text-brand-blue hover:underline"
-                                            >
-                                                Detalhes
-                                            </Link>
-                                            {task.status === 'Concluída' ? (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleToggleStatus(task)}
-                                                    disabled={isCompleting}
-                                                    className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
-                                                >
-                                                    Reabrir
-                                                </button>
-                                            ) : null}
+                                        
+                                        {/* Tags */}
+                                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                                            {buildContextChips(task).slice(0, 1).map(chip => {
+                                                const chipContent = (
+                                                    <span
+                                                        className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase"
+                                                        style={{
+                                                            backgroundColor: chip.label.includes('MARKETING') ? (isDark ? '#1e3a8a' : '#dbeafe') : 
+                                                                            chip.label.includes('DEVELOPMENT') ? (isDark ? '#78350f' : '#fef3c7') : 
+                                                                            chip.label.includes('AI TRAINING') ? (isDark ? '#92400e' : '#fde68a') : 
+                                                                            chip.label.includes('ENGINEERING') ? (isDark ? '#831843' : '#fce7f3') : 
+                                                                            chip.label.includes('GROWTH') ? (isDark ? '#064e3b' : '#d1fae5') : 
+                                                                            chip.label.includes('REPORTS') ? (isDark ? '#78350f' : '#fef3c7') : 
+                                                                            (isDark ? '#374151' : '#e5e7eb'),
+                                                            color: chip.label.includes('MARKETING') ? (isDark ? '#93c5fd' : '#1e40af') : 
+                                                                   chip.label.includes('DEVELOPMENT') ? (isDark ? '#fde68a' : '#92400e') : 
+                                                                   chip.label.includes('AI TRAINING') ? (isDark ? '#fef3c7' : '#78350f') : 
+                                                                   chip.label.includes('ENGINEERING') ? (isDark ? '#f9a8d4' : '#9f1239') : 
+                                                                   chip.label.includes('GROWTH') ? (isDark ? '#6ee7b7' : '#065f46') : 
+                                                                   chip.label.includes('REPORTS') ? (isDark ? '#fde68a' : '#92400e') : 
+                                                                   (isDark ? '#d1d5db' : '#374151')
+                                                        }}
+                                                    >
+                                                        {chip.label}
+                                                    </span>
+                                                );
+
+                                                if (chip.to) {
+                                                    return (
+                                                        <Link key={chip.id} to={chip.to} className="transition-opacity hover:opacity-90">
+                                                            {chipContent}
+                                                        </Link>
+                                                    );
+                                                }
+
+                                                return (
+                                                    <span key={chip.id}>{chipContent}</span>
+                                                );
+                                            })}
                                         </div>
+                                        
+                                        {/* Ellipsis Menu */}
+                                        <button
+                                            type="button"
+                                            className="flex-shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                // Menu action can be added here
+                                            }}
+                                        >
+                                            <Icons.MoreVertical className="w-4 h-4" />
+                                        </button>
                                     </div>
                                 </li>
                             );
@@ -430,27 +597,24 @@ const MyTasks: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-4 space-y-4">
+            <div className="p-6 lg:p-8 space-y-6">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div className="space-y-1">
-                        <h1 className="heading-2">Minhas tarefas</h1>
-                        <p className="body-muted">
+                    <div className="space-y-2">
+                        <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Minhas tarefas</h1>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
                             Acompanhe prioridades, resolva pendências e mantenha o fluxo de trabalho organizado.
                         </p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-3">
                         <Button
                             type="button"
-                            variant="ghost"
+                            variant="secondary"
                             size="sm"
                             onClick={handleRefresh}
                             disabled={loading || isRefreshing}
+                            className="bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 font-bold text-sm border border-gray-300 dark:border-gray-600 px-4 py-5"
                         >
-                            {isRefreshing ? 'Atualizando...' : 'Atualizar'}
-                        </Button>
-                        <Button type="button" size="sm" onClick={() => setIsNewTaskModalOpen(true)}>
-                            <Icons.Plus className="w-4 h-4 mr-2" />
-                            Nova tarefa
+                            {isRefreshing ? 'Refrescante...' : 'Atualizar'}
                         </Button>
                     </div>
                 </div>
@@ -466,37 +630,77 @@ const MyTasks: React.FC = () => {
                 ) : (
                     <>
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                            <Card className="border border-gray-200 dark:border-gray-700">
-                                <CardContent className="p-3">
-                                    <p className="eyebrow">Ativas</p>
-                                    <p className="mt-1 text-metric">{metrics.active}</p>
+                            <Card className="border border-gray-200/80 dark:border-gray-900 rounded-lg bg-gray-100 dark:bg-gray-900 shadow-sm">
+                                <CardContent className="p-2">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <div className="px-2 flex items-center gap-2">
+                                            <div className="w-2.5 h-2.5 rounded-full bg-brand-blue flex-shrink-0"></div>
+                                            <p className="text-sm font-bold text-gray-700 dark:text-gray-300">ATIVAS</p>
+                                        </div>
+                                        <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                            <Icons.MoreVertical className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                    <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 border border-gray-200/80 dark:border-gray-700">
+                                        <p className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-gray-100 leading-tight">{metrics.active}</p>
+                                    </div>
                                 </CardContent>
                             </Card>
-                            <Card className="border border-gray-200 dark:border-gray-700">
-                                <CardContent className="p-3">
-                                    <p className="eyebrow">Em atraso</p>
-                                    <p className="mt-1 text-metric text-red-500">{metrics.overdue}</p>
+                            <Card className="border border-gray-200/80 dark:border-gray-900 rounded-lg bg-gray-100 dark:bg-gray-900 shadow-sm">
+                                <CardContent className="p-2">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <div className="px-2 flex items-center gap-2">
+                                            <div className="w-2.5 h-2.5 rounded-full bg-red-500 flex-shrink-0"></div>
+                                            <p className="text-sm font-bold text-gray-700 dark:text-gray-300">EM ATRASO</p>
+                                        </div>
+                                        <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                            <Icons.MoreVertical className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                    <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 border border-gray-200/80 dark:border-gray-700">
+                                        <p className="text-2xl lg:text-3xl font-bold text-red-500 dark:text-red-400 leading-tight">{metrics.overdue}</p>
+                                    </div>
                                 </CardContent>
                             </Card>
-                            <Card className="border border-gray-200 dark:border-gray-700">
-                                <CardContent className="p-3">
-                                    <p className="eyebrow">Concluídas</p>
-                                    <p className="mt-1 text-metric text-emerald-500">{metrics.completed}</p>
+                            <Card className="border border-gray-200/80 dark:border-gray-900 rounded-lg bg-gray-100 dark:bg-gray-900 shadow-sm">
+                                <CardContent className="p-2">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <div className="px-2 flex items-center gap-2">
+                                            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0"></div>
+                                            <p className="text-sm font-bold text-gray-700 dark:text-gray-300">CONCLUÍDAS</p>
+                                        </div>
+                                        <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                            <Icons.MoreVertical className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                    <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 border border-gray-200/80 dark:border-gray-700">
+                                        <p className="text-2xl lg:text-3xl font-bold text-emerald-500 dark:text-emerald-400 leading-tight">{metrics.completed}</p>
+                                    </div>
                                 </CardContent>
                             </Card>
-                            <Card className="border border-gray-200 dark:border-gray-700">
-                                <CardContent className="p-3">
-                                    <p className="eyebrow">Total</p>
-                                    <p className="mt-1 text-metric">{metrics.total}</p>
+                            <Card className="border border-gray-200/80 dark:border-gray-900 rounded-lg bg-gray-100 dark:bg-gray-900 shadow-sm">
+                                <CardContent className="p-2">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <div className="px-2 flex items-center gap-2">
+                                            <div className="w-2.5 h-2.5 rounded-full bg-brand-blue flex-shrink-0"></div>
+                                            <p className="text-sm font-bold text-gray-700 dark:text-gray-300">TOTAL</p>
+                                        </div>
+                                        <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                            <Icons.MoreVertical className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                    <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 border border-gray-200/80 dark:border-gray-700">
+                                        <p className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-gray-100 leading-tight">{metrics.total}</p>
+                                    </div>
                                 </CardContent>
                             </Card>
                         </div>
 
-                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                            {renderTaskList('Próximas tarefas', upcomingTasks, 'Nenhuma tarefa agendada para os próximos dias.', 'warning')}
-                            {renderTaskList('Em atraso', overdueTasks, 'Nenhuma tarefa está atrasada. Ótimo trabalho!', 'danger')}
-                            {renderTaskList('Sem data definida', undatedTasks, 'Todas as tarefas possuem uma data planejada.')}
-                            {renderTaskList('Concluídas recentemente', completedTasks.slice(0, 10), 'Nenhuma tarefa concluída por enquanto.', 'success')}
+                        <div className="space-y-6">
+                            {renderTaskList('Próximas tarefas', upcomingTasks, 'Nenhuma tarefa agendada para os próximos dias.', 'upcoming')}
+                            {renderTaskList('Em atraso', overdueTasks, 'Nenhuma tarefa está atrasada. Ótimo trabalho!', 'overdue')}
+                            {renderTaskList('Concluídas recentemente', completedTasks.slice(0, 10), 'Nenhuma tarefa concluída por enquanto.', 'completed')}
+                            {renderTaskList('Sem data definida', undatedTasks, 'Todas as tarefas possuem uma data planejada.', 'undated')}
                         </div>
                     </>
                 )}

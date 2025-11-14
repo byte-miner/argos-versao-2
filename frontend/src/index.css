@@ -1,5 +1,5 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -21,19 +21,19 @@
   }
 
   h1 {
-    @apply font-display text-[1.85rem] sm:text-[2.15rem] leading-tight text-gray-900 dark:text-gray-100;
+    @apply font-sans font-bold text-[1.85rem] sm:text-[2.15rem] leading-tight text-gray-900 dark:text-gray-100;
   }
 
   h2 {
-    @apply font-display text-[1.5rem] sm:text-[1.8rem] leading-snug text-gray-900 dark:text-gray-100;
+    @apply font-sans font-bold text-[1.5rem] sm:text-[1.8rem] leading-snug text-gray-900 dark:text-gray-100;
   }
 
   h3 {
-    @apply font-display text-[1.25rem] leading-snug text-gray-900 dark:text-gray-100;
+    @apply font-sans font-bold text-[1.25rem] leading-snug text-gray-900 dark:text-gray-100;
   }
 
   h4 {
-    @apply font-display text-lg leading-snug text-gray-900 dark:text-gray-100;
+    @apply font-sans font-bold text-lg leading-snug text-gray-900 dark:text-gray-100;
   }
 
   p {
@@ -55,23 +55,23 @@
 
 @layer components {
   .heading-1 {
-    @apply font-display text-[1.85rem] sm:text-[2.15rem] leading-tight text-gray-900 dark:text-gray-100;
+    @apply font-sans font-bold text-[1.85rem] sm:text-[2.15rem] leading-tight text-gray-900 dark:text-gray-100;
   }
 
   .heading-2 {
-    @apply font-display text-[1.5rem] sm:text-[1.8rem] leading-snug text-gray-900 dark:text-gray-100;
+    @apply font-sans font-bold text-[1.5rem] sm:text-[1.8rem] leading-snug text-gray-900 dark:text-gray-100;
   }
 
   .heading-3 {
-    @apply font-display text-[1.25rem] leading-snug text-gray-900 dark:text-gray-100;
+    @apply font-sans font-bold text-[1.25rem] leading-snug text-gray-900 dark:text-gray-100;
   }
 
   .heading-4 {
-    @apply font-display text-lg leading-snug text-gray-900 dark:text-gray-100;
+    @apply font-sans font-bold text-lg leading-snug text-gray-900 dark:text-gray-100;
   }
 
   .text-metric {
-    @apply font-display text-[1.45rem] sm:text-[1.7rem] font-semibold text-gray-900 dark:text-gray-100;
+    @apply font-sans text-[1.45rem] sm:text-[1.7rem] font-semibold text-gray-900 dark:text-gray-100;
   }
 
   .eyebrow {
@@ -80,5 +80,57 @@
 
   .body-muted {
     @apply text-sm text-gray-500 dark:text-gray-400;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.2s ease-out;
+  }
+}
+
+@layer base {
+  input[type="checkbox"] {
+    @apply appearance-none border rounded cursor-pointer;
+    background-color: white;
+  }
+  
+  input[type="checkbox"]:checked {
+    @apply bg-brand-blue border-brand-blue;
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L4 12.586l7.793-7.793a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  
+  .dark input[type="checkbox"] {
+    background-color: rgb(55 65 81) !important; /* gray-700 */
+    border-color: rgb(75 85 99) !important; /* gray-600 */
+  }
+  
+  .dark input[type="checkbox"]:checked {
+    @apply bg-brand-blue border-brand-blue;
+    background-color: #6366f1 !important; /* brand-blue */
+    border-color: #6366f1 !important;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

@@ -12,8 +12,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const baseClasses = 'inline-flex items-center justify-center gap-1.5 rounded-md font-medium leading-tight transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:pointer-events-none disabled:opacity-50';
 
     const variantClasses = {
-      primary: 'bg-brand-blue text-white hover:bg-brand-blue/90 focus:ring-brand-blue/30',
-      secondary: 'bg-gray-100 text-gray-800 hover:bg-gray-200 focus:ring-gray-300/60',
+      primary: 'bg-brand-blue text-white hover:bg-brand-blue/90 focus:ring-brand-blue/30 dark:bg-brand-blue/70',
+      secondary: 'bg-gray-200 text-gray-800 hover:bg-gray-200 focus:ring-gray-300/60 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:focus:ring-gray-600/60',
       ghost: 'text-gray-600 hover:bg-gray-100 focus:ring-gray-200/70',
       destructive: 'bg-brand-red text-white hover:bg-brand-red/90 focus:ring-brand-red/30',
     };

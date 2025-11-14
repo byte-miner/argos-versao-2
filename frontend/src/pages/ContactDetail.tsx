@@ -499,7 +499,7 @@ const ContactDetail: React.FC = () => {
                                                     {contact.tags.map(tag => (
                                                         <span
                                                             key={tag}
-                                                            className="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-1 text-xs font-medium text-purple-700 dark:bg-purple-900/40 dark:text-purple-200"
+                                                            className="inline-flex items-center rounded-full bg-brand-blue/20 px-2.5 py-1 text-xs font-medium text-brand-blue dark:bg-brand-blue/40 dark:text-brand-blue/80"
                                                         >
                                                             {tag}
                                                         </span>

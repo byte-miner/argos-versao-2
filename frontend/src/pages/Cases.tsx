@@ -11,19 +11,18 @@ import ContentWrapper from '../components/layout/ContentWrapper';
 import api from '../lib/api';
 
 const CasesTableRowSkeleton = () => (
-    <tr className="bg-white dark:bg-gray-800 border-b dark:border-gray-700">
-        <td className="p-2"><Skeleton className="h-4 w-4" /></td>
-        <td className="p-2 text-center text-gray-500"><Skeleton className="h-5 w-5 mx-auto rounded-full" /></td>
-        <td className="p-2 font-medium">
-            <Skeleton className="h-4 w-3/4 mb-1" />
-            <Skeleton className="h-3 w-1/2" />
+    <tr className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700">
+        <td className="px-4 py-4"><Skeleton className="h-4 w-4" /></td>
+        <td className="px-4 py-4">
+            <Skeleton className="h-5 w-3/4 mb-2" />
+            <Skeleton className="h-4 w-1/2" />
         </td>
-        <td className="p-2 text-gray-600"><Skeleton className="h-4 w-2/3" /></td>
-        <td className="p-2 text-gray-600">
-            <Skeleton className="h-4 w-full mb-1" />
-            <Skeleton className="h-3 w-2/3" />
+        <td className="px-4 py-4"><Skeleton className="h-4 w-2/3" /></td>
+        <td className="px-4 py-4">
+            <Skeleton className="h-5 w-full mb-2" />
+            <Skeleton className="h-4 w-2/3" />
         </td>
-        <td className="p-2 text-gray-600"><Skeleton className="h-4 w-20" /></td>
+        <td className="px-4 py-4"><Skeleton className="h-4 w-20" /></td>
     </tr>
 );
 
@@ -59,7 +58,7 @@ const Cases: React.FC = () => {
             return (
                 <tbody>
                     <tr>
-                        <td colSpan={6}>
+                        <td colSpan={5} className="px-4 py-12">
                              <EmptyState
                                 icon={<Icons.FolderSearch className="w-16 h-16 text-gray-300 dark:text-gray-600" />}
                                 title="Nenhum processo encontrado"
@@ -73,23 +72,26 @@ const Cases: React.FC = () => {
         }
 
         return (
-            <tbody>
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                 {cases.map((c: Case) => (
-                    <tr key={c.id} className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer" onClick={() => navigate(`/app/processos/${c.id}`)}>
-                        <td className="p-2"><input type="checkbox" /></td>
-                        <td className="p-2 text-center text-gray-500 dark:text-gray-400"><Icons.Processos className="w-5 h-5 inline-block"/></td>
-                        <td className="p-2 font-medium">
-                            <span className="text-brand-blue hover:underline">{c.title}</span>
-                            <br />
-                            <span className="text-gray-500 dark:text-gray-400 text-xs">{c.caseNumber}</span>
+                    <tr 
+                        key={c.id} 
+                        className="bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer transition-colors" 
+                        onClick={() => navigate(`/app/processos/${c.id}`)}
+                    >
+                        <td className="px-5 py-4">
+                            <input type="checkbox" className="w-4 h-4 text-brand-blue rounded focus:ring-brand-blue" />
                         </td>
-                        <td className="p-2 text-gray-600 dark:text-gray-300">{c.client}</td>
-                        <td className="p-2 text-gray-600 dark:text-gray-300">
-                            {c.action}
-                            <br />
-                            <span className="text-gray-500 dark:text-gray-400 text-xs">{c.court}</span>
+                        <td className="px-4 py-4 font-bold text-gray-700 dark:text-gray-300">{c.client}</td>
+                        <td className="px-4 py-4">
+                            <span className="text-gray-600 dark:text-gray-300 block">{c.title}</span>
                         </td>
-                        <td className="p-2 text-gray-600 dark:text-gray-300">{formatDate(c.lastUpdate)}</td>
+                        <td className="px-4 py-4 text-gray-600 dark:text-gray-300">{c.caseNumber}</td>
+                        <td className="px-4 py-4 text-gray-600 dark:text-gray-300">{c.court}</td>
+                        <td className="px-4 py-4">
+                            <span className="text-gray-500 dark:text-gray-100 block">{c.action}</span>
+                        </td>
+                        <td className="px-4 py-4 text-gray-600 dark:text-gray-300">{formatDate(c.lastUpdate)}</td>
                     </tr>
                 ))}
             </tbody>
@@ -98,45 +100,57 @@ const Cases: React.FC = () => {
 
     return (
         <ContentWrapper>
-            <div className="p-4 sm:p-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
-                    <h2 className="heading-2">Processos e casos</h2>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Button variant="primary" className="px-4 py-2" onClick={() => navigate('/app/processos/novo')}>
+            <div className="p-6 lg:p-8">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+                    <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Processos e casos</h1>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Button 
+                            variant="primary" 
+                            className="px-5 py-2.5 font-bold text-sm bg-brand-blue text-white hover:bg-brand-blue/90" 
+                            onClick={() => navigate('/app/processos/novo')}
+                        >
                             <Icons.Plus className="w-4 h-4 mr-2" />
-                            NOVO
+                            New
                         </Button>
                     </div>
                 </div>
 
-                <div className="flex flex-col gap-3 border-y py-4 dark:border-gray-700 mb-4 md:flex-row md:items-center md:justify-between">
-                    <div className="relative w-full md:max-w-md">
-                        <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <input type="text" placeholder="Digite algo para pesquisar" className="w-full bg-light-gray dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md pl-9 pr-4 py-2 text-sm focus:outline-none" />
+                <div className="flex items-center justify-between mb-6">
+                    <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{cases.length} processo(s) e caso(s) encontrado(s)</p>
+                    <div className="relative w-full sm:w-auto sm:min-w-[300px]">
+                        <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                        <input 
+                            type="text" 
+                            placeholder="Type something to search..." 
+                            className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg pl-10 pr-4 py-2.5 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent" 
+                        />
                     </div>
-                    <Button variant="secondary" className="px-4 py-2 font-normal md:whitespace-nowrap md:self-stretch">ATIVOS</Button>
                 </div>
 
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{cases.length} processo(s) e caso(s) encontrado(s)</p>
-
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto bg-white dark:bg-gray-900">
                     <table className="w-full text-sm text-left">
-                        <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-light-gray dark:bg-gray-700">
+                        <thead className="text-xs rounded-lg font-bold uppercase text-gray-600 dark:text-gray-400 bg-gray-200/50 dark:bg-gray-800 border-gray-200 dark:border-gray-700">
                             <tr>
-                                <th scope="col" className="p-2 w-10"><input type="checkbox" /></th>
-                                <th scope="col" className="p-2 w-10"></th>
-                                <th scope="col" className="p-2">PROCESSO</th>
-                                <th scope="col" className="p-2">CLIENTE / PASTA</th>
-                                <th scope="col" className="p-2">AÇÃO / FORO</th>
-                                <th scope="col" className="p-2">ÚLT. MOV.</th>
+                                <th scope="col" className="px-5 py-3 w-12">
+                                    <input type="checkbox" className="w-4 h-4 text-brand-blue rounded focus:ring-brand-blue" />
+                                </th>
+                                <th scope="col" className="px-4 py-3 font-semibold text-gray-400 dark:text-gray-300">Customer</th>
+                                <th scope="col" className="px-4 py-3 font-semibold text-gray-400 dark:text-gray-300">Number</th>
+                                <th scope="col" className="px-4 py-3 font-semibold text-gray-400 dark:text-gray-300">Process</th>
+                                <th scope="col" className="px-4 py-3 font-semibold text-gray-400 dark:text-gray-300">Court</th>
+                                <th scope="col" className="px-4 py-3 font-semibold text-gray-400 dark:text-gray-300">Action / Jurisdiction</th>
+                                <th scope="col" className="px-4 py-3 font-semibold text-gray-400 dark:text-gray-300">Last Move</th>
                             </tr>
                         </thead>
                         {renderContent()}
                     </table>
                 </div>
                 {!loading && cases.length > 10 && (
-                    <div className="flex justify-center items-center mt-6">
-                        <Button variant="secondary" className="text-brand-blue font-semibold">
+                    <div className="flex justify-center items-center mt-8">
+                        <Button 
+                            variant="secondary" 
+                            className="px-6 py-2.5 font-bold text-sm border border-gray-300 dark:border-gray-600 bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200"
+                        >
                             CARREGAR MAIS
                         </Button>
                     </div>

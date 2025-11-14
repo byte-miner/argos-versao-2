@@ -9,8 +9,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"InterVariable"', '"Inter"', 'system-ui', 'sans-serif'],
-        display: ['"Lexend"', '"Inter"', 'system-ui', 'sans-serif'],
+        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+        display: ['"Inter"', 'system-ui', 'sans-serif'],
       },
       colors: {
         'brand-blue': '#6366f1',

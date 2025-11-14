@@ -119,15 +119,34 @@ const CommandPalette = ({
 };
 
 const NotificationIcon = ({ type }: { type: Notification['type'] }) => {
-    const iconMap: Record<Notification['type'], React.ReactElement> = {
-        processo: <Icons.Processos className="w-5 h-5 text-blue-500" />,
-        tarefa: <Icons.Task className="w-5 h-5 text-yellow-500" />,
-        documento: <Icons.FilePlus className="w-5 h-5 text-green-500" />,
-        agenda: <Icons.Agenda className="w-5 h-5 text-red-500" />,
-        contato: <Icons.Contact className="w-5 h-5 text-purple-500" />,
-        atendimento: <Icons.Atendimentos className="w-5 h-5 text-indigo-500" />,
+    const configMap: Record<Notification['type'], { bg: string; icon: React.ReactElement }> = {
+        processo: {
+            bg: 'bg-blue-500',
+            icon: <Icons.Processos className="w-5 h-5 text-white" />
+        },
+        tarefa: {
+            bg: 'bg-yellow-500',
+            icon: <Icons.Task className="w-5 h-5 text-white" />
+        },
+        documento: {
+            bg: 'bg-green-500',
+            icon: <Icons.FilePlus className="w-5 h-5 text-white" />
+        },
+        agenda: {
+            bg: 'bg-red-500',
+            icon: <Icons.Agenda className="w-5 h-5 text-white" />
+        },
+        contato: {
+            bg: 'bg-brand-blue',
+            icon: <Icons.Contact className="w-5 h-5 text-white" />
+        },
+        atendimento: {
+            bg: 'bg-indigo-500',
+            icon: <Icons.Atendimentos className="w-5 h-5 text-white" />
+        },
     };
-    return <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-full">{iconMap[type]}</div>;
+    const config = configMap[type];
+    return <div className={cn("p-2 rounded-full", config.bg)}>{config.icon}</div>;
 };
 
 const NotificationsPanel = ({

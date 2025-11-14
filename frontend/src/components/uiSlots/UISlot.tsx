@@ -112,7 +112,7 @@ const UISlot: React.FC<UISlotProps> = ({ slot, className }) => {
                     <button
                         type="button"
                         onClick={() => dismiss()}
-                        className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/80 text-gray-400 shadow hover:text-gray-600 dark:bg-gray-900/70"
+                        className="absolute right-2 top-2 inline-flex items-center justify-center p-1 text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300 transition-colors"
                         aria-label="Fechar aviso"
                     >
                         <Icons.X className="h-3.5 w-3.5" />

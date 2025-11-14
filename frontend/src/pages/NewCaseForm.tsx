@@ -266,7 +266,7 @@ const NewCaseForm: React.FC = () => {
                                     value={form.caseNumber}
                                     onChange={handleFormChange('caseNumber')}
                                     placeholder="Digite o número completo do processo"
-                                    className="w-full rounded-md border border-gray-300 pl-10 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+                                    className="w-full rounded-md border border-gray-300 pl-10 pr-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
                                 />
                             </div>
                         </FormField>
@@ -280,7 +280,7 @@ const NewCaseForm: React.FC = () => {
                                 value={contactQuery}
                                 onChange={(event) => setContactQuery(event.target.value)}
                                 placeholder="Digite o nome ou CPF do cliente"
-                                className="w-full rounded-md border border-gray-300 pl-10 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+                                className="w-full rounded-md border border-gray-300 pl-10 pr-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
                                 autoComplete="off"
                             />
                             {contactQuery.trim() && filteredContacts.length > 0 && (
@@ -309,9 +309,9 @@ const NewCaseForm: React.FC = () => {
                                     <button
                                         type="button"
                                         onClick={() => setSelectedContact(null)}
-                                        className="ml-2 text-blue-500 hover:text-blue-700 dark:text-blue-300 dark:hover:text-blue-100"
+                                        className="ml-2 text-blue-500 hover:text-blue-700 dark:text-blue-300 dark:hover:text-blue-100 transition-colors"
                                     >
-                                        <Icons.XCircle className="h-3 w-3" />
+                                        <Icons.X className="h-3 w-3" />
                                     </button>
                                 </span>
                             )}

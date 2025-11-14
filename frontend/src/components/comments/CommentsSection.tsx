@@ -441,7 +441,7 @@ const CommentsSection: React.FC<CommentsSectionProps> = ({ resource, resourceId 
 
     return (
         <div className="space-y-3">
-            <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-800">
                 <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">Adicionar comentário</h3>
                 <div className="mt-3 space-y-2">
                     <div className="flex items-end gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 focus-within:border-brand-blue focus-within:ring-1 focus-within:ring-brand-blue/30 dark:border-gray-700 dark:bg-gray-900 dark:focus-within:border-blue-400 dark:focus-within:ring-blue-500/30">
